@@ -1,0 +1,78 @@
+# Working on this site
+
+Matteo Morellini's personal research portfolio, read mainly by PhD admissions committees and
+research-engineer hiring managers. Start with `README.md` for how to run, build and deploy it; this
+file records the decisions and preferences behind it, so new work stays consistent.
+
+## Non-negotiable rules
+
+- **Every number and claim must come from a real source**: the WεFix paper, the CV, a project's
+  repository or report. Anything illustrative (a toy, a schematic grid, made-up probabilities) is
+  labelled as illustrative in the figure caption. When unsure, ask instead of inventing.
+- **WεFix is only ever "an arXiv preprint".** Never add a venue, a submission, or a review status
+  anywhere: page text, BibTeX, captions, file names, commit messages.
+- **No personal email or phone number.** The only public contact is the university address in
+  `EMAIL` (`src/data/site.js`).
+- **Don't credit teammates by name** on project pages.
+- **Don't commit or push unless asked.** When asked, follow Conventional Commits.
+
+## Voice and copy
+
+- First person, plain, concrete; short sentences. No hype words.
+- Headline (homepage): "Models take *shortcuts.* I trace them to the source, and edit them out."
+  An earlier "I find where they live" was rejected as creepy.
+- The About page avoids "me in …" captions and anything too intimate (a Steinbeck epigraph line was
+  removed). Photo notes name places: "Appennino Reggiano, my local gem", "Snæfellsnes, Iceland, wind
+  included", "Catan, everywhere we go".
+
+## Visual language
+
+- Two pillars: elegant and modern ("a fresh breath of air"), and Distill-style write-ups whose
+  interactive figures teach the idea. References the owner likes: distill.pub (especially
+  distill.pub/2021/gnn-intro), transformer-circuits.pub, goodfire.com.
+- **Light mode only. Subtle motion**, always with a `prefers-reduced-motion` fallback.
+- **Small designer-portfolio details, never dashboard widgets.** A status pill and a live nav clock
+  were rejected for looking "like an update from a weather forecast".
+- Tokens live in `src/styles/global.css`. **Colour carries meaning everywhere: coral = the
+  shortcut, bias or problem; blue = the model as intended, or our method**; warm greys for context.
+  Never use coral or blue decoratively, and never as the two ends of a neutral scale.
+- Type: Instrument Serif (display), Newsreader (body), Geist Mono (labels, uppercase). Caveat appears
+  only in the About page's colored-pencil photo notes. Never uppercase math (σ becomes Σ).
+  Instrument Serif lacks U+2011, so use `keepHyphens()` (`src/lib/text.ts`) for titles with hyphens.
+
+## Figures
+
+- Each write-up page needs real interactive figures: direct manipulation, linked views, animated
+  transitions, a visible cause and effect. "Toggle, then read a number" is not enough.
+- Check every figure at 1280 px and at 375 px wide: no horizontal scroll, no overlapping labels, no
+  console errors. Respect reduced motion. Make controls keyboard-accessible.
+- The homepage hero is `HeroShortcut.svelte` (FIG. 0). The first two images, gradient maps and
+  outcomes come from the paper's Fig. 3; the four other photos are Fig. 6 Waterbirds images whose
+  outcome is a labelled sketch. Head positions and probabilities are schematic. Keep the hero short:
+  details belong in the explorable.
+- Svelte 5 runes. Don't name a variable `state` (it clashes with `$state`). Segmented controls
+  (`.seg`) mark the selected option with `aria-pressed`. In SVG, write subscripts as `tspan`s.
+- Data: `src/data/wefix.js` (Tables 1, 2, 3, 14 of the paper, transcribed and checked),
+  `src/data/delivery_bb.js` and `missions.js` (generated from the delivery-agents repository's own
+  tests), `src/data/about.js` (the About road).
+- `ResultsExplorer.svelte` is unused, kept from an earlier version of Fig. 4.
+
+## Pages
+
+- `/`: hero with FIG. 0 and the contact pill (`ContactCta.svelte`), then Research and Projects lists.
+- `/research/wefix/`: the flagship explorable (Figs. 1 to 5).
+- `/projects/*`: delivery agents, multi-GPU SpMV, audio search, brain MRI.
+- `/about/`: a road walked by scrolling (`AboutRoad.svelte`), deliberately unlike the lists:
+  stops on the road, "Off the road" asides with tilted prints and colored-pencil notes, and a
+  marker that shows the place and year being read. It stacks into one column below 900 px.
+- Footer easter egg: live aircraft over Trento via `sky-relay/` (see README). The relay is not yet
+  deployed, so `SKY_URL` is empty and "Trento, Italy" stays plain text.
+
+## Open items
+
+- Deploy the sky relay (needs the owner's Cloudflare account) and set `SKY_URL`.
+- Add the arXiv ID to the WεFix BibTeX once it exists.
+- Confirm the degree name for the Pavia stop: the CV says "BSc in Computer Science (AI curriculum)",
+  the thesis title page says "Bachelor in Artificial Intelligence".
+- Confirm the LessWrong authors named on the About page.
+- A coherent README template for the owner's other GitHub repositories (not started).
