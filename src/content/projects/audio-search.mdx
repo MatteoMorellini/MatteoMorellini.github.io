@@ -1,0 +1,65 @@
+---
+title: Audio search engine
+description: "Song recognition over 1,185 songs: a Shazam-style fingerprinting pipeline built from scratch, compared with the learned GraFPrint model under noise and reverberation."
+kicker: "Project · Audio · Retrieval"
+dek: "Play a few seconds of a song in a noisy room and get its name back. A hand-built fingerprint and a learned one, compared on the same songs."
+meta:
+  - { label: With, value: "Riccardo Benevelli" }
+  - { label: When, value: "Nov. 2025 – Feb. 2026" }
+  - { label: Stack, value: "Python, PyTorch, FAISS, FastAPI" }
+links:
+  - { label: "Code and report", href: "https://github.com/MatteoMorellini/SongFinder" }
+---
+import Figure from '../../components/prose/Figure.astro';
+import Stats from '../../components/prose/Stats.astro';
+import Sidenote from '../../components/prose/Sidenote.astro';
+import Ornament from '../../components/prose/Ornament.astro';
+import ConstellationToy from '../../components/figures/ConstellationToy.svelte';
+import ConditionExplorer from '../../components/figures/ConditionExplorer.svelte';
+import HashBudget from '../../components/figures/HashBudget.svelte';
+
+<p class="drop">A song-recognition system turns audio into fingerprints and looks for the closest match in a database. The hard part is that the query is never clean: it comes through a phone microphone, with people talking and a room echoing.</p>
+
+We built SongFinder, a FastAPI service with two interchangeable recognisers over the same collection of 1,185 songs from a list of the greatest albums of all time. The first is a Shazam‑style pipeline written from scratch following Wang's original description. The second integrates GraFPrint (ICASSP 2025), a graph neural network trained to map clean and degraded versions of the same audio to nearby embeddings.
+
+<Stats items={[
+  { n: '1,185', d: 'songs indexed: 2.86 GB of hashes for the classic pipeline, 1.8 GB of embeddings for GraFP' },
+  { n: '98.0%', d: 'GraFP accuracy with reverberation and 5 dB noise, against 80.4% for the classic method' },
+  { n: '63×', d: 'faster than our first implementation of the classic pipeline, after query-time optimisations' },
+]} />
+
+## A fingerprint made of peaks
+
+The classic method keeps only the loudest point in each of six frequency bands, frame by frame: a sparse "constellation". It then pairs each peak, the anchor, with a few peaks just after it. Each pair becomes a hash of two frequencies and the time between them. A song matches when many of the query's hashes agree on the same time offset.
+
+The figure below runs that procedure live on a synthetic clip. Turn the noise up and watch which peaks move.
+
+<Figure n={1} caption="<i>Peak picking and hashing, computed in your browser.</i> The clip is synthetic: a short melody with harmonics, a bass line and a few percussive frames, with random noise added at the chosen signal-to-noise ratio. Dashed lines mark the six bands; hover a peak to see the hashes it anchors. Unlike the real pipeline, the toy skips bands with nothing louder than a threshold, so silence does not produce peaks.">
+  <ConstellationToy client:visible />
+</Figure>
+
+<Sidenote label="Why it still works">
+  <p>A match needs only a handful of hashes that agree on one time offset, so losing most of them is survivable. Losing nearly all of them is not.</p>
+</Sidenote>
+
+Peaks are robust while the music is louder than the noise. Once the noise competes, peaks jump to noise bins, and since every hash depends on two peaks, hashes break faster than peaks do.
+
+<Ornament />
+
+## Classic against learned
+
+We tested 500 queries per condition: clean crops of 3, 5 and 10 seconds; added background noise at 10, 5 and 0 dB; reverberation from real room impulse responses; and reverberation with noise together.
+
+<Figure n={2} caption="<i>Accuracy and query time for each condition</i>, 500 queries each. From Table 3 of the report; accuracy is adjusted for duplicate recordings in the collection (for example, a remix on the same album). Query time excludes loading the audio, which both methods share.">
+  <ConditionExplorer client:visible />
+</Figure>
+
+On clean audio the classic method is perfect and GraFP is close behind. Degrade the audio and the order flips: the learned embedding was trained on exactly these degradations, and it is also about twice as fast.
+
+## Fewer hashes, better answers
+
+Matching every hash in a query is slow, because a few very common hashes appear in thousands of songs. Our classic pipeline instead keeps a budget of the query's rarest hashes, the same intuition as inverse document frequency in text search.
+
+<Figure n={3} caption="<i>Effect of the hash budget</i> on 10 clean 10-second queries. From Table 6 of the report.">
+  <HashBudget client:visible />
+</Figure>

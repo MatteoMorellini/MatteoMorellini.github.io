@@ -1,0 +1,56 @@
+---
+title: Autonomous delivery agents
+description: "Parcel-delivery agents: branch-and-bound search that evaluates 168× fewer nodes, and an LLM that only translates missions into typed tool calls."
+kicker: "Project · Agents · Planning"
+dek: "Agents that read a mission in plain English and plan their own deliveries, with the language model kept outside the control loop."
+meta:
+  - { label: When, value: "Jun. – Sep. 2026" }
+  - { label: Stack, value: "TypeScript, Node.js, Socket.io, PDDL, Llama 3.3" }
+links:
+  - { label: Code, href: "https://github.com/RiccardoMiolato/asa_agent" }
+---
+import Figure from '../../components/prose/Figure.astro';
+import SearchTree from '../../components/figures/SearchTree.svelte';
+import MissionFlow from '../../components/figures/MissionFlow.svelte';
+import Stats from '../../components/prose/Stats.astro';
+import Sidenote from '../../components/prose/Sidenote.astro';
+
+<p class="drop">Each agent picks up parcels and delivers them in a simulated world. Two questions decide how well it does: which plan to follow, and what the person giving orders actually wants. The project answers them with two separate pieces, and only one of them is a language model.</p>
+
+<Stats items={[
+  { n: '168×', d: 'fewer nodes evaluated by the planner, with the same plan and score as exhaustive search' },
+  { n: '92%', d: 'exact match of the tool sequence chosen from a free-text mission, over 75 runs' },
+  { n: '100%', d: 'semantic match of that sequence over the same runs' },
+]} />
+
+## Planning: search less, lose nothing
+
+Choosing which parcels to carry, in what order, and where to drop them is a search over plans, and the number of plans grows factorially. With four parcels and six delivery cells there are already 49,392 complete plans. Parcels also lose value as time passes, so the order matters.
+
+The planner cuts this down in two ways. First it keeps only the delivery cells that can matter: the nearest one, and the cheapest detour toward each known parcel. Then it runs branch‑and‑bound: before expanding a partial plan, it computes an optimistic bound on what that plan could still earn, and skips it if the bound cannot beat the best plan already found. The tighter bound assumes each remaining parcel is delivered as early as it possibly could be on its own. The routes may overlap in ways no real agent could manage, so the sum stays optimistic, and it still beats valuing every parcel as if it were delivered at once.
+
+The figure shows the real search, on the map the project uses as a regression test. The centre is the start; each ring outward is one more pickup or delivery, so every path from the centre to the rim is one plan.
+
+<Figure n={1} caption="<i>The planner's own search tree, under three settings.</i> Exported by running the project's planner on the fixed map of its validation test; the node counts are the ones that test asserts. Wedge width is the number of complete plans below a node. Hover a wedge to see its plan on the map. All four searches return the same plan, worth 23 points.">
+  <SearchTree client:visible />
+</Figure>
+
+<Sidenote label="Why bounds keep the optimum">
+  <p>A branch is skipped only when even its optimistic value cannot beat a plan already found. Because the bound never underestimates, no skipped branch could have won.</p>
+</Sidenote>
+
+From 66,473 nodes to 396 is the 168× in the numbers above, and the test fails if any configuration returns a different best score. A second test checks that the search looks ahead: on a one‑row map, heading straight for the larger parcel earns 5 points, while first collecting the smaller one behind the agent earns 8.
+
+## Missions: the LLM translates, it does not drive
+
+A person writes a mission in free text. A local Llama‑3.3‑70B maps it onto a typed tool API in two steps: first classify the request, then select the tools and their arguments. The calls are checked, and the agent's own planner does everything after that.
+
+<Figure n={2} caption="<i>The 25 missions of the evaluation, with the classification and tool sequence each one must produce.</i> Missions and expected outputs are from the project's evaluation suite. Each mission was run three times; over the 75 runs the chosen sequence matched exactly 92% of the time and in meaning every time.">
+  <MissionFlow client:visible />
+</Figure>
+
+<Sidenote label="Why outside the loop?">
+  <p>The model's output is a short list of typed calls that can be checked before anything moves. A wrong guess is caught there instead of in the world.</p>
+</Sidenote>
+
+Level‑2 missions are the interesting case. They do not ask for an action at all: they change the rules, such as which cells pay more or which tiles to avoid, and the tool calls turn them into changes to the planner's scores.

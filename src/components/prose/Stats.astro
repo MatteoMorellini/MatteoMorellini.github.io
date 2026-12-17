@@ -1,0 +1,7 @@
+---
+interface Props { items: { n: string; d: string; coral?: boolean }[] }
+const { items } = Astro.props;
+---
+<div class="stats">
+  {items.map((s) => <div><div class:list={['n', { coral: s.coral }]}>{s.n}</div><div class="d">{s.d}</div></div>)}
+</div>

@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Not found — Matteo Morellini" description="This page does not exist.">
+  <section class="wrap nf">
+    <p class="label label--coral">404</p>
+    <h1>This head writes nothing.</h1>
+    <p>The page you were looking for is not here. <a class="u" href={import.meta.env.BASE_URL}>Back to the homepage →</a></p>
+  </section>
+</Base>
+<style>
+  .nf { padding-top: 96px; padding-bottom: 64px; }
+  h1 { font-family: var(--display); font-weight: 400; font-size: 64px; line-height: 1.05; margin: 16px 0 24px; }
+  p { font-size: 20px; color: var(--ink-2); }
+  .u { color: var(--ink); }
+</style>

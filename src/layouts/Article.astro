@@ -1,0 +1,90 @@
+---
+import Base from './Base.astro';
+import { keepHyphens, plain } from '../lib/text';
+
+interface Person { name: string; me?: boolean }
+interface Link { label: string; href: string }
+interface Props {
+  fm: {
+    title: string;
+    description: string;
+    kicker: string;
+    dek: string;
+    authors?: Person[];
+    affiliations?: string;
+    meta?: { label: string; value: string }[];
+    links?: Link[];
+    bibtex?: string;
+    references?: string[];
+  };
+  back: { href: string; label: string };
+}
+const { fm, back } = Astro.props;
+---
+<Base title={`${plain(fm.title)} — Matteo Morellini`} description={fm.description} back={back}>
+  <div class="prog" aria-hidden="true"></div>
+  <header class="head wrap">
+    <p class="label label--coral kicker" set:html={fm.kicker} />
+    <h1 set:html={keepHyphens(fm.title)} />
+    <p class="dek">{fm.dek}</p>
+  </header>
+
+  <div class="byline wrap">
+    {fm.authors && (
+      <div class="b authors">
+        <span class="label">Authors</span>
+        <span>{fm.authors.map((a, i) => <>{i > 0 && ', '}{a.me ? <b>{a.name}</b> : a.name}</>)}</span>
+        {fm.affiliations && <span class="aff">{fm.affiliations}</span>}
+      </div>
+    )}
+    {fm.meta?.map((m) => (
+      <div class="b"><span class="label">{m.label}</span><span>{m.value}</span></div>
+    ))}
+    {fm.links && fm.links.length > 0 && (
+      <div class="b"><span class="label">Links</span><span class="ls">{fm.links.map((l) => <a href={l.href}>{l.label} ↗</a>)}</span></div>
+    )}
+    {fm.bibtex && <div class="b"><span class="label">Cite</span><a href="#cite">BibTeX ↓</a></div>}
+  </div>
+
+  <article class="prose wrap">
+    <slot />
+  </article>
+
+  {(fm.bibtex || fm.references) && (
+    <section id="cite" class="refs wrap">
+      {fm.bibtex && (
+        <div class="c">
+          <h2 class="label">Citation</h2>
+          <pre class="bib">{fm.bibtex.trim()}</pre>
+        </div>
+      )}
+      {fm.references && (
+        <div class="r">
+          <h2 class="label">References</h2>
+          <ol>{fm.references.map((r) => <li>{r}</li>)}</ol>
+        </div>
+      )}
+    </section>
+  )}
+</Base>
+
+<style>
+  .head { padding-top: 72px; padding-bottom: 40px; }
+  .kicker { margin: 0 0 20px; }
+  h1 { font-family: var(--display); font-weight: 400; font-size: clamp(42px, 5.2vw, 60px); line-height: 1.04; letter-spacing: -0.015em; margin: 0; max-width: 1000px; }
+  .dek { font-size: 24px; line-height: 1.45; font-style: italic; color: var(--ink-2); margin: 28px 0 0; max-width: 760px; }
+  .byline { display: flex; flex-wrap: wrap; gap: 24px 48px; padding-top: 20px; padding-bottom: 20px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font-size: 16px; line-height: 1.5; margin-bottom: 56px; }
+  .byline::before { content: none; }
+  .b { display: flex; flex-direction: column; gap: 6px; }
+  .b.authors { flex: 2 1 420px; }
+  .b .label { font-size: 11px; }
+  .b b { font-weight: 500; }
+  .aff { font-size: 15px; color: var(--muted); }
+  .ls { display: flex; gap: 16px; flex-wrap: wrap; }
+  .refs { display: flex; flex-wrap: wrap; gap: 56px; margin-top: 80px; padding-top: 32px; border-top: 1px solid var(--line); }
+  .refs .c { flex: 999 1 560px; min-width: 0; max-width: var(--text); }
+  .refs .r { flex: 1 1 260px; font-size: 15px; line-height: 1.55; color: var(--muted); }
+  .refs h2 { margin: 0 0 16px; }
+  .refs ol { margin: 0; padding-left: 1.4em; }
+  .refs li { margin-bottom: 8px; }
+</style>

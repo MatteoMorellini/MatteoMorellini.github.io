@@ -1,0 +1,31 @@
+---
+// Before/after bars with direct labels. Optional log scale for values that span orders of magnitude.
+interface Row { label: string; value: number; display: string; highlight?: boolean }
+interface Props { rows: Row[]; unit?: string; log?: boolean; title: string }
+const { rows, unit = '', log = false, title } = Astro.props;
+const max = Math.max(...rows.map((r) => r.value));
+const min = log ? Math.min(...rows.map((r) => r.value)) / 2 : 0;
+const w = (v: number) => (log ? (Math.log10(v) - Math.log10(min)) / (Math.log10(max) - Math.log10(min)) : v / max) * 100;
+---
+<div class="cmp">
+  <div class="t label">{title}{log && ' · log scale'}</div>
+  {rows.map((r) => (
+    <div class:list={['r', { hi: r.highlight }]} title={`${r.label}: ${r.display}${unit ? ' ' + unit : ''}`}>
+      <span class="l">{r.label}</span>
+      <span class="track"><span class="bar" style={`width:${Math.max(1.5, w(r.value))}%`}></span></span>
+      <span class="v num">{r.display}{unit && <small> {unit}</small>}</span>
+    </div>
+  ))}
+</div>
+<style>
+  .cmp { display: flex; flex-direction: column; gap: 10px; }
+  .t { font-size: 11px; margin-bottom: 4px; }
+  .r { display: grid; grid-template-columns: minmax(120px, 34%) 1fr auto; align-items: center; gap: 14px; font-size: 15px; color: var(--ink-2); }
+  .track { height: 12px; }
+  .bar { display: block; height: 100%; border-radius: 0 6px 6px 0; background: #b8b2a7; }
+  .hi .bar { background: var(--blue); }
+  .hi { color: var(--ink); }
+  .v { font-family: var(--mono); font-size: 13px; min-width: 88px; text-align: right; }
+  .v small { color: var(--muted); font-size: 11px; }
+  @media (max-width: 560px) { .r { grid-template-columns: 1fr auto; } .track { grid-column: 1 / -1; grid-row: 2; } }
+</style>

@@ -1,0 +1,8 @@
+---
+interface Props { n: number | string; caption: string }
+const { n, caption } = Astro.props;
+---
+<figure class="figure wide">
+  <slot />
+  <figcaption><b>FIG. {n}</b><Fragment set:html={caption} /></figcaption>
+</figure>

@@ -1,0 +1,33 @@
+---
+import Thumb from './Thumb.astro';
+import { keepHyphens } from '../lib/text';
+interface Props { project: { slug: string; title: string; blurb: string; metric: string; thumb: any }; index: number; total: number }
+const { project, index, total } = Astro.props;
+const href = `${import.meta.env.BASE_URL}projects/${project.slug}/`;
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+<a class="card" href={href}>
+  <div class="art"><Thumb kind={project.thumb} /></div>
+  <div class="body">
+    <div class="meta label"><span>{pad(index)} / {pad(total)}</span><span class="arr">↗</span></div>
+    <h3 set:html={keepHyphens(project.title)} />
+    <p>{project.blurb}</p>
+    <span class="metric">{project.metric}</span>
+  </div>
+</a>
+<style>
+  .card {
+    display: flex; flex-direction: column; text-decoration: none; color: var(--ink);
+    background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .card:hover { color: var(--ink); transform: translateY(-3px); box-shadow: 0 10px 30px rgba(26, 25, 22, 0.08); }
+  .art { border-bottom: 1px solid var(--line-soft); }
+  .body { flex: 1; display: flex; flex-direction: column; padding: 18px 20px 22px; }
+  .meta { display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 10px; }
+  .arr { color: var(--ink); transition: transform 0.2s ease; }
+  .card:hover .arr { transform: translate(3px, -3px); }
+  h3 { font-size: 20px; font-weight: 500; line-height: 1.25; margin: 0 0 8px; }
+  p { font-size: 15px; line-height: 1.5; color: var(--muted); margin: 0 0 12px; }
+  .metric { margin-top: auto; font-family: var(--mono); font-size: 12px; color: var(--blue); font-variant-numeric: lining-nums tabular-nums; }
+</style>

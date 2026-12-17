@@ -1,0 +1,6 @@
+---
+// Inline citation with a hover card. Usage: <Cite n={1}>Author. Title. Venue, year.</Cite>
+interface Props { n: number }
+const { n } = Astro.props;
+---
+<span class="cite" tabindex="0"><sup>[{n}]</sup><span class="pop" role="tooltip"><slot /></span></span>

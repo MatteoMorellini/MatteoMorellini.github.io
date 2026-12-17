@@ -1,0 +1,99 @@
+---
+import Base from '../layouts/Base.astro';
+import HeroShortcut from '../components/figures/HeroShortcut.svelte';
+import ProjectCard from '../components/ProjectCard.astro';
+import ContactCta from '../components/ContactCta.svelte';
+import { research, projects } from '../data/site.js';
+import { keepHyphens } from '../lib/text';
+const base = import.meta.env.BASE_URL;
+const href = (h: string) => (h.startsWith('http') ? h : base + h);
+---
+<Base
+  title="Matteo Morellini — interpretability research"
+  description="I use mechanistic interpretability to trace what vision-language models get wrong to the components responsible, then fix those components directly."
+>
+  <header class="hero wrap">
+    <div class="intro">
+      <p class="label in">Interpretability · Vision-language models · AI safety</p>
+      <h1 class="in" style="animation-delay: .08s">Models take <i>shortcuts.</i><br />I trace them to the source, and edit them out.</h1>
+      <p class="lede in" style="animation-delay: .16s">I'm an MSc student in Artificial Intelligence Systems at the University of Trento. I use mechanistic interpretability to find the components behind what vision-language models get wrong, then fix those components directly.</p>
+      <p class="avail in" style="animation-delay: .24s">From autumn 2027, I am looking for a PhD position or a research engineer role.</p>
+      <div class="ctaslot in" style="animation-delay: .3s"><ContactCta client:visible /></div>
+    </div>
+    <div class="figure-slot in" style="animation-delay: .32s">
+      <HeroShortcut client:load />
+    </div>
+  </header>
+
+  <section id="research" class="block wrap">
+    <h2 class="label"><span class="ink">01</span> — Research</h2>
+    <div class="list">
+      {research.map((r) => (
+        <article class:list={['item', r.kind]}>
+          {r.kicker && <span class:list={['label', 'small', { 'label--coral': r.kind === 'featured' }]}>{r.kicker}</span>}
+          {r.kind === 'featured' ? (
+            <h3 class="feat"><a href={href(r.links![0].href)} set:html={keepHyphens(r.title)} /></h3>
+          ) : (
+            <h3>{r.title}</h3>
+          )}
+          {r.authors && (
+            <p class="authors">
+              {r.authors.map(([name, me], i) => (
+                <>{i > 0 && ', '}{me ? <b>{name}</b> : name}</>
+              ))}
+              {r.venue && <> · <i>{r.venue}</i></>}
+            </p>
+          )}
+          {r.summary && <p class="summary">{r.summary}</p>}
+          {r.links && (
+            <div class="links label">
+              {r.links.map((l) => <a href={href(l.href)}>{l.label}</a>)}
+            </div>
+          )}
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section id="projects" class="wrap projects">
+    <h2 class="label"><span class="ink">02</span> — Projects</h2>
+    <div class="cards">
+      {projects.map((p, i) => <ProjectCard project={p} index={i + 1} total={projects.length} />)}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero { display: flex; flex-wrap: wrap; gap: 64px; align-items: center; padding-top: 64px; padding-bottom: 96px; }
+  .intro { flex: 999 1 520px; min-width: 0; }
+  .intro .label { margin: 0 0 24px; }
+  h1 { font-family: var(--display); font-weight: 400; font-size: clamp(48px, 6.4vw, 76px); line-height: 1.02; letter-spacing: -0.015em; margin: 0; }
+  h1 i { color: var(--coral-ink); }
+  .lede { font-size: 20px; line-height: 1.55; color: var(--ink-2); margin: 32px 0 0; max-width: 540px; }
+  .avail { font-size: 18px; font-style: italic; color: var(--muted); margin: 18px 0 0; max-width: 540px; }
+  .ctaslot { margin-top: 28px; }
+  .figure-slot { flex: 0 1 460px; max-width: 100%; }
+
+  .block { display: flex; flex-wrap: wrap; gap: 40px; padding-top: 40px; border-top: 1px solid var(--line); }
+  .block > h2 { flex: 1 1 200px; margin: 0; }
+  .ink { color: var(--ink); }
+  .list { flex: 999 1 640px; min-width: 0; }
+  .item { padding: 24px 0; border-bottom: 1px solid var(--line); }
+  .item:first-child { padding-top: 0; padding-bottom: 32px; }
+  .item:last-child { border-bottom: 0; }
+  .small { font-size: 11px; }
+  .item h3 { font-size: 21px; font-weight: 500; line-height: 1.3; margin: 6px 0 6px; }
+  .item h3.feat { font-family: var(--display); font-weight: 400; font-size: 40px; line-height: 1.08; margin: 10px 0; }
+  .feat a { color: var(--ink); text-decoration: none; }
+  .feat a:hover { color: var(--blue); }
+  .authors { font-size: 16px; color: var(--muted); margin: 0 0 6px; }
+  .authors b { color: var(--ink); font-weight: 500; }
+  .summary { font-size: 17px; line-height: 1.55; color: var(--muted); margin: 8px 0 0; max-width: 680px; }
+  .featured .summary { font-size: 18px; color: var(--ink-2); }
+  .links { display: flex; flex-wrap: wrap; gap: 20px; margin-top: 18px; }
+  .links a { color: var(--blue); }
+
+  .projects { margin-top: 72px; padding-top: 40px; border-top: 1px solid var(--line); }
+  .projects > h2 { margin: 0 0 28px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; }
+</style>

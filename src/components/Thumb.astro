@@ -1,0 +1,48 @@
+---
+// Small drawn thumbnails for project cards (and project page heroes).
+interface Props { kind: 'tree' | 'spmv' | 'audio' | 'mri'; large?: boolean }
+const { kind, large = false } = Astro.props;
+
+// Sparse matrix: rows coloured by the GPU that owns them (illustrative pattern).
+const gpu = ['var(--blue)', '#4f78b3', '#8aa6ce', '#bfcfe5'];
+const cells = [];
+for (let r = 0; r < 10; r++) for (let c = 0; c < 16; c++) {
+  const v = Math.abs(Math.sin(r * 12.9898 + c * 78.233) * 43758.5453) % 1;
+  const on = v < 0.28 || c === Math.round(r * 1.6);
+  cells.push(on ? gpu[Math.floor(r / 2.5)] : 'var(--wash)');
+}
+// Spectrogram-like bars; the tallest peaks are the fingerprint (illustrative).
+const bars = Array.from({ length: 36 }, (_, i) => 18 + Math.round(70 * Math.abs(Math.sin(i * 0.55) * Math.cos(i * 0.21))));
+---
+<div class:list={['thumb', { large }]} aria-hidden="true">
+  {kind === 'tree' && (
+    <svg viewBox="0 0 240 140" fill="none" stroke-linecap="round">
+      <g stroke="#ddd7cb" stroke-width="1.5"><path d="M120 20 L45 66 M120 20 L95 66 M120 20 L195 66 M45 66 L30 112 M45 66 L60 112 M95 66 L82 112 M95 66 L108 112 M145 66 L132 112 M195 66 L182 112 M195 66 L208 112" /></g>
+      <g fill="var(--line)"><circle cx="45" cy="66" r="5" /><circle cx="95" cy="66" r="5" /><circle cx="195" cy="66" r="5" /><circle cx="30" cy="112" r="4" /><circle cx="60" cy="112" r="4" /><circle cx="82" cy="112" r="4" /><circle cx="108" cy="112" r="4" /><circle cx="132" cy="112" r="4" /><circle cx="182" cy="112" r="4" /><circle cx="208" cy="112" r="4" /></g>
+      <path d="M120 20 L145 66 L158 112" stroke="var(--blue)" stroke-width="2.5" />
+      <circle cx="120" cy="20" r="6" fill="var(--blue)" /><circle cx="145" cy="66" r="6" fill="var(--blue)" /><circle cx="158" cy="112" r="6" fill="var(--coral)" />
+    </svg>
+  )}
+  {kind === 'spmv' && (
+    <div class="grid">{cells.map((bg) => <span style={`background:${bg}`} />)}</div>
+  )}
+  {kind === 'audio' && (
+    <div class="bars">{bars.map((h) => <span style={`height:${h}px;background:${h > 72 ? 'var(--coral)' : 'var(--blue)'}`} />)}</div>
+  )}
+  {kind === 'mri' && (
+    <svg viewBox="0 0 240 140" fill="none" stroke-linejoin="round">
+      <g stroke="var(--blue)" stroke-width="1.5"><rect x="22" y="40" width="60" height="60" fill="#e8eef6" /><path d="M42 40 V100 M62 40 V100 M22 60 H82 M22 80 H82" /></g>
+      <path d="M98 70 H128 M122 64 L128 70 L122 76" stroke="var(--muted)" stroke-width="1.5" stroke-linecap="round" />
+      <g stroke="var(--blue)" stroke-width="1.5"><path d="M168 22 H218 L198 42 H148 Z" fill="#f3f6fa" /><path d="M168 46 H218 L198 66 H148 Z" fill="#e8eef6" /><path d="M168 70 H218 L198 90 H148 Z" fill="var(--coral-wash)" stroke="var(--coral)" /><path d="M168 94 H218 L198 114 H148 Z" fill="#e8eef6" /></g>
+    </svg>
+  )}
+</div>
+<style>
+  .thumb { height: 150px; display: flex; align-items: center; justify-content: center; }
+  .thumb svg { width: 220px; height: 128px; }
+  .grid { display: grid; grid-template-columns: repeat(16, 9px); gap: 3px; }
+  .grid span { width: 9px; height: 9px; border-radius: 2px; }
+  .bars { display: flex; align-items: flex-end; gap: 3px; height: 96px; }
+  .bars span { width: 3px; border-radius: 2px; }
+  .large { height: 260px; transform: scale(1.6); }
+</style>

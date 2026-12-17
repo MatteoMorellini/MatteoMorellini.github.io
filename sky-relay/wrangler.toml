@@ -1,0 +1,9 @@
+# Cloudflare Worker that tells the site which aircraft are near Trento right now.
+# Deploy: see README.md, "The sky over Trento".
+name = "trento-sky"
+main = "src/index.js"
+compatibility_date = "2025-06-01"
+
+[vars]
+# Pages allowed to read the relay (comma-separated). Add a custom domain here if you get one.
+ALLOWED_ORIGINS = "https://matteomorellini.github.io,http://localhost:4321"

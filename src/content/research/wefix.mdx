@@ -1,0 +1,137 @@
+---
+title: "What, Where, Why: Explainable Weight‑Space Debiasing of Vision‑Language Models"
+description: "WεFix names the shortcuts CLIP relies on, traces them to read–write components inside its attention heads, and removes them with one closed-form weight edit, without being told the bias."
+kicker: 'Research · <span class="nocase">WεFix</span> · arXiv preprint'
+dek: "CLIP's shortcuts can be named, traced to a few read–write components inside its attention heads, and removed with one edit to its weights."
+authors:
+  - { name: Matteo Morellini, me: true }
+  - { name: Francesco Gentile }
+  - { name: Davide Talon }
+  - { name: Elisa Ricci }
+  - { name: Lorenzo Vaquero }
+affiliations: University of Trento · Fondazione Bruno Kessler
+links:
+  - { label: Project page, href: "https://matteomorellini.github.io/WeFix/" }
+  - { label: Code, href: "https://github.com/MatteoMorellini/WeFix" }
+bibtex: |
+  @misc{morellini2026wefix,
+    title  = {What, Where, Why: Explainable Weight-Space
+              Debiasing of Vision-Language Models},
+    author = {Morellini, Matteo and Gentile, Francesco and
+              Talon, Davide and Ricci, Elisa and Vaquero, Lorenzo},
+    year   = {2026},
+    note   = {arXiv preprint}
+  }
+references:
+  - "Radford et al. Learning transferable visual models from natural language supervision. ICML, 2021."
+  - "Sagawa et al. Distributionally robust neural networks for group shifts. ICLR, 2020. (Waterbirds)"
+  - "Liu et al. Deep learning face attributes in the wild. ICCV, 2015. (CelebA)"
+  - "Li et al. A whac-a-mole dilemma: shortcuts come in multiples where mitigating one amplifies others. CVPR, 2023. (UrbanCars)"
+  - "Guimard et al. SEM: Sparse embedding modulation for post-hoc debiasing of vision-language models. (retrieval protocol)"
+  - "Wang et al. Interpretability in the wild: a circuit for indirect object identification in GPT-2 small. ICLR, 2023. (mean ablation)"
+---
+import Sidenote from '../../components/prose/Sidenote.astro';
+import Cite from '../../components/prose/Cite.astro';
+import Ornament from '../../components/prose/Ornament.astro';
+import Stats from '../../components/prose/Stats.astro';
+import Figure from '../../components/prose/Figure.astro';
+import RetrievalScatter from '../../components/figures/RetrievalScatter.svelte';
+import EncoderZoom from '../../components/figures/EncoderZoom.svelte';
+import WordExplorer from '../../components/figures/WordExplorer.svelte';
+import ResultsGrid from '../../components/figures/ResultsGrid.svelte';
+import AblationFigure from '../../components/figures/AblationFigure.svelte';
+
+<Sidenote label="Reading the colours">
+  <p>Throughout this page, <span style="color: var(--coral-ink)">coral</span> marks the shortcut and <span style="color: var(--blue)">blue</span> marks the model doing what it should.</p>
+</Sidenote>
+
+<p class="drop">Ask CLIP<Cite n={1}>Radford et al. <i>Learning transferable visual models from natural language supervision.</i> ICML, 2021.</Cite> for people with blond hair and it leans on gender. Ask it whether a bird is a waterbird and it looks at the water. The model has not learned the concept; it has learned a <strong>shortcut</strong>, a feature that usually comes with the class in its training data. Many fixes must be told what the bias is, or need labelled mistakes to find it.</p>
+
+WεFix needs neither. It answers three questions in order, and each answer is something a person can read and check.
+
+1. **What is the shortcut?** We ask a language model to describe the two classes, contrast the descriptions in CLIP's text space, and find the everyday words that best follow that contrast. They come out as two opposing lists. For Waterbirds on one backbone: *swimming, flooded, sea, lake* against *hedge, ivy, trees, shrubs*. That is the shortcut, named.
+2. **Where does the model use it?** Every attention head's output–value matrix splits into rank‑one components, each of which *reads* one direction of the residual stream and *writes* another. We rank them straight from the weights: high when a component reads the shortcut, writes along the class decision, and carries little evidence of the class itself.
+3. **How do we remove it?** The top components are reset to their average response, so the shortcut can no longer reach the decision through them. This is one closed‑form edit to the weights, with no training and no extra cost at inference.
+
+<Sidenote label="No images needed">
+  <p>Naming and locating use only text and the weights. When unlabelled task images exist, <b>WεFix+</b> uses them instead of the generated descriptions.</p>
+</Sidenote>
+
+<Ornament />
+
+## Where a shortcut lives
+
+A shortcut is not spread evenly through the model. To see where it can sit, zoom into CLIP's image encoder: from the stack of layers, to one layer, to one attention head, to the part of that head that decides what gets written, and finally to a single read–write component inside it.
+
+<Figure n={1} wide caption="<i>From the whole encoder to one read–write component.</i> Click the highlighted element, or use the arrows, to zoom in. Shapes follow CLIP ViT‑L/14 (24 layers, 16 heads, a 1024‑dimensional stream); WεFix analyses the heads of the last four layers. The last step is the example of Fig. 1 in the paper, and the photos are Waterbirds images from Figs. 3 and 6. Matrix entries, singular values, attention weights and the read values in the last step are illustrative.">
+  <EncoderZoom client:visible />
+</Figure>
+
+The "why" falls out of the "where". In that last step, a component in layer 21, head 11 reads *lake* and writes *waterbird*: the prediction follows the background, and now we can see the wire that carries it. Resetting the component to its mean cuts the wire and leaves the rest of the head alone.
+
+<Sidenote label="Why components, not heads?">
+  <p>A head mixes many jobs. The same head can carry the shortcut and the class at once, so resetting whole heads takes the class with it. Fig. 5 shows how much that costs.</p>
+</Sidenote>
+
+## Naming the shortcut
+
+The words come first. WεFix contrasts LLM‑written scene descriptions of the two classes in CLIP's text space, with the class names masked out, and ranks everyday words by how far they push along that contrast. WεFix+ ranks the same vocabulary against unlabelled task images instead. Both lists are read off the model; neither method is told the bias.
+
+<Figure n={2} caption="<i>The words each method selects, as reported in Table 14 of the paper.</i> Top five per class, in rank order; size and position follow rank, not score. The CelebA list without masking is from Sec. C.1. For Waterbirds and UrbanCars, the photos are the test images that project least and most onto each direction (Figs. 6 and 8 of the paper).">
+  <WordExplorer client:visible />
+</Figure>
+
+<Ornament />
+
+## Does the edit transfer?
+
+The edits are chosen for CelebA classification. Following SEM<Cite n={5}>Guimard et al. <i>SEM: Sparse embedding modulation for post‑hoc debiasing of vision‑language models.</i></Cite>, we transfer them unchanged to face retrieval. We query CLIP with 25 stereotype prompts and measure how far the gender balance of the top 500 drifts from the pool's (KL@500), and with four hair‑colour prompts to check the results stay relevant (P@500). A good edit moves right and up.
+
+<Figure n={3} caption="<i>Retrieval with the classification edits, every method of Table 2 in the paper.</i> Horizontal: KL@500 over 25 stereotype queries in the chosen pool, reversed so that less gender skew is to the right. Vertical: Precision@500 over four hair‑colour queries on CelebA, so it does not change with the pool. Means over queries and ten pool halves. Hollow dots are methods given the bias; the cross is unedited CLIP. TTR's precision on LAION‑2B (24.0) is below the axis.">
+  <RetrievalScatter client:visible />
+</Figure>
+
+Note that on OpenAI B/16 precision goes *up*, not down, with both WεFix variants, while some methods pay for lower skew with relevance: RoboShot's precision drops to 56.0. The edit was not adapted to retrieval at all, so this is consistent with the model relying more on the hair itself once the shortcut is gone.
+
+
+<Ornament />
+
+## Does it hold up?
+
+We tested three benchmarks with different shortcuts: backgrounds in Waterbirds<Cite n={2}>Sagawa et al. <i>Distributionally robust neural networks for group shifts.</i> ICLR, 2020.</Cite>, gender in CelebA<Cite n={3}>Liu et al. <i>Deep learning face attributes in the wild.</i> ICCV, 2015.</Cite>, and backgrounds plus co‑occurring objects in UrbanCars<Cite n={4}>Li et al. <i>A whac‑a‑mole dilemma: shortcuts come in multiples where mitigating one amplifies others.</i> CVPR, 2023.</Cite>. Each was run on nine CLIP backbones: three architectures, each pre‑trained on OpenAI, LAION‑2B and DataComp‑XL data.
+
+<Stats items={[
+  { n: '+11.3', d: 'points of mean worst-group accuracy over the strongest method without a bias prior' },
+  { n: '63%', d: 'of the gap to methods given the bias closed: from 17.9 points to 6.6' },
+  { n: '−82%', d: 'gender skew in CelebA retrieval (KL@500, WεFix+, OpenAI B/16), with precision up', coral: true },
+]} />
+
+<Sidenote label="Worst-group accuracy">
+  <p>Accuracy on the hardest combination of class and attribute, such as a waterbird on land. A model that leans on the shortcut fails there first.</p>
+</Sidenote>
+
+Averages can hide a lot, so here are all nine settings at once. Hover a method to follow it through every panel; click to keep it selected. The shaded band runs from the unedited model to the best method that *is* told the bias.
+
+<Figure n={4} wide caption="<i>Every method of Table 1 in the paper, across three benchmarks and three architectures.</i> Values per architecture are averaged over its three pre‑training sources. Hollow dots (top lane) are methods given the bias; filled dots (bottom lane) are not, and WεFix+ is the blue ring. The bracket is the gap between the highlighted method and the best method given the bias.">
+  <ResultsGrid client:visible />
+</Figure>
+
+It is not a clean sweep, and the figure shows where. On Waterbirds with ViT‑L/14, TTR is ahead of WεFix. On CelebA, WεFix outperforms every method that *is* given the bias with B/32 and B/16.
+
+<Ornament />
+
+## What each piece is worth
+
+Every stage makes a choice that could be dropped. Removing one at a time shows which ones carry the method. Pick a variant, or click a term of the component score to drop it.
+
+<Figure n={5} caption="<i>Ablations from Table 3 of the paper.</i> Worst‑group accuracy averaged over the nine backbones; the blue tick is the full method, the hatched part is what the variant loses. The Removing schematic (three heads of six components, coral dots on the ones that carry the shortcut) is illustrative.">
+  <AblationFigure client:visible />
+</Figure>
+
+The gates matter most among the scoring terms: without them the score cannot tell a component that carries the shortcut from one that carries the class. The largest drops come from removing the wrong thing. Whole heads and random components in the same heads both fall to about 42%.
+
+<Ornament />
+
+## What we take from it
+
+Shortcuts do not need to be guessed in advance. The model's own text space can name them, and its weights show where they are read and written. Because each step produces something readable, a word list or a component with what it reads and writes, the edit can be audited before anyone ships it.

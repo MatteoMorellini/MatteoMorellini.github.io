@@ -1,0 +1,48 @@
+---
+import Mark from './Mark.astro';
+import TrentoSky from './TrentoSky.svelte';
+import { SKY_URL } from '../data/site.js';
+const skyUrl = import.meta.env.PUBLIC_SKY_URL || SKY_URL;
+---
+<footer id="about" class="footer wrap">
+  <div class="cols">
+    <div class="col who">
+      <span class="name"><Mark />Matteo Morellini</span>
+      <span><TrentoSky client:idle url={skyUrl} /> · <span class="num" data-local-time>CET</span> local time</span>
+    </div>
+    <div class="col">
+      <span class="label">Elsewhere</span>
+      <a class="u" href="https://github.com/MatteoMorellini">GitHub ↗</a>
+      <a class="u" href="https://linkedin.com/in/matteomorellini">LinkedIn ↗</a>
+    </div>
+    <div class="col wide">
+      <span class="label">Colophon</span>
+      <span>Set in Instrument Serif, Newsreader and Geist Mono. Built with Astro and Svelte. The logo is a tiny grid of attention heads, one of them carrying a shortcut.</span>
+    </div>
+  </div>
+  <div class="base label">
+    <span>© {new Date().getFullYear()} Matteo Morellini</span>
+    <a class="u" href="#top">Back to top ↑</a>
+  </div>
+</footer>
+<script>
+  const el = document.querySelector('[data-local-time]');
+  const tick = () => {
+    if (el) el.textContent = new Date().toLocaleTimeString('en-GB', { timeZone: 'Europe/Rome', hour: '2-digit', minute: '2-digit' });
+  };
+  tick();
+  setInterval(tick, 30_000);
+</script>
+<style>
+  .footer { margin-top: 96px; padding-top: 32px; padding-bottom: 48px; border-top: 1px solid var(--line); font-size: 15px; line-height: 1.6; color: var(--muted); }
+  .footer::before { content: none; }
+  .cols { display: flex; flex-wrap: wrap; gap: 32px 56px; }
+  .col { flex: 1 1 160px; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+  .col.who { flex: 1 1 240px; gap: 6px; }
+  .col.wide { flex: 2 1 320px; }
+  .col .label { font-size: 11px; margin-bottom: 6px; }
+  .col a { color: var(--ink); }
+  .name { display: flex; align-items: center; gap: 10px; font-family: var(--display); font-size: 24px; color: var(--ink); }
+  .base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 40px; font-size: 11px; }
+  .base a { color: var(--muted); }
+</style>

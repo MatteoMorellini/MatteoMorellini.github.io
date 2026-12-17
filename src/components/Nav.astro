@@ -1,0 +1,26 @@
+---
+import Mark from './Mark.astro';
+interface Props { back?: { href: string; label: string } }
+const { back } = Astro.props;
+const base = import.meta.env.BASE_URL;
+---
+<nav class="nav wrap" aria-label="Main">
+  <a href={base} class="brand"><Mark />Matteo Morellini</a>
+  {back ? (
+    <a class="u label links" href={back.href}>← {back.label}</a>
+  ) : (
+    <div class="links label">
+      <a class="u" href={`${base}#research`}>Research</a>
+      <a class="u" href={`${base}#projects`}>Projects</a>
+      <a class="u" href={`${base}about/`}>About</a>
+      <a class="u" href="https://github.com/MatteoMorellini">GitHub ↗</a>
+    </div>
+  )}
+</nav>
+<style>
+  .nav { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; padding-top: 26px; padding-bottom: 26px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-family: var(--display); font-size: 26px; color: var(--ink); text-decoration: none; }
+  .brand:hover { color: var(--ink); }
+  .links { display: flex; flex-wrap: wrap; gap: 28px; color: var(--ink); }
+  .links a { color: var(--ink); }
+</style>
