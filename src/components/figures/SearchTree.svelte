@@ -54,9 +54,9 @@
     return out.map((j) => {
       const o = BB_OPS[T.op[j]];
       const [kind, arg] = o.split(':');
-      if (kind === 'pick') { const p = parcelOf[arg]; return { kind, x: p.x, y: p.y, label: p.label, pts: p.reward, r: 0 }; }
+      if (kind === 'pick') { const p = parcelOf[arg]; return { kind, x: p.x, y: p.y, label: p.label, pts: p.reward, r: 0, opt: bestSet.has(j) }; }
       const [x, y] = arg.split(',').map(Number);
-      return { kind, x, y, label: nameOf(x, y), r: T.reward[j] };
+      return { kind, x, y, label: nameOf(x, y), r: T.reward[j], opt: bestSet.has(j) }; // opt: still on the best plan
     });
   }
   const shown = $derived(hover ?? T.best[T.best.length - 1]);
@@ -158,10 +158,10 @@
           </g>
         {/each}
         {#key shown}
-          <g class="route" class:best={hover === null} class:focused={focus !== null}>
+          <g class="route" class:focused={focus !== null}>
             {#each legs as l, k}
               {#if l}
-                <g class="leg" class:on={focus === k} style:--k={k}>
+                <g class="leg" class:on={focus === k} class:opt={steps[k].opt} style:--k={k}>
                   <path d={l.d} pathLength="1" class="line" />
                   <path d={l.head} class="head" />
                 </g>
@@ -177,23 +177,25 @@
           </g>
         {/each}
         <circle cx={cx(S.agent[0])} cy={cy(S.agent[1])} r="8" class="agent" />
-        {#each steps as s, k}
-          <g transform={badge(s, k)} class="badge" class:dim={focus !== null && focus !== k} class:best={hover === null}><circle r="7.5" class="sn" /><text y="3" text-anchor="middle" class="snt">{k + 1}</text></g>
-        {/each}
+        {#key shown}{#each steps as s, k}
+          <g transform={badge(s, k)} style:--k={k} class="badge" class:dim={focus !== null && focus !== k} class:best={s.opt}><circle r="7.5" class="sn" /><text y="3" text-anchor="middle" class="snt">{k + 1}</text></g>
+        {/each}{/key}
       </svg>
       <div class="plan" onpointerleave={() => (focus = null)}>
+        {#key shown}
         {#each trips as t, j}
           <div class="trip">
             <span class="tl label">{t.open ? 'Unfinished' : `Trip ${j + 1}`}</span>
             {#each t.steps as s}
-              <div class="ps" class:drop={s.kind === 'drop'} class:on={focus === s.k} onpointerenter={() => (focus = s.k)} role="presentation">
-                <i class="pb" class:best={hover === null}>{s.k + 1}</i>
+              <div class="ps" style:--k={s.k} class:drop={s.kind === 'drop'} class:on={focus === s.k} onpointerenter={() => (focus = s.k)} role="presentation">
+                <i class="pb" class:best={s.opt}>{s.k + 1}</i>
                 {#if s.kind === 'pick'}<span>pick up <b>{s.label}</b></span><span class="num pv2">{s.pts}</span>
                 {:else}<span>deliver at <b>{s.label}</b></span><span class="num pts">+{s.r}<span class="of">&nbsp;of {t.face}</span></span>{/if}
               </div>
             {/each}
           </div>
         {/each}
+        {/key}
       </div>
       </div>
       <div class="legend">
@@ -245,29 +247,32 @@
   .core { fill: var(--surface); stroke: var(--line); }
   .cn { font-family: var(--mono); font-size: 13px; fill: var(--ink); }
   .cl { font-family: var(--mono); font-size: 8.5px; fill: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; }
+  /* the plan plays one step every --d: each leg draws, then its arrowhead, badge and plan row appear */
+  .st { --d: 0.45s; }
   .map { display: block; max-width: 100%; height: auto; overflow: visible; }
   .cell { fill: var(--bg); }
   .dl rect { fill: #ece3d2; stroke: var(--ink-2); stroke-width: 1.6; }
   .dl .glyph { fill: none; stroke: var(--ink-2); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
   .dl.off rect { fill: none; stroke: #c9c2b5; stroke-dasharray: 3 3; stroke-width: 1.2; }
   .dl.off .glyph { stroke: #c9c2b5; }
-  .route { --c: var(--ink); }
-  .route.best { --c: var(--blue); }
-  .leg .line { fill: none; stroke: var(--c); stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 1; animation: draw 0.28s ease-out both; animation-delay: calc(var(--k) * 90ms); }
-  .leg .head { fill: none; stroke: var(--c); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; animation: show 0.1s linear both; animation-delay: calc(var(--k) * 90ms + 0.24s); }
+  .leg { --c: var(--ink); }
+  .leg.opt { --c: var(--blue); }
+  .leg .line { fill: none; stroke: var(--c); stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 1; animation: draw calc(var(--d) * 0.8) ease-in-out both; animation-delay: calc(var(--k) * var(--d)); }
+  .leg .head { fill: none; stroke: var(--c); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; animation: show 0.1s linear backwards; animation-delay: calc(var(--k) * var(--d) + var(--d) * 0.75); }
   .leg { transition: opacity 0.15s ease; }
   .route.focused .leg:not(.on) { opacity: 0.18; }
   .parcel { fill: var(--surface); stroke: var(--ink-2); stroke-width: 1.5; }
   .pl { font-family: var(--mono); font-size: 11px; font-weight: 500; fill: var(--ink); }
   .pv { font-family: var(--mono); font-size: 10.5px; fill: var(--muted); }
   .agent { fill: var(--ink); stroke: var(--surface); stroke-width: 2; }
-  .badge { transition: opacity 0.15s ease; }
+  .badge { transition: opacity 0.15s ease; animation: show 0.15s ease backwards; animation-delay: calc(var(--k) * var(--d) + var(--d) * 0.75); }
   .badge.dim { opacity: 0.25; }
   .sn { fill: var(--ink); stroke: var(--surface); stroke-width: 1.5; }
   .badge.best .sn { fill: var(--blue); }
   .snt { font-family: var(--mono); font-size: 9px; fill: #fff; }
   @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
   @keyframes show { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes fadein { from { opacity: 0.2; } to { opacity: 1; } }
   .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13.5px; color: var(--muted); margin: 10px 0 12px; }
   .legend span { display: inline-flex; align-items: center; gap: 6px; }
   .legend i { display: inline-block; flex: 0 0 auto; }
@@ -280,6 +285,7 @@
   .plan { min-width: 190px; display: flex; flex-direction: column; gap: 12px; }
   .tl { display: block; font-size: 9.5px; color: var(--muted); margin-bottom: 3px; }
   .ps { display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: 8px; font-size: 14.5px; line-height: 1.3; color: var(--ink-2); padding: 3px 6px; margin: 0 -6px; border-radius: 6px; cursor: default; }
+  .ps { animation: fadein 0.2s ease backwards; animation-delay: calc(var(--k) * var(--d) + var(--d) * 0.75); }
   .ps.on { background: var(--bg); }
   .ps b { font-weight: 600; color: var(--ink); }
   .pb { font-style: normal; font-family: var(--mono); font-size: 9.5px; width: 16px; height: 16px; border-radius: 50%; background: var(--ink); color: #fff; display: inline-grid; place-items: center; }
@@ -289,7 +295,7 @@
   .of { color: var(--faint); font-weight: 400; }
   .ps.drop { border-top: 1px solid var(--line-soft); border-radius: 0 0 6px 6px; padding-top: 5px; margin-top: 2px; }
   .read { margin: 12px 0 0; font-size: 15px; color: var(--ink-2); line-height: 1.45; min-height: 3em; }
-  @media (prefers-reduced-motion: reduce) { .leg .line, .leg .head { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .leg .line, .leg .head, .badge, .ps { animation: none; } }
   .cut { color: var(--coral-ink); font-weight: 600; }
   .muted { color: var(--muted); }
   .keys { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 9.5px; margin-top: 14px; }
