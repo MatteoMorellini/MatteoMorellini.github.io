@@ -1,14 +1,11 @@
 ---
 import Mark from './Mark.astro';
-import TrentoSky from './TrentoSky.svelte';
-import { SKY_URL } from '../data/site.js';
-const skyUrl = import.meta.env.PUBLIC_SKY_URL || SKY_URL;
 ---
 <footer class="footer wrap">
   <div class="cols">
     <div class="col who">
       <span class="name"><Mark />Matteo Morellini</span>
-      <span><TrentoSky client:idle url={skyUrl} /> · <span class="num" data-local-time>CET</span> local time</span>
+      <span>Trento, Italy · <span class="num" data-local-time>CET</span> local time</span>
     </div>
     <div class="col">
       <span class="label">Elsewhere</span>

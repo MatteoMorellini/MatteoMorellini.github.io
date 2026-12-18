@@ -3,7 +3,9 @@ import Base from '../layouts/Base.astro';
 import HeroShortcut from '../components/figures/HeroShortcut.svelte';
 import ProjectCard from '../components/ProjectCard.astro';
 import ContactCta from '../components/ContactCta.svelte';
-import { research, projects } from '../data/site.js';
+import HeroSky from '../components/HeroSky.svelte';
+import { research, projects, SKY_URL } from '../data/site.js';
+const skyUrl = import.meta.env.PUBLIC_SKY_URL || SKY_URL;
 import { keepHyphens } from '../lib/text';
 const base = import.meta.env.BASE_URL;
 const href = (h: string) => (h.startsWith('http') ? h : base + h);
@@ -12,6 +14,8 @@ const href = (h: string) => (h.startsWith('http') ? h : base + h);
   title="Matteo Morellini — interpretability research"
   description="I use mechanistic interpretability to trace what vision-language models get wrong to the components responsible, then fix those components directly."
 >
+  <div class="skyband">
+  {skyUrl && <HeroSky client:idle url={skyUrl} avoid=".figure-slot" />}
   <header class="hero wrap">
     <div class="intro">
       <p class="label in">Interpretability · Vision-language models · AI safety</p>
@@ -24,6 +28,7 @@ const href = (h: string) => (h.startsWith('http') ? h : base + h);
       <HeroShortcut client:load />
     </div>
   </header>
+  </div>
 
   <section id="research" class="block wrap">
     <h2 class="label"><span class="ink">01</span> — Research</h2>
@@ -64,6 +69,11 @@ const href = (h: string) => (h.startsWith('http') ? h : base + h);
 </Base>
 
 <style>
+  .skyband { position: relative; }
+  /* the flights fly behind the text (which lets clicks through to them) and behind Fig. 0 */
+  .intro, .figure-slot { position: relative; z-index: 1; }
+  .intro { pointer-events: none; }
+  .intro :global(a), .intro :global(button) { pointer-events: auto; }
   .hero { display: flex; flex-wrap: wrap; gap: 64px; align-items: center; padding-top: 64px; padding-bottom: 96px; }
   .intro { flex: 999 1 520px; min-width: 0; }
   .intro .label { margin: 0 0 24px; }

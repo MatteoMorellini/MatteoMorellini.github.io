@@ -71,15 +71,19 @@ file records the decisions and preferences behind it, so new work stays consiste
 
 ## Pages
 
-- `/`: hero with FIG. 0 and the contact pill (`ContactCta.svelte`), then Research and Projects lists.
+- `/`: hero with FIG. 0, the contact pill (`ContactCta.svelte`) and live flights behind it, then
+  Research and Projects lists.
 - `/research/wefix/`: the flagship explorable (Figs. 1 to 5).
 - `/projects/*`: delivery agents, multi-GPU SpMV, audio search, brain MRI.
 - `/about/`: a road walked by scrolling (`AboutRoad.svelte`), deliberately unlike the lists:
   stops on the road, "Off the road" asides with tilted prints and colored-pencil notes, and a
   marker that shows the place and year being read. It stacks into one column below 900 px.
-- Footer easter egg: live aircraft over Trento via `sky-relay/` (see README), a Cloudflare Worker
-  on the owner's free plan at `trento-sky.trento-sky.workers.dev`. Redeploy with `npm run deploy` in
-  `sky-relay/` after changing it.
+- Live flights behind the homepage hero (`HeroSky.svelte`): every real aircraft within 60 km of Trento
+  (no cap on the count; the owner prefers a reasonable radius to a hard limit), sped up ×10, behind the
+  text and Fig. 0, refreshed every 30 s; click one for its route. Not an easter egg (the owner asked for it to be
+  visible), and only on the homepage. Data via `sky-relay/` (see README), a Cloudflare Worker on the
+  owner's free plan at `trento-sky.trento-sky.workers.dev`; redeploy with `npm run deploy` in
+  `sky-relay/` after changing it. The footer's "Trento, Italy" is plain text.
 
 ## Open items
 

@@ -1,5 +1,5 @@
-// Address of the sky relay (sky-relay/, a Cloudflare Worker) behind the footer easter egg.
-// If empty, "Trento, Italy" stays plain text. Override locally with PUBLIC_SKY_URL.
+// Address of the sky relay (sky-relay/, a Cloudflare Worker) behind the live flights on the homepage.
+// If empty, no flights are drawn. Override locally with PUBLIC_SKY_URL.
 export const SKY_URL = 'https://trento-sky.trento-sky.workers.dev';
 
 // Public contact address (university), used by the "Get in touch" buttons.
