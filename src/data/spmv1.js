@@ -1,3 +1,17 @@
 // From github.com/MatteoMorellini/GPU-Computing-Deliverable-1, results/*.csv (NVIDIA A30, Float32).
 // k[kernel] = [GFLOP/s, passed validation (1e-3 relative tolerance)].
 export const SPMV1 = {"kernels": ["CSR-Scalar", "CSR-Vector", "CSR-Partial-Overlap", "CSR-Adaptive (published)", "CSR-Adaptive + long-row", "cuSPARSE"], "matrices": [{"name": "FullChip", "rows": 2987012, "nnz": 26621990, "k": {"CSR-Scalar": [0.3, true], "CSR-Vector": [5.3, true], "CSR-Partial-Overlap": [6.5, true], "CSR-Adaptive (published)": [5.6, true], "CSR-Adaptive + long-row": [102.0, true], "cuSPARSE": [111.2, true]}}, {"name": "boyd2", "rows": 466316, "nnz": 1500397, "k": {"CSR-Scalar": [0.5, true], "CSR-Vector": [5.0, true], "CSR-Partial-Overlap": [8.2, true], "CSR-Adaptive (published)": [7.3, true], "CSR-Adaptive + long-row": [61.8, true], "cuSPARSE": [56.1, true]}}, {"name": "webbase-1M", "rows": 1000005, "nnz": 3105536, "k": {"CSR-Scalar": [12.6, true], "CSR-Vector": [11.6, true], "CSR-Partial-Overlap": [27.5, true], "CSR-Adaptive (published)": [97.1, true], "CSR-Adaptive + long-row": [72.2, true], "cuSPARSE": [82.8, true]}}, {"name": "ASIC_680ks", "rows": 682712, "nnz": 2329176, "k": {"CSR-Scalar": [64.8, true], "CSR-Vector": [11.7, true], "CSR-Partial-Overlap": [44.1, true], "CSR-Adaptive (published)": [91.4, true], "CSR-Adaptive + long-row": [74.2, true], "cuSPARSE": [73.3, true]}}, {"name": "Rucci1", "rows": 1977885, "nnz": 7791168, "k": {"CSR-Scalar": [130.8, true], "CSR-Vector": [11.3, true], "CSR-Partial-Overlap": [72.4, true], "CSR-Adaptive (published)": [116.1, true], "CSR-Adaptive + long-row": [115.2, true], "cuSPARSE": [85.4, true]}}, {"name": "rajat31", "rows": 4690002, "nnz": 20316253, "k": {"CSR-Scalar": [120.3, true], "CSR-Vector": [13.1, true], "CSR-Partial-Overlap": [77.2, true], "CSR-Adaptive (published)": [105.4, true], "CSR-Adaptive + long-row": [95.3, true], "cuSPARSE": [96.2, true]}}, {"name": "eu-2005", "rows": 862664, "nnz": 19235140, "k": {"CSR-Scalar": [38.4, true], "CSR-Vector": [52.7, true], "CSR-Partial-Overlap": [65.2, true], "CSR-Adaptive (published)": [107.3, true], "CSR-Adaptive + long-row": [105.3, true], "cuSPARSE": [124.1, true]}}, {"name": "Si41Ge41H72", "rows": 185639, "nnz": 15011265, "k": {"CSR-Scalar": [66.3, true], "CSR-Vector": [121.2, true], "CSR-Partial-Overlap": [72.9, true], "CSR-Adaptive (published)": [115.9, true], "CSR-Adaptive + long-row": [120.2, true], "cuSPARSE": [127.2, true]}}, {"name": "ldoor", "rows": 952203, "nnz": 46522475, "k": {"CSR-Scalar": [90.2, false], "CSR-Vector": [90.9, false], "CSR-Partial-Overlap": [84.3, false], "CSR-Adaptive (published)": [118.4, true], "CSR-Adaptive + long-row": [123.7, true], "cuSPARSE": [138.8, false]}}, {"name": "bone010", "rows": 986703, "nnz": 71666325, "k": {"CSR-Scalar": [95.6, true], "CSR-Vector": [121.1, false], "CSR-Partial-Overlap": [97.2, false], "CSR-Adaptive (published)": [123.3, true], "CSR-Adaptive + long-row": [121.5, true], "cuSPARSE": [143.4, false]}}]};
+
+// Table I of the single-GPU report (report.pdf in the same repository): non-zeros per row, median and longest row.
+export const ROWSTATS = {
+  'ASIC_680ks': { med: 2, max: 210 },
+  'FullChip': { med: 6, max: 2.3e6 },
+  'Rucci1': { med: 4, max: 4 },
+  'Si41Ge41H72': { med: 37, max: 662 },
+  'bone010': { med: 81, max: 81 },
+  'boyd2': { med: 3, max: 93e3 },
+  'eu-2005': { med: 16, max: 7.0e3 },
+  'ldoor': { med: 49, max: 77 },
+  'rajat31': { med: 5, max: 1.3e3 },
+  'webbase-1M': { med: 2, max: 4.7e3 },
+};
