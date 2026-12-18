@@ -119,7 +119,7 @@
 
   // A note is split into letters so it can be written one stroke at a time: each letter is revealed
   // left to right, at a hand's pace, with short pauses between words. Returns words of [char, delay].
-  const PACE = 0.045, GAP = 0.1;
+  const PACE = 0.038, GAP = 0.09;
   function letters(text) {
     let t = 0;
     const words = text.split(' ').map((w) => {
@@ -129,12 +129,12 @@
     });
     return { words, dur: t };
   }
-  // one hand writes the notes of a gallery in turn: each starts once the previous note and its arrow are done
+  // the notes of a gallery overlap in a cascade: each starts when the previous one is about a third written
   const NOTES = ROAD.map((it) => {
-    let t0 = 0.7;
+    let t0 = 0.6;
     return (it.photos ?? []).map((ph) => {
       const n = { ...letters(ph.note), t0 };
-      t0 += n.dur + 0.55;
+      t0 += n.dur * 0.35;
       return n;
     });
   });
