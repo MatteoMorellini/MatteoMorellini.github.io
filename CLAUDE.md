@@ -51,6 +51,9 @@ file records the decisions and preferences behind it, so new work stays consiste
   WεFix (ε becomes Ε): inside an uppercase label, wrap it in `<span class="nocase">` (`<tspan>` in SVG).
   Keep uppercase mono labels short; a full sentence goes in normal case.
   Instrument Serif lacks U+2011, so use `keepHyphens()` (`src/lib/text.ts`) for titles with hyphens.
+- Scannable prose: **bold** for the few key words and numbers of a paragraph, and one `<mark>`
+  (a warm-sand highlighter stroke) for the sentence per section worth keeping. Started on the
+  multi-GPU page.
 
 ## Figures
 
@@ -66,7 +69,11 @@ file records the decisions and preferences behind it, so new work stays consiste
   (`.seg`) mark the selected option with `aria-pressed`. In SVG, write subscripts as `tspan`s.
 - Data: `src/data/wefix.js` (Tables 1, 2, 3, 14 of the paper, transcribed and checked),
   `src/data/delivery_bb.js` and `missions.js` (generated from the delivery-agents repository's own
-  tests), `src/data/about.js` (the About road).
+  tests), `src/data/about.js` (the About road), `src/data/spmv1.js`, `spmv2.js` (Tables I–III of the
+  SpMV reports) and `spmv3.js` (per-GPU work, traffic and communication share, generated from the
+  multi-GPU repository's result CSVs).
+- Size figures in CSS pixels (`bind:clientWidth`), not by scaling a fixed viewBox to the column:
+  a figure should fit in one screen at 1280 × 800, with 10–12 px labels.
 - `ResultsExplorer.svelte` is unused, kept from an earlier version of Fig. 4.
 
 ## Pages
