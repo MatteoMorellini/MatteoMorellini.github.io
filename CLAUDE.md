@@ -46,6 +46,9 @@ file records the decisions and preferences behind it, so new work stays consiste
   shortcut, bias or problem; blue = the model as intended, or our method**; warm greys for context.
   Never use coral or blue decoratively (kickers, thumbnail highlights), and never as the two ends of a
   neutral scale: signed values use ink and warm sand, as in `InflationToy.svelte`.
+  The delivery-agents page adds two role colours, checked colour-blind-safe beside blue and coral:
+  violet (`--violet`) for the language model and teal (`--teal`) for the agent's own code. Three
+  extra hues (one per mission class) failed the check, so mission classes stay in ink.
 - Type: Instrument Serif (display), Newsreader (body), Geist Mono (labels, uppercase). Caveat appears
   only in the About page's colored-pencil photo notes. Never uppercase math (σ becomes Σ), or the name
   WεFix (ε becomes Ε): inside an uppercase label, wrap it in `<span class="nocase">` (`<tspan>` in SVG).

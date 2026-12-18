@@ -23,6 +23,12 @@
   --coral: #e0552f;
   --coral-ink: #b3401d;
   --coral-wash: #f7d3c7;
+  /* delivery agents, Fig. 2 only: the language model (violet) and the agent's own code (teal) */
+  --violet: #8a4fb5;
+  --violet-ink: #7440a0;
+  --violet-wash: #f5f0f9;
+  --teal: #0b8a80;
+  --teal-ink: #08706a;
 
   --display: 'Instrument Serif', 'Times New Roman', serif;
   --serif: 'Newsreader Variable', Georgia, serif;
@@ -126,6 +132,8 @@ a:hover { color: var(--blue-dark); }
 /* words that name what a figure draws in coral or blue, so the text doubles as its legend */
 .prose .key-coral { color: var(--coral-ink); }
 .prose .key-blue { color: var(--blue); }
+.prose .key-violet { color: var(--violet-ink); }
+.prose .key-teal { color: var(--teal-ink); }
 .prose .wide { max-width: none; clear: both; }
 
 .prose > p.drop::first-letter {

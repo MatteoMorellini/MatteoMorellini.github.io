@@ -18,8 +18,17 @@
   const R = $derived(RESULTS[M.level]);
   // chip names: the test names of the evaluation suite, e.g. level-1-computed-move -> "Computed move"
   const short = (id) => { const t = id.replace(/^level-\d-/, '').replace(/-/g, ' '); return t[0].toUpperCase() + t.slice(1); };
+  // a result is shown as $k when a later call uses it
+  const used = (k) => C.calls.some((c) => c.args.includes(`$${k + 1}`));
   function pick(i) { if (i !== sel) { sel = i; tick++; } }
 </script>
+
+{#snippet bar(ok, n, what)}
+  <span class="evr">
+    <span class="evl"><b class="num">{ok}/{n}</b> {what}</span>
+    <span class="bar" role="img" aria-label="{ok} of {n} runs {what}"><i class="ok" style:flex-grow={ok}></i>{#if n > ok}<i class="no" style:flex-grow={n - ok}></i>{/if}</span>
+  </span>
+{/snippet}
 
 <div class="mf">
   <div class="pick">
@@ -49,20 +58,20 @@
       <p class="said"><span class="label sk">Mission {sel + 1} · {CLASSES[M.level].name}</span>“{M.message}”</p>
       <div class="lanes">
         <section class="zone llm">
-          <div class="zh"><span class="zt">Language model</span><span class="zs">one call per mission</span><span class="eh label">Runs right</span></div>
+          <div class="zh"><span class="zt">Language model</span><span class="zs">one call per mission</span><span class="eh label">In the evaluation</span></div>
           <div class="srow" style:--i="0">
             <span class="sk label">1 Class</span>
             <p class="sv cls"><span class="pill">{CLASSES[M.level].name}</span> <span class="cd">{CLASSES[M.level].d}{M.answer ? ', needs a reply' : ''}</span></p>
-            <p class="ev"><b class="num">{R[1]}/{R[0]}</b><span class="evp">&nbsp;runs right</span></p>
+            <div class="ev">{@render bar(R[1], R[0], 'right')}</div>
           </div>
           <div class="srow" style:--i="1">
             <span class="sk label">2 Calls</span>
             <ol class="sv calls">
               {#each C.calls as c, k}
-                <li style:--k={k}><code><span class="fn">{c.fn}</span>({c.args})</code>{#if c.res}<span class="res num">→ {c.res}</span>{/if}</li>
+                <li style:--k={k}><code><span class="fn">{c.fn}</span>({#each c.args.split(/(\$\d)/) as part}{#if /^\$\d$/.test(part)}<span class="ref">{part}</span>{:else}{part}{/if}{/each})</code>{#if c.res}<span class="res num">→ {#if used(k)}<span class="ref">${k + 1}</span>&nbsp;=&nbsp;{/if}{c.res}</span>{/if}</li>
               {/each}
             </ol>
-            <p class="ev"><b class="num">{R[3]}/{R[0]}</b> exact<br /><b class="num">{R[4]}/{R[0]}</b> same meaning</p>
+            <div class="ev">{@render bar(R[3], R[0], 'exact')}{@render bar(R[4], R[0], 'same meaning')}</div>
           </div>
         </section>
 
@@ -85,7 +94,7 @@
 
   <p class="foot">
     {#if M.level === 1}
-      All six inexact runs came from two atomic missions, the same way in all three runs: one added a redundant <code>move_to</code> before <code>drop_at</code>; the other split one expression into two <code>math_eval</code> calls, and the second was not valid JSON.
+      All <span class="no-t">six inexact runs</span> came from two atomic missions, the same way in all three runs: one added a redundant <code>move_to</code> before <code>drop_at</code>; the other split one expression into two <code>math_eval</code> calls, and the second was not valid JSON.
     {:else}
       Every {CLASSES[M.level].name.toLowerCase()} run matched exactly. Over all 75 runs: the class was always right, the calls were exact in 69 and equivalent in all 75.
     {/if}
@@ -114,12 +123,13 @@
   .said .sk { display: block; font-family: var(--mono); font-size: 10px; line-height: 1; color: var(--muted); margin-bottom: 8px; }
   .lanes { display: grid; grid-template-columns: minmax(0, 1.7fr) 118px minmax(0, 1fr); align-items: stretch; }
   .zone { border-radius: 14px; padding: 14px 18px 16px; }
-  .llm { background: var(--bg); }
-  .agent { border: 1.5px solid var(--ink); display: flex; flex-direction: column; animation: rise 0.35s ease both; animation-delay: calc(var(--i) * 140ms); }
-  .zh { display: flex; align-items: baseline; gap: 8px; padding-bottom: 9px; margin-bottom: 4px; border-bottom: 1px solid var(--line); }
+  .llm { background: var(--violet-wash); }
+  .llm .zt, .llm .sk { color: var(--violet-ink); }
+  .agent .zt { color: var(--teal-ink); }
+  .agent { border: 1.5px solid var(--teal); display: flex; flex-direction: column; animation: rise 0.35s ease both; animation-delay: calc(var(--i) * 140ms); }
+  .zh { display: flex; align-items: baseline; gap: 8px; padding-bottom: 9px; margin-bottom: 4px; border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent); }
   .zt { font-family: var(--serif); font-size: 16px; font-weight: 600; color: var(--ink); }
   .zs { font-size: 13.5px; color: var(--muted); flex: 1; }
-  .evp { display: none; }
   .eh { font-size: 9.5px; color: var(--muted); width: 150px; text-align: right; }
 
   .srow { display: grid; grid-template-columns: 62px minmax(0, 1fr) 150px; gap: 12px; align-items: start; padding: 11px 0; animation: rise 0.35s ease both; animation-delay: calc(var(--i) * 140ms); }
@@ -127,23 +137,32 @@
   .srow .sk { font-size: 10px; color: var(--ink); padding-top: 5px; }
   .sv { margin: 0; }
   .cls { font-size: 15px; line-height: 1.5; color: var(--ink-2); }
-  .pill { font-family: var(--mono); font-size: 12px; padding: 3px 9px; border-radius: 999px; background: var(--ink); color: #fff; margin-right: 4px; }
+  .pill { font-family: var(--mono); font-size: 12px; padding: 3px 9px; border-radius: 999px; background: var(--violet); color: #fff; margin-right: 4px; }
   .calls { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 6px; }
   .calls li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; animation: rise 0.3s ease both; animation-delay: calc(140ms + var(--k) * 100ms); }
-  .calls code { font-family: var(--mono); font-size: 12.5px; line-height: 1.45; color: var(--muted); background: var(--surface); border: 1px solid var(--line); border-radius: 7px; padding: 3px 8px; overflow-wrap: break-word; }
-  .fn { color: var(--ink); font-weight: 500; }
+  .calls code { font-family: var(--mono); font-size: 12.5px; line-height: 1.45; color: var(--muted); background: var(--surface); border: 1px solid color-mix(in srgb, var(--violet) 22%, transparent); border-radius: 7px; padding: 3px 8px; overflow-wrap: break-word; }
+  .ref { background: #efe3c8; color: var(--ink); border-radius: 3px; padding: 0 2px; }
+  .fn { color: var(--violet-ink); font-weight: 500; }
   .res { font-family: var(--mono); font-size: 12.5px; color: var(--ink); }
-  .ev { margin: 0; padding-top: 4px; text-align: right; font-size: 13px; line-height: 1.6; color: var(--muted); }
-  .ev b { font-weight: 500; color: var(--ink); font-family: var(--mono); font-size: 12.5px; }
+  .ev { padding-top: 3px; display: flex; flex-direction: column; gap: 8px; }
+  .evr { display: flex; flex-direction: column; gap: 4px; }
+  .evl { font-size: 13px; line-height: 1.2; color: var(--muted); text-align: right; }
+  .evl b { font-weight: 500; color: var(--ink); font-family: var(--mono); font-size: 12.5px; }
+  .bar { display: flex; gap: 2px; height: 5px; }
+  .bar i { display: block; min-width: 3px; }
+  .bar .ok { background: var(--blue); border-radius: 3px 0 0 3px; }
+  .bar .ok:last-child { border-radius: 3px; }
+  .bar .no { background: var(--coral); border-radius: 0 3px 3px 0; }
+  .no-t { color: var(--coral-ink); }
 
   .gate { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 6px; padding: 0 12px; text-align: center; animation: rise 0.35s ease both; animation-delay: calc(var(--i) * 140ms); }
   .gl2 { font-size: 10px; color: var(--ink); }
-  .arrow { position: relative; display: block; width: 100%; height: 0; border-top: 1.5px solid var(--ink); }
-  .arrow::after { content: ''; position: absolute; right: -1px; top: -5.5px; width: 8px; height: 8px; border-top: 1.5px solid var(--ink); border-right: 1.5px solid var(--ink); transform: rotate(45deg); }
+  .arrow { position: relative; display: block; width: 100%; height: 1.5px; background: linear-gradient(90deg, var(--violet), var(--teal)); }
+  .arrow::after { content: ''; position: absolute; right: -1px; top: -3.75px; width: 8px; height: 8px; border-top: 1.5px solid var(--teal); border-right: 1.5px solid var(--teal); transform: rotate(45deg); }
   .gd { font-size: 12px; line-height: 1.35; color: var(--muted); }
 
   .tk { font-size: 9.5px; color: var(--muted); margin-top: 10px; }
-  .dest { margin: 2px 0 0; font-family: var(--display); font-size: 25px; line-height: 1.15; color: var(--ink); }
+  .dest { margin: 2px 0 0; font-family: var(--display); font-size: 25px; line-height: 1.15; color: var(--teal-ink); }
   .does { margin: 8px 0 0; font-size: 15.5px; line-height: 1.45; color: var(--ink-2); flex: 1; }
   .never { margin: 14px 0 0; padding-top: 9px; border-top: 1px solid var(--line-soft); font-size: 13.5px; color: var(--muted); }
 
@@ -159,15 +178,13 @@
     .said { font-size: 22px; }
     .lanes { grid-template-columns: 1fr; }
     .gate { flex-direction: row; justify-content: flex-start; padding: 10px 0 10px 24px; gap: 12px; text-align: left; }
-    .arrow { width: 0; height: 30px; border-top: 0; border-left: 1.5px solid var(--ink); flex: 0 0 auto; }
-    .arrow::after { right: auto; top: auto; left: -5.5px; bottom: -1px; transform: rotate(135deg); }
+    .arrow { width: 1.5px; height: 30px; background: linear-gradient(180deg, var(--violet), var(--teal)); flex: 0 0 auto; }
+    .arrow::after { right: auto; top: auto; left: -3.75px; bottom: -1px; transform: rotate(135deg); }
     .gate { position: relative; }
     .srow { grid-template-columns: 1fr; gap: 6px; }
     .srow .sk { padding-top: 0; }
-    .ev { text-align: left; padding-top: 0; }
-    .ev br { display: none; }
-    .ev b + b, .ev br + b { margin-left: 6px; }
+    .ev { padding-top: 0; max-width: 260px; }
+    .evl { text-align: left; }
     .eh { display: none; }
-    .evp { display: inline; }
   }
 </style>
