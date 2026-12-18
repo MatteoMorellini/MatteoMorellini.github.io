@@ -1,5 +1,5 @@
 <script>
-  // Real: the planner's own search trees on one regression-test map (see src/data/delivery_bb.js).
+  // Real: the planner's own search trees on one map, exported from the project's code (see src/data/delivery_bb.js).
   import { BB_SCENARIO as S, BB_LADDER, BB_OPS, BB_TREE as T, BB_BEST_SCORE } from '../../data/delivery_bb.js';
 
   const N = T.parent.length;
@@ -44,7 +44,7 @@
   });
 
   // map
-  const CELL = 34, PAD = 18;
+  const CELL = 42, PAD = 6;
   const cx = (x) => PAD + x * CELL + CELL / 2;
   const cy = (y) => PAD + (S.size - 1 - y) * CELL + CELL / 2; // y grows upward, as in the game
   const parcelOf = Object.fromEntries(S.parcels.map((p) => [p.id, p]));
@@ -54,9 +54,9 @@
     return out.map((j) => {
       const o = BB_OPS[T.op[j]];
       const [kind, arg] = o.split(':');
-      if (kind === 'pick') { const p = parcelOf[arg]; return { kind, x: p.x, y: p.y, label: p.label, r: 0 }; }
+      if (kind === 'pick') { const p = parcelOf[arg]; return { kind, x: p.x, y: p.y, label: p.label, pts: p.reward, r: 0 }; }
       const [x, y] = arg.split(',').map(Number);
-      return { kind, x, y, label: `(${x},${y})`, r: T.reward[j] };
+      return { kind, x, y, label: nameOf(x, y), r: T.reward[j] };
     });
   }
   const shown = $derived(hover ?? T.best[T.best.length - 1]);
@@ -68,6 +68,7 @@
     return d;
   });
   const isKept = (x, y) => S.kept.some(([a, b]) => a === x && b === y);
+  const nameOf = (x, y) => S.deliveries.find((d) => d.x === x && d.y === y)?.name ?? `(${x},${y})`;
   const rung = $derived(BB_LADDER.find((l) => l.k === cfg));
   const lx = (n) => (Math.log10(n) / Math.log10(70000)) * 100;
 </script>
@@ -81,7 +82,7 @@
         <span class="rn num">{l.nodes.toLocaleString('en')}</span>
       </button>
     {/each}
-    <span class="label nocase note">Nodes searched, log scale. The first search is too large to draw; every search finds the same best plan, worth {BB_BEST_SCORE}.</span>
+    <span class="note">Nodes searched, log scale. The first search is too large to draw; on this map all four find the same plan, worth {BB_BEST_SCORE} points.</span>
   </div>
 
   <div class="main">
@@ -105,37 +106,47 @@
     </svg>
 
     <div class="side">
-      <svg class="map" viewBox="0 0 {S.size * CELL + PAD * 2} {S.size * CELL + PAD * 2}" role="img" aria-label="The test map and the plan under the pointer.">
+      <div class="mp">
+      <svg class="map" width={S.size * CELL + PAD * 2} height={S.size * CELL + PAD * 2} role="img" aria-label="The map: the agent in the middle, four parcels, delivery cells on the edges, and the plan under the pointer.">
         {#each Array(S.size) as _, x}{#each Array(S.size) as _, y}
-          <rect x={PAD + x * CELL} y={PAD + y * CELL} width={CELL - 2} height={CELL - 2} rx="3" class="cell" />
+          <rect x={PAD + x * CELL} y={PAD + y * CELL} width={CELL - 2} height={CELL - 2} rx="4" class="cell" />
         {/each}{/each}
-        {#each S.deliveries as [x, y]}
-          <rect x={cx(x) - CELL / 2 + 1} y={cy(y) - CELL / 2 + 1} width={CELL - 4} height={CELL - 4} rx="3" class="dl" class:off={!isKept(x, y)} />
+        {#each S.deliveries as d}
+          {@const on = isKept(d.x, d.y)}
+          <g class="dl" class:off={!on} transform="translate({cx(d.x)} {cy(d.y)})">
+            <rect x={-CELL / 2 + 2} y={-CELL / 2 + 2} width={CELL - 6} height={CELL - 6} rx="4" />
+            <path d="M-7,1 L-7,7 L7,7 L7,1 M0,-8 L0,3 M-4,-1 L0,3 L4,-1" class="glyph" />
+          </g>
         {/each}
         <path d={route} class="route" />
         {#each S.parcels as p}
-          <circle cx={cx(p.x)} cy={cy(p.y)} r={5 + p.reward * 0.6} class="parcel" />
-          <text x={cx(p.x)} y={cy(p.y) + 4} text-anchor="middle" class="pl">{p.label}</text>
+          <g transform="translate({cx(p.x)} {cy(p.y)})">
+            <rect x="-10" y="-10" width="20" height="20" rx="4" class="parcel" />
+            <text y="4" text-anchor="middle" class="pl">{p.label}</text>
+            <text x="12" y="-12" class="pv num">{p.reward}</text>
+          </g>
         {/each}
-        <rect x={cx(S.agent[0]) - 7} y={cy(S.agent[1]) - 7} width="14" height="14" rx="3" class="agent" />
+        <circle cx={cx(S.agent[0])} cy={cy(S.agent[1])} r="8" class="agent" />
         {#each steps as s, k}
           {@const n = steps.slice(0, k).filter((t) => t.x === s.x && t.y === s.y).length}
-          <g transform="translate({cx(s.x) - 12 + n * 15} {cy(s.y) - 17})"><circle r="7" class="sn" /><text y="3.5" text-anchor="middle" class="snt">{k + 1}</text></g>
+          <g transform="translate({cx(s.x) - 12 + n * 15} {cy(s.y) + 19})"><circle r="7" class="sn" /><text y="3" text-anchor="middle" class="snt">{k + 1}</text></g>
         {/each}
       </svg>
-      <div class="legend label">
-        <span><i class="k-agent"></i>agent</span>
-        <span><i class="k-dl"></i>delivery cell</span>
-        <span><i class="k-dl off"></i>filtered out</span>
-      </div>
       <ol class="plan">
         {#each steps as s}
-          <li class:drop={s.kind === 'drop'}>{s.kind === 'pick' ? 'pick up' : 'deliver at'} <b>{s.label}</b>{#if s.r}<span class="num pts">+{s.r}</span>{/if}</li>
+          <li class:drop={s.kind === 'drop'}>{#if s.kind === 'pick'}pick up <b>{s.label}</b>{:else}deliver at <b>{s.label}</b>{/if}{#if s.r}<span class="num pts">+{s.r}</span>{/if}</li>
         {/each}
       </ol>
+      </div>
+      <div class="legend">
+        <span><i class="k-agent"></i>agent</span>
+        <span><i class="k-parcel"></i>parcel and its points</span>
+        <span><i class="k-dl"></i>delivery cell</span>
+        <span><i class="k-dl off"></i>dropped by the filter</span>
+      </div>
       <p class="read">
         {#if hover === null}
-          The best plan, found by every search: {BB_BEST_SCORE} points.
+          The best plan, found by all four searches: {BB_BEST_SCORE} points. Hover a wedge for another.
         {:else if stOf(hover) === 0}
           <span class="muted">Never reached: an earlier bound cut this branch.</span>
         {:else if stOf(hover) === 2}
@@ -152,8 +163,8 @@
 </div>
 
 <style>
-  .ladder { display: flex; flex-direction: column; gap: 4px; margin-bottom: 18px; }
-  .rung { display: grid; grid-template-columns: 270px 1fr 70px; align-items: center; gap: 14px; border: 0; background: none; padding: 5px 8px; margin: 0 -8px; border-radius: 8px; text-align: left; }
+  .ladder { display: flex; flex-direction: column; gap: 0; margin-bottom: 14px; }
+  .rung { display: grid; grid-template-columns: 270px 1fr 70px; align-items: center; gap: 14px; border: 0; background: none; padding: 3px 8px; margin: 0 -8px; border-radius: 8px; text-align: left; cursor: pointer; }
   .rung:not(:disabled):hover { background: var(--bg); }
   .rung:disabled { cursor: default; }
   .rl { font-family: var(--serif); font-size: 15px; color: var(--muted); }
@@ -163,9 +174,9 @@
   .rung.on .rb { background: var(--ink); }
   .rung:disabled .rb { background: repeating-linear-gradient(135deg, #cfc9be 0 4px, transparent 4px 7px); }
   .rn { font-family: var(--mono); font-size: 13px; text-align: right; }
-  .note { font-size: 9.5px; margin-top: 4px; }
-  .main { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 28px; align-items: start; }
-  .sun { width: 100%; display: block; }
+  .note { font-size: 13.5px; color: var(--muted); margin-top: 6px; }
+  .main { display: grid; grid-template-columns: minmax(0, 440px) minmax(0, 1fr); gap: 36px; align-items: start; justify-content: center; }
+  .sun { width: 100%; max-width: 440px; display: block; }
   .w { stroke: none; transition: fill 0.35s ease; cursor: crosshair; }
   .w.s1 { fill: #cfc9be; }
   .w.s1.pick { fill: #b8b2a7; }
@@ -176,24 +187,31 @@
   .core { fill: var(--surface); stroke: var(--line); }
   .cn { font-family: var(--mono); font-size: 13px; fill: var(--ink); }
   .cl { font-family: var(--mono); font-size: 8.5px; fill: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; }
-  .map { width: 100%; max-width: 300px; display: block; }
+  .map { display: block; max-width: 100%; height: auto; overflow: visible; }
   .cell { fill: var(--bg); }
-  .dl { fill: var(--blue-wash); stroke: var(--blue-soft); }
-  .dl.off { fill: none; stroke: #cfc9be; stroke-dasharray: 3 3; }
-  .route { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; opacity: 0.8; }
-  .parcel { fill: var(--surface); stroke: var(--ink-2); stroke-width: 1.4; }
-  .pl { font-family: var(--mono); font-size: 10px; fill: var(--ink); }
-  .agent { fill: var(--ink); }
-  .sn { fill: var(--coral); }
+  .dl rect { fill: #ece3d2; stroke: var(--ink-2); stroke-width: 1.6; }
+  .dl .glyph { fill: none; stroke: var(--ink-2); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .dl.off rect { fill: none; stroke: #c9c2b5; stroke-dasharray: 3 3; stroke-width: 1.2; }
+  .dl.off .glyph { stroke: #c9c2b5; }
+  .route { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; opacity: 0.75; }
+  .parcel { fill: var(--surface); stroke: var(--ink-2); stroke-width: 1.5; }
+  .pl { font-family: var(--mono); font-size: 11px; font-weight: 500; fill: var(--ink); }
+  .pv { font-family: var(--mono); font-size: 10.5px; fill: var(--muted); }
+  .agent { fill: var(--ink); stroke: var(--surface); stroke-width: 2; }
+  .sn { fill: var(--ink); stroke: var(--surface); stroke-width: 1.5; }
   .snt { font-family: var(--mono); font-size: 8.5px; fill: #fff; }
-  .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 9.5px; margin: 8px 0 12px; }
-  .legend i, .keys i { display: inline-block; width: 10px; height: 10px; vertical-align: -1px; margin-right: 6px; border-radius: 2px; }
-  .k-agent { background: var(--ink); }
-  .k-dl { background: var(--blue-wash); border: 1px solid var(--blue-soft); }
-  .k-dl.off { background: none; border: 1px dashed #cfc9be; }
-  .plan { margin: 0; padding: 0 0 0 20px; font-size: 14.5px; color: var(--ink-2); columns: 2; column-gap: 18px; min-height: 5.6em; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13.5px; color: var(--muted); margin: 10px 0 12px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { display: inline-block; flex: 0 0 auto; }
+  .keys i { display: inline-block; width: 10px; height: 10px; vertical-align: -1px; margin-right: 6px; border-radius: 2px; }
+  .k-agent { width: 10px; height: 10px; border-radius: 50%; background: var(--ink); }
+  .k-parcel { width: 11px; height: 11px; border-radius: 2px; border: 1.5px solid var(--ink-2); background: var(--surface); }
+  .k-dl { width: 12px; height: 12px; border-radius: 3px; background: #ece3d2; border: 1.5px solid var(--ink-2); }
+  .k-dl.off { background: none; border: 1.2px dashed #c9c2b5; }
+  .mp { display: flex; flex-wrap: wrap; gap: 14px 26px; align-items: flex-start; }
+  .plan { margin: 0; padding: 0 0 0 22px; font-size: 14.5px; line-height: 1.75; color: var(--ink-2); min-width: 170px; }
   .plan li { break-inside: avoid; }
-  .plan li::marker { font-family: var(--mono); font-size: 10px; color: var(--coral-ink); }
+  .plan li::marker { font-family: var(--mono); font-size: 10px; color: var(--faint); }
   .plan b { font-weight: 600; color: var(--ink); }
   .pts { font-family: var(--mono); font-size: 11px; color: var(--blue); margin-left: 6px; }
   .read { margin: 12px 0 0; font-size: 15px; color: var(--ink-2); line-height: 1.45; min-height: 3em; }
@@ -205,6 +223,6 @@
     .main { grid-template-columns: 1fr; }
     .rung { grid-template-columns: 1fr 64px; }
     .rt { grid-column: 1 / -1; grid-row: 2; }
-    .map { max-width: 260px; }
+    .main { justify-content: stretch; }
   }
 </style>

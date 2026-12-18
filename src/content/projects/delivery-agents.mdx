@@ -16,23 +16,23 @@ import MissionFlow from '../../components/figures/MissionFlow.svelte';
 import Stats from '../../components/prose/Stats.astro';
 import Sidenote from '../../components/prose/Sidenote.astro';
 
-<p class="drop">Each agent picks up parcels and delivers them in a simulated world. Two questions decide how well it does: which plan to follow, and what the person giving orders actually wants. The project answers them with two separate pieces, and only one of them is a language model.</p>
+<p class="drop">Each agent picks up parcels and delivers them in a simulated world. Two questions decide how well it does: which plan to follow, and what the person giving orders actually wants. The project answers them with two separate pieces, and <mark>only one of them is a language model</mark>.</p>
 
 <Stats items={[
-  { n: '168×', d: 'fewer nodes evaluated by the planner, with the same plan and score as exhaustive search' },
+  { n: '168×', d: 'fewer nodes evaluated by the planner on the project’s regression map, with the same plan and score as exhaustive search' },
   { n: '92%', d: 'exact match of the tool sequence chosen from a free-text mission, over 75 runs' },
   { n: '100%', d: 'semantic match of that sequence over the same runs' },
 ]} />
 
 ## Planning: search less, lose nothing
 
-Choosing which parcels to carry, in what order, and where to drop them is a search over plans, and the number of plans grows factorially. With four parcels and six delivery cells there are already 49,392 complete plans. Parcels also lose value as time passes, so the order matters.
+Choosing which parcels to carry, in what order, and where to drop them is a search over plans, and **the number of plans grows factorially**. With four parcels and six delivery cells there are already **49,392 complete plans**. Parcels also lose value as time passes, so the order matters.
 
-The planner cuts this down in two ways. First it keeps only the delivery cells that can matter: the nearest one, and the cheapest detour toward each known parcel. Then it runs branch‑and‑bound: before expanding a partial plan, it computes an optimistic bound on what that plan could still earn, and skips it if the bound cannot beat the best plan already found. The simple bound values every remaining parcel as if it were delivered at once. The tighter one assumes each parcel is delivered as early as it possibly could be on its own: the routes may overlap in ways no real agent could manage, so the sum stays optimistic, but it is far closer to what a plan can really earn.
+The planner cuts this down in two ways. First it **keeps only the delivery cells that can matter**: the nearest one, and the cheapest detour toward each known parcel. Then it runs **branch‑and‑bound**: before expanding a partial plan, it computes an optimistic bound on what that plan could still earn, and <mark>skips the plan if even that bound cannot beat the best plan already found</mark>. The simple bound values every remaining parcel as if it were delivered at once. The tighter one assumes **each parcel is delivered as early as it possibly could be on its own**: the routes may overlap in ways no real agent could manage, so the sum stays optimistic, but it is far closer to what a plan can really earn.
 
-The figure shows the real search, on the map the project uses as a regression test. The centre is the start; each ring outward is one more pickup or delivery, so every path from the centre to the rim is one plan.
+The figure shows the real search on a small map: four parcels in the middle, six delivery cells on the edges. The centre of the rings is the start; each ring outward is one more pickup or delivery, so every path from the centre to the rim is one plan. Watch the <span class="key-coral">pruned branches</span> take over as the bounds tighten, while the <span class="key-blue">best plan</span> stays the same.
 
-<Figure n={1} caption="<i>The planner's own search tree, as each pruning step is added.</i> Exported by running the project's planner on the fixed map of its validation test; the node counts are the ones that test asserts. Wedge width is the number of complete plans below a node. Hover a wedge to see its plan on the map. All four searches return the same plan, worth 23 points.">
+<Figure n={1} caption="<i>The planner’s own search tree, as each pruning step is added.</i> Exported by running the project’s planner, unchanged, through its validation harness on a map made for this page; the same export reproduces the regression test’s trees exactly. Wedge width is the number of complete plans below a node. Hover a wedge to see its plan on the map; the numbered dots are its steps. <span style='color:var(--blue)'>Blue</span> is the best plan, <span style='color:var(--coral-ink)'>coral</span> where a bound cut a branch. All four searches return the same plan, worth 26 points.">
   <SearchTree client:visible />
 </Figure>
 
@@ -40,13 +40,13 @@ The figure shows the real search, on the map the project uses as a regression te
   <p>A branch is skipped only when even its optimistic value cannot beat a plan already found. Because the bound never underestimates, no skipped branch could have won.</p>
 </Sidenote>
 
-From 66,473 nodes to 396 is the 168× in the numbers above, and the test fails if any configuration returns a different best score. A second test checks that the search looks ahead: on a one‑row map, heading straight for the larger parcel earns 5 points, while first collecting the smaller one behind the agent earns 8.
+On this map the four steps take the search **from 66,473 nodes to 209**, and the best plan leaves the 10‑point parcel for its second trip. On the project’s regression map the same steps give the 168× above, and **the test fails if any configuration returns a different best score**. **The bounds can never lose the best plan; the delivery‑cell filter can.** It is a heuristic: on 60 random maps of this size I ran it on, it cost one point on six. A second test checks that the search looks ahead: on a one‑row map, heading straight for the larger parcel earns 5 points, while first collecting the smaller one behind the agent earns 8.
 
 ## Missions: the LLM translates, it does not drive
 
-A person writes a mission in free text. A local Llama 3.3 70B maps it onto a typed tool API in two steps: first classify the request, then select the tools and their arguments. The calls are checked, and the agent's own planner does everything after that.
+A person writes a mission in free text. A local Llama 3.3 70B maps it onto a typed tool API in two steps: **first classify the request, then select the tools and their arguments**. The calls are checked, and <mark>the agent’s own planner does everything after that</mark>. Pick a mission below and follow it across that boundary.
 
-<Figure n={2} caption="<i>The 25 missions of the evaluation, with the classification and tool sequence each one must produce.</i> Missions and expected outputs are from the project's evaluation suite. Each mission was run three times; over the 75 runs the chosen sequence matched exactly 92% of the time and in meaning every time.">
+<Figure n={2} caption="<i>The 25 missions of the evaluation, and what happens to each one.</i> Missions, classes and expected tool sequences are from the project’s evaluation suite; the arguments are written by hand in the format of the prompts’ worked examples, since the evaluation scores tool names only. Each mission was run three times; results per class are Table 1 of the project report.">
   <MissionFlow client:visible />
 </Figure>
 
@@ -54,4 +54,4 @@ A person writes a mission in free text. A local Llama 3.3 70B maps it onto a typ
   <p>The model's output is a short list of typed calls that can be checked before anything moves. A wrong guess is caught there instead of in the world.</p>
 </Sidenote>
 
-Level‑2 missions are the interesting case. They do not ask for an action at all: they change the rules, such as which cells pay more or which tiles to avoid, and the tool calls turn them into changes to the planner's scores.
+Over the 75 runs the class was **always right**, and the calls matched **exactly in 69 and in meaning in all 75**. Persistent missions are the interesting case. **They do not ask for an action at all: they change the rules**, such as which cells pay more or which tiles to avoid, and the tool calls turn them into changes to the planner’s scores.

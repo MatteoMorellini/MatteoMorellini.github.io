@@ -68,8 +68,10 @@ file records the decisions and preferences behind it, so new work stays consiste
 - Svelte 5 runes. Don't name a variable `state` (it clashes with `$state`). Segmented controls
   (`.seg`) mark the selected option with `aria-pressed`. In SVG, write subscripts as `tspan`s.
 - Data: `src/data/wefix.js` (Tables 1, 2, 3, 14 of the paper, transcribed and checked),
-  `src/data/delivery_bb.js` and `missions.js` (generated from the delivery-agents repository's own
-  tests), `src/data/about.js` (the About road), `src/data/spmv1.js`, `spmv2.js` (Tables I–III of the
+  `src/data/delivery_bb.js` (the delivery-agents planner's own search trees, exported through its
+  validation harness on a map made for the page, since the test map put parcels on delivery cells; the
+  exporter reproduces the test's trees exactly), `missions.js` (the evaluation suite's 25 missions, plus
+  hand-written arguments in the prompts' format and Table 1 of the report), `src/data/about.js` (the About road), `src/data/spmv1.js`, `spmv2.js` (Tables I–III of the
   SpMV reports) and `spmv3.js` (per-GPU work, traffic and communication share, generated from the
   multi-GPU repository's result CSVs), `src/data/songfinder.js` (Tables 3 and 6 of the SongFinder report,
   plus per-step timings and real misidentifications from its `results/benchmark_*_500songs.json`).
