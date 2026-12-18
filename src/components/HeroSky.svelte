@@ -67,6 +67,7 @@
         // only flights whose route is known: the point of clicking one is to see where it's going
         .filter((a) => a.cs && a.route && (reduce || !used.has(a.cs)) && a.kn > 120)
         .map(aim)
+        .filter(Boolean)
         .map((a) => ({ ...a, x: W / 2 + a.x0 * scale(), y: H / 2 - a.y0 * scale() }))
         // one hidden under the avoided element now is left for a later poll, once it has moved out
         .filter((a) => inside(a.x, a.y, -12) && !covered(a.x, a.y));
@@ -96,7 +97,8 @@
   function start() { cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); }
 
   onMount(() => {
-    const size = () => { const b = box.getBoundingClientRect(); W = b.width; H = b.height; };
+    // if the area had no size when the hero came into view, fetch as soon as it gets one
+    const size = () => { const b = box.getBoundingClientRect(), was = W; W = b.width; H = b.height; if (!was && W) refill(); };
     size();
     const ro = new ResizeObserver(size);
     ro.observe(box);
@@ -119,16 +121,33 @@
     };
   });
 
-  // A plane keeps its real position but flies straight toward its arrival airport, so it moves along the
-  // line drawn to it. If its real track points back toward the listed departure instead, the database
-  // has the legs the other way round, and they are swapped.
+  // A plane keeps its real position and flies parallel to its scheduled route: in the direction of the
+  // great circle between its two airports, at the point of it nearest the plane. Its line runs straight
+  // through it, departure behind and arrival ahead (real flights sit 10–90 km off the direct line, on
+  // airways; the colophon says the planes follow their route's direction). A route more than 150 km away
+  // from the plane is taken as stale and the flight is skipped. If the real track points back toward
+  // the listed departure, the database has the legs the other way round, and they are swapped.
   function aim(a) {
     const here = geo({ e: a.x0, n: a.y0 });
     const deg = (x) => ((x * 180) / Math.PI + 360) % 360;
     const off = (b) => Math.abs(((a.trk - b + 540) % 360) - 180);
     let route = a.route;
     if (off(deg(bearing(here, route.to))) > 100 && off(deg(bearing(here, route.from))) < 80) route = { ...route, from: route.to, to: route.from };
-    return { ...a, route, trk: deg(bearing(here, route.to)) };
+    const on = nearestOnRoute(route.from, route.to, here);
+    if (km(on, here) > 150) return null;
+    return { ...a, route, trk: deg(bearing(on, route.to)) };
+  }
+  // the point of the great circle from A to B nearest to P (all { lat, lon } in degrees)
+  function nearestOnRoute(A, B, P) {
+    const r = Math.PI / 180;
+    const ang = (u, v) => 2 * Math.asin(Math.sqrt(Math.sin(((v.lat - u.lat) * r) / 2) ** 2 + Math.cos(u.lat * r) * Math.cos(v.lat * r) * Math.sin(((v.lon - u.lon) * r) / 2) ** 2));
+    const d13 = ang(A, P), t13 = bearing(A, P), t12 = bearing(A, B);
+    const xt = Math.asin(Math.sin(d13) * Math.sin(t13 - t12));
+    const at = Math.min(ang(A, B), Math.max(0, Math.acos(Math.min(1, Math.cos(d13) / Math.cos(xt)))));
+    const f1 = A.lat * r, l1 = A.lon * r;
+    const f2 = Math.asin(Math.sin(f1) * Math.cos(at) + Math.cos(f1) * Math.sin(at) * Math.cos(t12));
+    const l2 = l1 + Math.atan2(Math.sin(t12) * Math.sin(at) * Math.cos(f1), Math.cos(at) - Math.sin(f1) * Math.sin(f2));
+    return { lat: f2 / r, lon: l2 / r };
   }
 
   // initial great-circle bearing from a point (in km from Trento) to an airport
@@ -142,11 +161,11 @@
     return Math.atan2(y, x);
   }
   // a ray from the plane toward an airport, ending at the airport if it is in the window, else at the edge
-  function ray(q, ap) {
+  function ray(q, ap, dir) {
     const ax = W / 2 + (ap.lon - TRENTO.lon) * 111.32 * Math.cos((TRENTO.lat * Math.PI) / 180) * scale();
     const ay = H / 2 - (ap.lat - TRENTO.lat) * 111.32 * scale();
     if (inside(ax, ay, -8)) return { x: ax, y: ay, at: true };
-    const b = bearing(geo(q), ap), dx = Math.sin(b), dy = -Math.cos(b);
+    const b = dir, dx = Math.sin(b), dy = -Math.cos(b);
     let t = Infinity;
     if (dx > 0) t = Math.min(t, (W - 16 - q.x) / dx); if (dx < 0) t = Math.min(t, (16 - q.x) / dx);
     if (dy > 0) t = Math.min(t, (H - 28 - q.y) / dy); if (dy < 0) t = Math.min(t, (28 - q.y) / dy);
@@ -155,7 +174,8 @@
   const shown = $derived(planes.filter((p) => !p.gone));
   const S = $derived(shown.find((p) => p.id === sel) ?? null);
   const SQ = $derived(S ? pos(S) : null);
-  const rays = $derived(S?.route && SQ ? { from: ray(SQ, S.route.from), to: ray(SQ, S.route.to) } : null);
+  // one straight line through the plane: arrival ahead along its heading, departure behind
+  const rays = $derived(S?.route && SQ ? { from: ray(SQ, S.route.from, ((S.trk + 180) * Math.PI) / 180), to: ray(SQ, S.route.to, (S.trk * Math.PI) / 180) } : null);
   const fmt = (v) => v.toLocaleString('en-GB');
   const PLANE = 'M0 -10 L1.6 -3.2 L9 1.6 L9 3.2 L1.6 1.2 L1.2 7 L3.6 9 L3.6 10.2 L0 9.2 L-3.6 10.2 L-3.6 9 L-1.2 7 L-1.6 1.2 L-9 3.2 L-9 1.6 L-1.6 -3.2 Z';
   // great-circle distance in km between two { lat, lon }
@@ -224,22 +244,25 @@
     {#each [['from', rays.from, S.route.from], ['to', rays.to, S.route.to]] as [k, rr, ap]}
       {@const lp = labelPos(rr)}
       <span class="tag" style:left="{rr.x}px" style:top="{rr.y + lp.dy}px"
-        style:transform="translate({lp.anchor === 'end' ? '-100%' : lp.anchor === 'middle' ? '-50%' : '0'}, -50%)">{k} {ap.city} <span class="code">{ap.iata}</span></span>
+        style:transform="translate({lp.anchor === 'end' ? '-100%' : lp.anchor === 'middle' ? '-50%' : '0'}, -50%)">{k} {ap.city} <span class="iata">{ap.iata}</span></span>
     {/each}
   {/if}
   {#if S && SQ}
     {@const R = S.route}
     <div class="card" role="dialog" aria-label="Flight {S.cs}, {R.from.city} to {R.to.city}" bind:offsetHeight={cardH} style:left="{cardPos.x}px" style:top="{cardPos.y}px">
-      <p class="who">{R.airline || 'Flight'} <span>{S.cs}</span></p>
-      <div class="route">
-        <p class="end"><b>{R.from.iata}</b>{R.from.city}</p>
-        <div class="track" style:--done="{progress(S) * 100}%" aria-hidden="true">
-          <svg viewBox="-12 -12 24 24"><path d={PLANE} /></svg>
-        </div>
-        <p class="end to"><b>{R.to.iata}</b>{R.to.city}</p>
+      <p class="who"><span class="airline">{R.airline || 'Flight'}</span><span class="cs2">{S.cs}</span></p>
+      <div class="route" style:--done="{progress(S) * 100}%">
+        <b class="code">{R.from.iata}</b>
+        <div class="track" aria-hidden="true"><svg viewBox="-12 -12 24 24"><path d={PLANE} /></svg></div>
+        <b class="code">{R.to.iata}</b>
+        <span class="city from">{R.from.city}</span>
+        <span class="city to">{R.to.city}</span>
       </div>
-      <p class="facts">{fmt(Math.round(S.alt / 10) * 10)} m up · {fmt(Math.round((S.kn * 1.852) / 10) * 10)} km/h · {fmt(Math.round(km(R.from, R.to) / 10) * 10)} km trip</p>
-      <p class="src">Live position from adsb.lol, route from adsbdb. Shown 10× faster, flying straight to its destination.</p>
+      <dl class="facts">
+        <div><dt>Altitude</dt><dd>{fmt(Math.round(S.alt / 10) * 10)} m</dd></div>
+        <div><dt>Speed</dt><dd>{fmt(Math.round((S.kn * 1.852) / 10) * 10)} km/h</dd></div>
+        <div><dt>Trip</dt><dd>{fmt(Math.round(km(R.from, R.to) / 10) * 10)} km</dd></div>
+      </dl>
     </div>
   {/if}
 </div>
@@ -248,7 +271,7 @@
   .hsky { position: absolute; inset: 0 0 auto 0; height: min(100%, 100svh); z-index: 0; pointer-events: none; overflow: hidden; }
   .hsky-top { position: absolute; inset: 0 0 auto 0; height: min(100%, 100svh); z-index: 3; pointer-events: none; overflow: hidden; }
   .tag { position: absolute; white-space: nowrap; font-family: var(--mono); font-size: 11px; letter-spacing: 0.02em; color: var(--ink-2); background: color-mix(in srgb, var(--bg) 88%, transparent); padding: 2px 5px; border-radius: 4px; }
-  .tag .code { color: var(--muted); }
+  .tag .iata { color: var(--muted); }
   .air { position: absolute; inset: 0; overflow: visible; }
   .trail { stroke-width: 1.4; stroke-linecap: round; }
   .ray line { stroke: var(--ink-2); stroke-width: 1; stroke-dasharray: 3 5; opacity: 0.7; }
@@ -261,22 +284,30 @@
   .cs { font-family: var(--mono); font-size: 10px; letter-spacing: 0.04em; color: var(--ink-2); background: color-mix(in srgb, var(--bg) 80%, transparent); padding: 1px 3px; border-radius: 3px; }
   @keyframes in { from { opacity: 0; } }
 
-  .card { position: absolute; pointer-events: auto; width: min(296px, calc(100% - 16px)); box-sizing: border-box; padding: 14px 16px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 16px 32px -18px rgba(26, 25, 22, 0.4); color: var(--ink-2); }
+  .card { position: absolute; pointer-events: auto; width: min(300px, calc(100% - 16px)); box-sizing: border-box; padding: 14px 18px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 18px 36px -20px rgba(26, 25, 22, 0.45); color: var(--ink-2); }
   .card p { margin: 0; }
-  .who { font-size: 15px; color: var(--ink); }
-  .who span { font-family: var(--mono); font-size: 11px; letter-spacing: 0.04em; color: var(--faint); margin-left: 4px; }
-  .route { display: flex; align-items: flex-start; gap: 10px; margin: 10px 0 12px; }
-  .end { display: flex; flex-direction: column; font-size: 13px; line-height: 1.25; color: var(--muted); max-width: 34%; }
-  .end.to { text-align: right; }
-  .end b { font-family: var(--display); font-weight: 400; font-size: 34px; line-height: 1; letter-spacing: 0.01em; color: var(--ink); margin-bottom: 2px; }
-  /* the trip so far is solid, what is left is dotted; the plane sits where it is now */
-  .track { position: relative; flex: 1; height: 1px; margin-top: 17px;
+  .who { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .airline { font-size: 15px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cs2 { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.06em; color: var(--faint); }
+  /* codes on either side of the trip line; cities under them, never wrapping */
+  .route { display: grid; grid-template-columns: auto 1fr auto; align-items: center; column-gap: 12px; row-gap: 2px; margin: 12px 0 14px; }
+  .code { font-family: var(--display); font-weight: 400; font-size: 38px; line-height: 1; letter-spacing: 0.01em; color: var(--ink); }
+  .city { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .city.from { grid-row: 2; grid-column: 1 / 3; justify-self: start; }
+  .city.to { grid-row: 2; grid-column: 2 / 4; justify-self: end; text-align: right; }
+  /* flown: solid; left: dotted; a small ring marks each airport, the plane sits where it is now */
+  .track { position: relative; height: 1px; margin: 0 2px;
     background: linear-gradient(to right, var(--ink-2) var(--done), transparent var(--done)),
       repeating-linear-gradient(to right, var(--faint) 0 2px, transparent 2px 6px); }
+  .track::before, .track::after { content: ''; position: absolute; top: -3px; width: 5px; height: 5px; border-radius: 50%; box-sizing: border-box; border: 1.2px solid var(--ink-2); background: var(--surface); }
+  .track::before { left: -3px; background: var(--ink-2); }
+  .track::after { right: -3px; }
   .track svg { position: absolute; left: var(--done); top: 0; width: 18px; height: 18px; transform: translate(-50%, -50%) rotate(90deg); }
-  .track path { fill: var(--ink); stroke: var(--surface); stroke-width: 2; paint-order: stroke; }
-  .facts { font-family: var(--mono); font-size: 11px; letter-spacing: 0.02em; color: var(--ink-2); padding-top: 10px; border-top: 1px solid var(--line-soft); }
-  .src { margin-top: 6px !important; font-size: 12px; line-height: 1.35; color: var(--faint); }
+  .track path { fill: var(--ink); stroke: var(--surface); stroke-width: 2.2; paint-order: stroke; }
+  .facts { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; margin: 0; padding-top: 12px; border-top: 1px solid var(--line-soft); }
+  .facts dt { font-family: var(--mono); font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--faint); }
+  .facts dd { margin: 2px 0 0; font-size: 15px; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
+  /* the data sources are credited in the footer colophon (adsb.lol's ODbL licence asks for it) */
 
   @media (prefers-reduced-motion: reduce) { .pl { animation: none; } }
 </style>
