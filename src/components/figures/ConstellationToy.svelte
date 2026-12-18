@@ -62,6 +62,8 @@
   const peakSet = $derived(new Set(peaks.map((p) => p.t + '|' + p.f)));
   const peakKept = $derived(cleanPeaks.filter((p) => peakSet.has(p.t + '|' + p.f)).length);
   const spurious = $derived(peaks.filter((p) => !cleanSet.has(p.t + '|' + p.f)).length);
+  // the song's peaks that the noise displaced: drawn as hollow rings where they used to be
+  const lost = $derived(cleanPeaks.filter((p) => !peakSet.has(p.t + '|' + p.f)));
   const sel = $derived(anchor === null ? [] : hashes.filter((h) => h.a === anchor));
 
   $effect(() => {
@@ -74,8 +76,8 @@
     for (let t = 0; t < T; t++) for (let f = 0; f < F; f++) {
       const v = Math.min(1, Math.sqrt(S[t][f] / mx));
       const i = ((F - 1 - f) * T + t) * 4;
-      // sequential ramp from the page background to the site blue
-      img.data[i] = 250 + (31 - 250) * v; img.data[i + 1] = 248 + (78 - 248) * v; img.data[i + 2] = 243 + (140 - 243) * v; img.data[i + 3] = 255;
+      // neutral ramp from the page background to warm grey, so blue (song) and coral (noise) peaks stand out
+      img.data[i] = 250 + (122 - 250) * v; img.data[i + 1] = 248 + (116 - 248) * v; img.data[i + 2] = 243 + (106 - 243) * v; img.data[i + 3] = 255;
     }
     ctx.putImageData(img, 0, 0);
   });
@@ -89,11 +91,12 @@
       <span class="label">Signal-to-noise ratio · <b class="num">{snr} dB</b></span>
       <input type="range" min="-10" max="30" step="1" bind:value={snr} />
     </label>
-    <div class="nums num">
-      <span><b>{Math.round((peakKept / cleanPeaks.length) * 100)}%</b> of the song's peaks found</span>
-      <span><b>{spurious}</b> peaks from noise</span>
-      <span><b>{Math.round((kept / cleanHashes.size) * 100)}%</b> of hashes still match</span>
-    </div>
+    <ul class="nums" aria-label="Legend and counts">
+      <li><i class="key song" aria-hidden="true"></i><span><b class="num">{peakKept}</b> of the song’s {cleanPeaks.length} peaks found</span></li>
+      <li><i class="key ring" aria-hidden="true"></i><span><b class="num">{lost.length}</b> lost to the noise</span></li>
+      <li><i class="key noise" aria-hidden="true"></i><span><b class="num">{spurious}</b> peaks picked from noise</span></li>
+      <li class="hm"><span><b class="num">{Math.round((kept / cleanHashes.size) * 100)}%</b> of hashes still match</span></li>
+    </ul>
   </div>
 
   <div class="plot">
@@ -103,6 +106,7 @@
       {#each sel as h}<line x1={X(peaks[h.a].t)} y1={Y(peaks[h.a].f)} x2={X(h.p.t)} y2={Y(h.p.f)} class="link" class:bad={!cleanHashes.has(h.key)} />{/each}
     </svg>
     <div class="dots">
+      {#each lost as p (p.t + '|' + p.f)}<span class="gone" style:left="{X(p.t)}%" style:top="{Y(p.f)}%" aria-hidden="true"></span>{/each}
       {#each peaks as p, i}
         <button
           class="pk"
@@ -127,29 +131,37 @@
         {#each sel as h}<code class:bad={!cleanHashes.has(h.key)}>({h.f1}, {h.f2}, Δt={h.dt})</code>{/each}
       </span>
     {:else}
-      <span class="muted">Hover a peak to see the hashes it anchors. Coral peaks come from the noise, not the song; coral hashes no longer match the clean recording.</span>
+      <span class="muted">Hover a peak to see the hashes it anchors: <span class="b">blue</span> ones still match the clean recording, <span class="c">coral</span> ones no longer do.</span>
     {/if}
   </div>
 </div>
 
 <style>
-  .controls { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 14px 24px; margin-bottom: 16px; }
+  .controls { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 14px 28px; margin-bottom: 16px; }
   .slider { display: flex; flex-direction: column; gap: 6px; flex: 1 1 240px; max-width: 360px; }
   .slider .label { font-size: 11px; }
   .slider b { color: var(--ink); font-weight: 500; }
   input[type='range'] { width: 100%; accent-color: var(--blue); }
-  .nums { display: flex; flex-wrap: wrap; gap: 4px 18px; font-family: var(--mono); font-size: 12px; color: var(--muted); }
-  .nums b { color: var(--ink); font-weight: 500; font-size: 14px; }
-  .plot { position: relative; aspect-ratio: 2.2 / 1; margin: 0 0 22px 18px; }
+  .nums { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: auto auto; gap: 5px 22px; font-size: 15px; line-height: 1.3; color: var(--muted); }
+  .nums li { display: flex; align-items: center; gap: 8px; }
+  .nums b { color: var(--ink); font-weight: 500; font-family: var(--mono); font-size: 13px; }
+  .nums .hm { padding-left: 17px; }
+  .key { flex: 0 0 auto; width: 9px; height: 9px; border-radius: 50%; }
+  .key.song { background: var(--blue); }
+  .key.noise { background: var(--coral); }
+  .key.ring { box-shadow: inset 0 0 0 1.5px var(--blue); }
+  .plot { position: relative; aspect-ratio: 3 / 1; margin: 0 0 22px 18px; }
+  @media (max-width: 760px) { .plot { aspect-ratio: 1.8 / 1; } .pk, .gone { width: 6px; height: 6px; margin: -3px 0 0 -3px; } .pk { box-shadow: 0 0 0 1px var(--surface); } }
   canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; border-radius: 6px; }
   .ov { position: absolute; inset: 0; width: 100%; height: 100%; }
   .band { stroke: var(--surface); stroke-width: 0.4; vector-effect: non-scaling-stroke; stroke-dasharray: 2 2; }
-  .link { stroke: var(--ink); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+  .link { stroke: var(--blue); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
   .link.bad { stroke: var(--coral); }
   .dots { position: absolute; inset: 0; }
-  .pk { position: absolute; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; padding: 0; border: 0; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 1.5px var(--surface); cursor: pointer; }
+  .pk { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; padding: 0; border: 0; border-radius: 50%; background: var(--blue); box-shadow: 0 0 0 1.5px var(--surface); cursor: pointer; }
   .pk.moved { background: var(--coral); }
-  .pk.on { width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--ink); }
+  .pk.on { width: 12px; height: 12px; margin: -6px 0 0 -6px; box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--ink); }
+  .gone { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--blue), 0 0 0 1px rgba(255, 255, 255, 0.7); pointer-events: none; }
   .axl { position: absolute; right: 0; bottom: -20px; font-size: 10px; }
   .ayl { position: absolute; left: -20px; bottom: 0; transform: rotate(-90deg); transform-origin: left bottom; font-size: 10px; white-space: nowrap; }
   .readout { min-height: 52px; font-size: 15px; line-height: 1.5; display: flex; flex-direction: column; gap: 6px; }
@@ -158,4 +170,7 @@
   code { font-family: var(--mono); font-size: 12px; background: var(--wash); padding: 3px 7px; border-radius: 6px; }
   code.bad { color: var(--coral-ink); background: var(--coral-wash); }
   .muted { color: var(--muted); }
+  .muted .b { color: var(--blue); }
+  .muted .c { color: var(--coral-ink); }
+  @media (max-width: 600px) { .nums { grid-template-columns: 1fr; } .nums .hm { padding-left: 17px; } }
 </style>

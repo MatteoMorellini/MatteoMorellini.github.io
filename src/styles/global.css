@@ -123,6 +123,9 @@ a:hover { color: var(--blue-dark); }
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
+/* words that name what a figure draws in coral or blue, so the text doubles as its legend */
+.prose .key-coral { color: var(--coral-ink); }
+.prose .key-blue { color: var(--blue); }
 .prose .wide { max-width: none; clear: both; }
 
 .prose > p.drop::first-letter {

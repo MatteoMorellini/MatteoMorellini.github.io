@@ -1,73 +1,151 @@
 <script>
-  import { CONDITIONS } from '../../data/songfinder.js';
-  let metric = $state(0); // 0 accuracy, 1 query time
-  let hover = $state(null);
-  const range = $derived(metric === 0 ? [75, 100] : [0, 500]);
-  const x = (v) => ((v - range[0]) / (range[1] - range[0])) * 100;
-  const fmt = (v) => (metric === 0 ? v.toFixed(1) + '%' : Math.round(v) + ' ms');
-  const ticks = $derived(metric === 0 ? [75, 80, 85, 90, 95, 100] : [0, 100, 200, 300, 400, 500]);
-  const h = $derived(hover === null ? null : CONDITIONS[hover]);
+  // Fig. 2: the 500 queries of one condition, one dot each, for both recognisers; misses in coral.
+  // Counts come from Table 3 of the report; which dots are misses is only arranged for display.
+  // Below: real misidentifications from the benchmark logs, and where each method spends its time.
+  import { CONDITIONS, TIMING, MISHEARD } from '../../data/songfinder.js';
+
+  const GROUPS = [
+    { g: 'Clean crop', items: [[0, '10 s'], [1, '5 s'], [2, '3 s']] },
+    { g: 'Background noise', items: [[3, '10 dB'], [4, '5 dB'], [5, '0 dB']] },
+    { g: 'Room', items: [[6, 'Reverb'], [7, 'Reverb + noise']] },
+  ];
+  const N = 500;
+  // a fixed shuffle per method: misses fill its slots in order, so a harder condition only adds coral dots
+  function ranks(seed) {
+    const a = [...Array(N).keys()];
+    let s = seed;
+    for (let i = N - 1; i > 0; i--) {
+      s = (s * 1664525 + 1013904223) % 4294967296;
+      const j = Math.floor((s / 4294967296) * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    const r = new Array(N);
+    a.forEach((q, k) => (r[q] = k));
+    return r;
+  }
+  const METHODS = [
+    { key: 'shazam', name: 'Shazam-style', front: 'fingerprint', back: 'match hashes and vote', rank: ranks(7) },
+    { key: 'grafp', name: 'GraFP', front: 'embed', back: 'nearest-neighbour search', rank: ranks(23) },
+  ];
+  const TMAX = 480;
+
+  let ci = $state(7);
+  const c = $derived(CONDITIONS[ci]);
+  const missed = (m) => Math.round(N * (1 - c[m.key][0] / 100));
 </script>
 
 <div class="cx">
-  <div class="top">
-    <div class="seg" role="group" aria-label="Metric">
-      <button aria-pressed={metric === 0} onclick={() => (metric = 0)}>Accuracy</button>
-      <button aria-pressed={metric === 1} onclick={() => (metric = 1)}>Query time</button>
-    </div>
-    <div class="legend label">
-      <span><i class="k sh"></i>Shazam-style</span>
-      <span><i class="k gf"></i>GraFP</span>
-    </div>
+  <div class="conds" role="group" aria-label="Query condition">
+    {#each GROUPS as G}
+      <div class="grp">
+        <span class="gl label">{G.g}</span>
+        <div class="opts">
+          {#each G.items as [i, l]}
+            <button aria-pressed={ci === i} onclick={() => (ci = i)}>{l}</button>
+          {/each}
+        </div>
+      </div>
+    {/each}
   </div>
 
-  <div class="axis"><span class="pad"></span><span class="tr">{#each ticks as t}<span class="tick num" style:left="{x(t)}%">{metric === 0 ? t + '%' : t}</span>{/each}</span></div>
-  {#each CONDITIONS as c, i}
-    {@const a = c.shazam[metric]}
-    {@const b = c.grafp[metric]}
-    <div class="row" class:gap={i === 3 || i === 6} class:dim={hover !== null && hover !== i} onpointerenter={() => (hover = i)} onpointerleave={() => (hover = null)}>
-      <span class="name">{c.c}</span>
-      <span class="tr">
-        {#each ticks as t}<span class="grid" style:left="{x(t)}%"></span>{/each}
-        <span class="link" style:left="{Math.min(x(a), x(b))}%" style:width="{Math.abs(x(a) - x(b))}%"></span>
-        <span class="dot sh" style:left="{x(a)}%"></span>
-        <span class="dot gf" style:left="{x(b)}%"></span>
-      </span>
-    </div>
-  {/each}
-  <p class="readout">
-    {#if h}
-      <b>{h.c}:</b> Shazam-style <span class="num">{fmt(h.shazam[metric])}</span>, GraFP <span class="num">{fmt(h.grafp[metric])}</span>.
-    {:else if metric === 0}
-      Hover a condition. On clean audio the classic method is perfect; add reverberation and noise and it falls to 80.4% while GraFP stays at 98.0%.
-    {:else}
-      Hover a condition. GraFP answers in about half the time; most of its cost is the nearest-neighbour search, most of Shazam's is matching and voting on hashes.
-    {/if}
-  </p>
+  <div class="panels">
+    {#each METHODS as m}
+      {@const w = missed(m)}
+      <section class="pan">
+        <header>
+          <span class="label">{m.name}</span>
+          <span class="score"><b class="num">{N - w}</b><span class="of">of 500 found</span></span>
+          <span class="miss num" class:zero={w === 0}>{w} missed</span>
+        </header>
+        <div class="waffle" role="img" aria-label="{m.name}: {N - w} of 500 queries identified, {w} missed">
+          {#each m.rank as r}<i class:x={r < w} style:--d="{Math.min(r, 100) * 3}ms"></i>{/each}
+        </div>
+        <div class="mis">
+          {#if w === 0}
+            <p class="none">Every query found.</p>
+          {:else}
+            {#each MISHEARD[m.key][ci] as [a, s, b, u]}
+              <p><span class="played">{a}, <i>{s}</i></span> <span class="arr">heard as</span> <span class="heard">{b}, <i>{u}</i></span></p>
+            {/each}
+          {/if}
+        </div>
+      </section>
+    {/each}
+  </div>
+
+  <div class="time">
+    <p class="label tl">Time per query</p>
+    {#each METHODS as m}
+      {@const t = TIMING[m.key][ci]}
+      <div class="trow">
+        <span class="tn">{m.name}</span>
+        <span class="bar" role="img" aria-label="{m.name}: {Math.round(t[2])} ms, of which {Math.round(t[0])} ms to {m.front} and {Math.round(t[1])} ms to {m.back}">
+          <i class="fe" style:width="{(t[0] / TMAX) * 100}%"></i><i class="be" style:width="{((t[2] - t[0]) / TMAX) * 100}%"></i>
+          <span class="tv num" style:left="{(t[2] / TMAX) * 100}%">{Math.round(t[2])} ms</span>
+        </span>
+      </div>
+    {/each}
+    <p class="tkey"><span><i class="fe"></i>read the query: fingerprint it, or embed it</span><span><i class="be"></i>look it up: vote on hashes, or search neighbours</span></p>
+  </div>
 </div>
 
 <style>
-  .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; }
-  .seg button { font-size: 11px; padding: 8px 14px; min-height: 38px; }
-  .legend { display: flex; gap: 18px; font-size: 11px; }
-  .legend span { display: inline-flex; align-items: center; gap: 7px; }
-  .k { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
-  .k.sh { background: #8a857c; }
-  .k.gf { background: var(--blue); }
-  .axis, .row { display: grid; grid-template-columns: 170px 1fr; gap: 12px; align-items: center; }
-  .axis { height: 18px; margin-right: 18px; }
-  .tr { position: relative; height: 100%; margin-right: 18px; }
-  .row { height: 30px; transition: opacity 0.15s; }
-  .row.gap { margin-top: 10px; }
-  .row.dim { opacity: 0.4; }
-  .name { font-size: 15px; color: var(--ink-2); }
-  .tick { position: absolute; transform: translateX(-50%); font-family: var(--mono); font-size: 10px; color: var(--faint); }
-  .grid { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--line-soft); }
-  .link { position: absolute; top: 50%; height: 2px; margin-top: -1px; background: var(--line); transition: all 0.45s ease; }
-  .dot { position: absolute; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; box-shadow: 0 0 0 2px var(--surface); transition: left 0.45s cubic-bezier(0.3, 0.7, 0.2, 1); }
-  .dot.sh { background: #8a857c; }
-  .dot.gf { background: var(--blue); }
-  .readout { margin: 16px 0 0; font-size: 16px; line-height: 1.5; color: var(--ink-2); min-height: 48px; }
-  .readout b { font-weight: 500; }
-  @media (max-width: 600px) { .axis, .row { grid-template-columns: 110px 1fr; } .name { font-size: 13px; } }
+  .conds { display: flex; flex-wrap: wrap; gap: 14px 34px; margin-bottom: 26px; }
+  .grp { display: flex; flex-direction: column; gap: 6px; }
+  .gl { font-size: 10px; }
+  .opts { display: flex; gap: 4px; }
+  .opts button {
+    font: inherit; font-size: 16px; color: var(--muted); background: none; border: 0; cursor: pointer;
+    padding: 4px 8px 6px; margin-left: -8px; margin-right: 6px; border-radius: 6px; position: relative;
+  }
+  .opts button:hover { color: var(--ink); background: var(--wash); }
+  .opts button[aria-pressed='true'] { color: var(--ink); }
+  .opts button[aria-pressed='true']::after { content: ''; position: absolute; left: 8px; right: 8px; bottom: 1px; height: 2px; border-radius: 2px; background: var(--ink); }
+
+  .panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 26px 40px; }
+  .pan { margin: 0; }
+  header { display: grid; grid-template-columns: 1fr auto; align-items: baseline; row-gap: 2px; margin-bottom: 12px; }
+  header .label { grid-column: 1 / -1; font-size: 11px; color: var(--ink); }
+  .score { display: flex; align-items: baseline; gap: 8px; }
+  .score b { font-family: var(--display); font-weight: 400; font-size: 44px; line-height: 1; color: var(--ink); }
+  .of { font-size: 15px; color: var(--muted); }
+  .miss { font-family: var(--mono); font-size: 13px; color: var(--coral-ink); }
+  .miss.zero { color: var(--faint); }
+
+  .waffle { display: grid; grid-template-columns: repeat(50, 1fr); gap: 2px; }
+  @media (max-width: 900px) { .waffle { grid-template-columns: repeat(25, 1fr); gap: 3px; } }
+  .waffle i { aspect-ratio: 1; border-radius: 50%; background: #ddd7cb; transition: background-color 0.35s ease var(--d), transform 0.35s ease var(--d); }
+  .waffle i.x { background: var(--coral); transform: scale(1.12); }
+
+  .mis { margin-top: 12px; min-height: 4.2em; font-size: 14.5px; line-height: 1.35; color: var(--ink-2); }
+  .mis p { margin: 0 0 7px; }
+  .mis i { font-style: italic; }
+  .arr { font-family: var(--mono); font-size: 10px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--faint); margin: 0 2px; }
+  .heard { color: var(--coral-ink); }
+  .none { color: var(--muted); }
+
+  .time { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
+  .tl { font-size: 10px; margin: 0 0 10px; }
+  .trow { display: grid; grid-template-columns: 110px 1fr; gap: 12px; align-items: center; height: 28px; }
+  .tn { font-size: 15px; color: var(--ink-2); }
+  .bar { position: relative; display: flex; gap: 2px; height: 12px; margin-right: 64px; }
+  .bar i { display: block; height: 100%; transition: width 0.45s cubic-bezier(0.3, 0.7, 0.2, 1); }
+  .bar .fe { border-radius: 4px 0 0 4px; }
+  .bar .be { border-radius: 0 4px 4px 0; }
+  .fe { background: #cfc8ba; }
+  .be { background: var(--ink-2); }
+  .tv { position: absolute; top: 50%; transform: translateY(-50%); margin-left: 10px; font-family: var(--mono); font-size: 12px; color: var(--ink); white-space: nowrap; transition: left 0.45s cubic-bezier(0.3, 0.7, 0.2, 1); }
+  .tkey { display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 10px 0 0; font-size: 14px; color: var(--muted); }
+  .tkey span { display: inline-flex; align-items: center; gap: 7px; }
+  .tkey i { display: inline-block; width: 14px; height: 8px; border-radius: 2px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .waffle i, .bar i, .tv { transition: none; }
+  }
+  @media (max-width: 600px) {
+    .conds { gap: 12px 24px; }
+    .opts button { font-size: 15px; }
+    .trow { grid-template-columns: 92px 1fr; }
+    .tn { font-size: 14px; }
+  }
 </style>

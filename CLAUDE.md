@@ -71,7 +71,8 @@ file records the decisions and preferences behind it, so new work stays consiste
   `src/data/delivery_bb.js` and `missions.js` (generated from the delivery-agents repository's own
   tests), `src/data/about.js` (the About road), `src/data/spmv1.js`, `spmv2.js` (Tables I–III of the
   SpMV reports) and `spmv3.js` (per-GPU work, traffic and communication share, generated from the
-  multi-GPU repository's result CSVs).
+  multi-GPU repository's result CSVs), `src/data/songfinder.js` (Tables 3 and 6 of the SongFinder report,
+  plus per-step timings and real misidentifications from its `results/benchmark_*_500songs.json`).
 - Size figures in CSS pixels (`bind:clientWidth`), not by scaling a fixed viewBox to the column:
   a figure should fit in one screen at 1280 × 800, with 10–12 px labels.
 - `ResultsExplorer.svelte` is unused, kept from an earlier version of Fig. 4.

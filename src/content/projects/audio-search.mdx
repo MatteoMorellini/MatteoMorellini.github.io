@@ -22,9 +22,9 @@ import ConstellationToy from '../../components/figures/ConstellationToy.svelte';
 import ConditionExplorer from '../../components/figures/ConditionExplorer.svelte';
 import HashBudget from '../../components/figures/HashBudget.svelte';
 
-<p class="drop">A song-recognition system turns audio into fingerprints and looks for the closest match in a database. The hard part is that the query is never clean: it comes through a phone microphone, with people talking and a room echoing.</p>
+<p class="drop">A song-recognition system turns audio into fingerprints and looks for the closest match in a database. The hard part is that <mark>the query is never clean</mark>: it comes through a phone microphone, with people talking and a room echoing.</p>
 
-We built SongFinder, a FastAPI service with two interchangeable recognisers over the same collection of 1,185 songs from a list of the greatest albums of all time. The first is a Shazam‑style pipeline written from scratch following Wang's original description<Cite n={1}>Wang. <i>An industrial‑strength audio search algorithm.</i> ISMIR, 2003.</Cite>. The second integrates GraFPrint<Cite n={2}>Bhattacharjee et al. <i>GraFPrint: a GNN‑based approach for audio identification.</i> ICASSP, 2025.</Cite> (GraFP for short), a graph neural network trained to map clean and degraded versions of the same audio to nearby embeddings.
+We built SongFinder, a FastAPI service with **two interchangeable recognisers** over the same collection of **1,185 songs** from a list of the greatest albums of all time. The first is a **Shazam‑style pipeline written from scratch** following Wang's original description<Cite n={1}>Wang. <i>An industrial‑strength audio search algorithm.</i> ISMIR, 2003.</Cite>. The second integrates GraFPrint<Cite n={2}>Bhattacharjee et al. <i>GraFPrint: a GNN‑based approach for audio identification.</i> ICASSP, 2025.</Cite> (GraFP for short), a **graph neural network** trained to map clean and degraded versions of the same audio to nearby embeddings.
 
 <Stats items={[
   { n: '1,185', d: 'songs indexed: 2.86 GB of hashes for the classic pipeline, 1.8 GB of embeddings for GraFP' },
@@ -34,11 +34,11 @@ We built SongFinder, a FastAPI service with two interchangeable recognisers over
 
 ## A fingerprint made of peaks
 
-The classic method keeps only the loudest point in each of six frequency bands, frame by frame: a sparse "constellation". It then pairs each peak, the anchor, with a few peaks just after it. Each pair becomes a hash of two frequencies and the time between them. A song matches when many of the query's hashes agree on the same time offset.
+The classic method keeps only the **loudest point in each of six frequency bands**, frame by frame: a sparse "constellation". It then pairs each peak, the anchor, with a few peaks just after it. Each pair becomes a **hash of two frequencies and the time between them**. <mark>A song matches when many of the query's hashes agree on the same time offset.</mark>
 
-The figure below runs that procedure live on a synthetic clip. Turn the noise up and watch which peaks move.
+The figure below runs that procedure live on a synthetic clip. Turn the noise up and watch the <span class="key-blue">song's peaks</span> give way to <span class="key-coral">peaks picked from the noise</span>.
 
-<Figure n={1} caption="<i>Peak picking and hashing, computed in your browser.</i> The clip is synthetic: a short melody with harmonics, a bass line and a few percussive frames, with random noise added at the chosen signal-to-noise ratio. Dashed lines mark the six bands; hover a peak to see the hashes it anchors. Unlike the real pipeline, the toy skips bands with nothing louder than a threshold, so silence does not produce peaks.">
+<Figure n={1} caption="<i>Peak picking and hashing, computed in your browser.</i> The clip is synthetic: a short melody with harmonics, a bass line and a few percussive frames, with random noise added at the chosen signal-to-noise ratio. Dashed lines mark the six bands. <span style='color:var(--blue)'>Blue</span> dots are peaks of the song, hollow rings are song peaks the noise has displaced, and <span style='color:var(--coral-ink)'>coral</span> dots are peaks picked from the noise; hover a peak to see the hashes it anchors. Unlike the real pipeline, the toy skips bands with nothing louder than a threshold, so silence does not produce peaks.">
   <ConstellationToy client:visible />
 </Figure>
 
@@ -46,30 +46,30 @@ The figure below runs that procedure live on a synthetic clip. Turn the noise up
   <p>A match needs only a handful of hashes that agree on one time offset, so losing most of them is survivable. Losing nearly all of them is not.</p>
 </Sidenote>
 
-Peaks are robust while the music is louder than the noise. Once the noise competes, peaks jump to noise bins, and since every hash depends on two peaks, hashes break faster than peaks do.
+Peaks are robust while the music is louder than the noise. Once the noise competes, peaks jump to noise bins, and since every hash depends on two peaks, **hashes break faster than peaks do**.
 
 <Ornament />
 
 ## Classic against learned
 
-We tested 500 queries per condition: clean crops of 3, 5 and 10 seconds; added background noise at 10, 5 and 0 dB; reverberation from real room impulse responses; and reverberation with noise together.
+We tested **500 queries per condition**: clean crops of 3, 5 and 10 seconds; added background noise at 10, 5 and 0 dB; reverberation from real room impulse responses; and reverberation with noise together. Pick a condition and count the <span class="key-coral">misses</span>.
 
-<Figure n={2} caption="<i>Accuracy and query time for each condition</i>, 500 queries each. From Table 3 of the report; accuracy is adjusted for duplicate recordings in the collection (for example, a remix on the same album). Query time excludes loading the audio, which both methods share.">
+<Figure n={2} caption="<i>The 500 queries of each condition, one dot per query.</i> <span style='color:var(--coral-ink)'>Coral</span> dots are misses. Counts from Table 3 of the report, adjusted for duplicate recordings in the collection (for example, a remix on the same album); which dots are coral is arranged for display only. The songs below each grid are real misses from the benchmark logs, chosen among those that named a different artist. Time per query from the logs’ per-step timings, excluding loading the audio, which both methods share.">
   <ConditionExplorer client:visible />
 </Figure>
 
-On clean audio the classic method is perfect and GraFP is close behind. Degrade the audio and the order flips: the learned embedding was trained on exactly these degradations, and it is also about twice as fast.
+On clean audio the classic method is **perfect** and GraFP is close behind. <mark>Degrade the audio and the order flips</mark>: with reverberation and noise the classic method finds **402 of 500** songs and GraFP **490**. The learned embedding was trained on exactly these degradations, and it is also **about twice as fast**: most of either method's time goes to looking the query up, not to reading it.
 
 ## Fewer hashes, faster answers
 
-Matching every hash in a query is slow, because a few very common hashes appear in thousands of songs. Our classic pipeline instead keeps a budget of the query's rarest hashes, the same intuition as inverse document frequency in text search.
+Matching every hash in a query is slow, because **a few very common hashes appear in thousands of songs**. Our classic pipeline instead keeps **a budget of the query's rarest hashes**, the same intuition as inverse document frequency in text search.
 
-<Figure n={3} caption="<i>Effect of the hash budget</i> on 10 clean 10-second queries. From Table 6 of the report.">
+<Figure n={3} caption="<i>Confidence against query time for each hash budget</i>, on 10 clean 10-second queries. <span style='color:var(--blue)'>Blue</span> points keep only the rarest hashes; the <span style='color:var(--coral-ink)'>coral</span> point processes every hash, as Wang’s original formulation does. Confidence is the report’s entropy-based score: 1 when one song gets all the votes. From Table 6 of the report.">
   <HashBudget client:visible />
 </Figure>
 
-On these ten queries, every budget from 50 to 2,000 hashes still finds the right song. Keeping the rarest 2,000 almost doubles the match confidence compared with using every hash (0.62 against 0.34) and cuts query time from about 33 minutes to about two seconds.
+On these ten queries, **every budget from 50 to 2,000 hashes still finds the right song**. Keeping the <span class="key-blue">rarest 2,000</span> almost doubles the match confidence compared with <span class="key-coral">using every hash</span> (**0.62 against 0.34**) and <mark>cuts query time from about 33 minutes to about two seconds</mark>.
 
 <Ornament />
 
-The two recognisers end up complementary. The classic pipeline is exact on clean audio; the learned one holds up when the room fights back.
+The two recognisers end up complementary. <mark>The classic pipeline is exact on clean audio; the learned one holds up when the room fights back.</mark>
