@@ -74,15 +74,24 @@ const href = (h: string) => (h.startsWith('http') ? h : base + h);
   .intro, .figure-slot { position: relative; z-index: 1; }
   .intro { pointer-events: none; }
   .intro :global(a), .intro :global(button) { pointer-events: auto; }
-  .hero { display: flex; flex-wrap: wrap; gap: 64px; align-items: center; padding-top: 64px; padding-bottom: 96px; }
+  /* the headline, the lede and Get in touch fit on the first screen of a laptop: the columns align at
+     the top (centring against the taller Fig. 0 pushed the text down) and type scales with height too */
+  .hero { display: flex; flex-wrap: wrap; gap: 64px; align-items: flex-start; padding-top: clamp(24px, 6vh, 64px); padding-bottom: 96px; }
   .intro { flex: 999 1 520px; min-width: 0; }
   .intro .label { margin: 0 0 24px; }
-  h1 { font-family: var(--display); font-weight: 400; font-size: clamp(48px, 6.4vw, 76px); line-height: 1.02; letter-spacing: -0.015em; margin: 0; }
+  h1 { font-family: var(--display); font-weight: 400; font-size: clamp(44px, min(6.4vw, 9.5vh), 76px); line-height: 1.02; letter-spacing: -0.015em; margin: 0; }
   h1 i { color: var(--coral-ink); }
   .lede { font-size: 20px; line-height: 1.55; color: var(--ink-2); margin: 32px 0 0; max-width: 540px; }
   .avail { font-size: 18px; font-style: italic; color: var(--muted); margin: 18px 0 0; max-width: 540px; }
   .ctaslot { margin-top: 28px; }
   .figure-slot { flex: 0 1 460px; max-width: 100%; }
+  @media (max-width: 640px) {
+    .hero { gap: 48px; }
+    .intro .label { margin-bottom: 16px; }
+    .lede { font-size: 18px; line-height: 1.5; margin-top: 20px; }
+    .avail { font-size: 16px; margin-top: 12px; }
+    .ctaslot { margin-top: 20px; }
+  }
 
   .block { display: flex; flex-wrap: wrap; gap: 40px; padding-top: 40px; border-top: 1px solid var(--line); }
   .block > h2 { flex: 1 1 200px; margin: 0; }
