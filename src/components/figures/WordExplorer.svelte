@@ -54,8 +54,8 @@
       {#each WORD_BENCH as b, i}<button aria-pressed={bench === i} onclick={() => (bench = i)}>{b.name}</button>{/each}
     </div>
     <div class="seg" role="group" aria-label="Method">
-      <button aria-pressed={method === 'wefix'} onclick={() => (method = 'wefix')}>WεFix · text</button>
-      <button aria-pressed={method === 'plus'} onclick={() => (method = 'plus')}>WεFix+ · images</button>
+      <button aria-pressed={method === 'wefix'} onclick={() => (method = 'wefix')}><span class="nocase">WεFix</span> · text</button>
+      <button aria-pressed={method === 'plus'} onclick={() => (method = 'plus')}><span class="nocase">WεFix+</span> · images</button>
     </div>
     <span class="bbs" role="group" aria-label="Backbone">
       {#each WORD_BACKBONES as b, i}<button class="bb" aria-pressed={bb === i} onclick={() => (bb = i)}>{b}</button>{/each}
@@ -68,7 +68,7 @@
       <span class="cls">{B.classes[1]}</span>
     </div>
     <div class="axis" aria-hidden="true">
-      <span class="arr l"></span><span class="mid label">d<sub>attr</sub>{#if method === 'plus'}<sup>img</sup>{/if}</span><span class="arr r"></span>
+      <span class="arr l"></span><span class="mid label">attribute direction</span><span class="arr r"></span>
     </div>
     <div class="pole right">
       <span class="label">pushes toward</span>

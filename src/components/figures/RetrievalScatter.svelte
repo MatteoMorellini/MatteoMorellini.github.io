@@ -136,8 +136,8 @@
   </svg>
 
   <div class="keys label">
-    <span><i class="k ours"></i>WεFix</span>
-    <span><i class="k plus"></i>WεFix+</span>
+    <span><i class="k ours"></i><span class="nocase">WεFix</span></span>
+    <span><i class="k plus"></i><span class="nocase">WεFix+</span></span>
     <span><i class="k free"></i>Not given the bias</span>
     <span><i class="k given"></i>Given the bias</span>
     <span><i class="k base">+</i>Unedited CLIP</span>

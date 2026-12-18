@@ -150,9 +150,9 @@
   </div>
 
   <div class="keys label">
-    <span><i class="k-band"></i>From unedited CLIP to the best method given the bias</span>
+    <span><i class="k-band"></i>Unedited → best given the bias</span>
     <span><i class="k-base"></i>Unedited CLIP</span>
-    <span><i class="k-gap"></i>Gap to the best method given the bias</span>
+    <span><i class="k-gap"></i>Gap to best given the bias</span>
     <span>Top lane: given the bias · bottom lane: not given</span>
   </div>
 

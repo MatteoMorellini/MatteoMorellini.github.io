@@ -9,7 +9,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 <a class="card" href={href}>
   <div class="art"><Thumb kind={project.thumb} /></div>
   <div class="body">
-    <div class="meta label"><span>{pad(index)} / {pad(total)}</span><span class="arr">↗</span></div>
+    <div class="meta label"><span>{pad(index)} / {pad(total)}</span><span class="arr">→</span></div>
     <h3 set:html={keepHyphens(project.title)} />
     <p>{project.blurb}</p>
     <span class="metric">{project.metric}</span>
@@ -26,7 +26,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
   .body { flex: 1; display: flex; flex-direction: column; padding: 18px 20px 22px; }
   .meta { display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 10px; }
   .arr { color: var(--ink); transition: transform 0.2s ease; }
-  .card:hover .arr { transform: translate(3px, -3px); }
+  .card:hover .arr { transform: translateX(3px); }
   h3 { font-size: 20px; font-weight: 500; line-height: 1.25; margin: 0 0 8px; }
   p { font-size: 15px; line-height: 1.5; color: var(--muted); margin: 0 0 12px; }
   .metric { margin-top: auto; font-family: var(--mono); font-size: 12px; color: var(--blue); font-variant-numeric: lining-nums tabular-nums; }

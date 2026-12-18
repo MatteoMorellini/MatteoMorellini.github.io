@@ -41,7 +41,8 @@
   });
   const cell = (v, scale) => {
     const t = Math.max(-1, Math.min(1, v / scale));
-    return t >= 0 ? `rgba(31,78,140,${t})` : `rgba(224,85,47,${-t})`;
+    // neutral diverging scale: ink for positive, warm sand for negative (coral and blue keep their site-wide meaning)
+    return t >= 0 ? `rgba(26,25,22,${t * 0.85})` : `rgba(168,128,62,${-t})`;
   };
   const grey = (v) => `rgb(${Math.round(250 - 220 * v)},${Math.round(248 - 220 * v)},${Math.round(243 - 215 * v)})`;
 </script>

@@ -81,7 +81,7 @@
         <span class="rn num">{l.nodes.toLocaleString('en')}</span>
       </button>
     {/each}
-    <span class="label note">Nodes searched, log scale. The first search is too large to draw; every search finds the same best plan, worth {BB_BEST_SCORE}.</span>
+    <span class="label nocase note">Nodes searched, log scale. The first search is too large to draw; every search finds the same best plan, worth {BB_BEST_SCORE}.</span>
   </div>
 
   <div class="main">

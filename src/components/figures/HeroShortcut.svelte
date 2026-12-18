@@ -186,11 +186,11 @@
       {#if narrow}
         <text x={G.x(8) - 8} y="12" class="lbl dim">layers 9–12 of 12 · 1–8 not shown</text>
         <path d="M{G.x(8) - 8} 26 V21 H{G.x(11) + 8} V26" class="brk" />
-        <text x={(G.x(8) + G.x(11)) / 2} y="36" text-anchor="middle" class="lbl blue">searched by WεFix</text>
+        <text x={(G.x(8) + G.x(11)) / 2} y="36" text-anchor="middle" class="lbl blue">searched by <tspan class="nocase">WεFix</tspan></text>
       {:else}
         <text x={(G.x(0) + G.x(7)) / 2} y="20" text-anchor="middle" class="lbl dim">layers 1–8</text>
         <path d="M{G.x(8) - 9} 26 V20 H{G.x(11) + 9} V26" class="brk" />
-        <text x={(G.x(8) + G.x(11)) / 2} y="13" text-anchor="middle" class="lbl blue">searched by WεFix</text>
+        <text x={(G.x(8) + G.x(11)) / 2} y="13" text-anchor="middle" class="lbl blue">searched by <tspan class="nocase">WεFix</tspan></text>
       {/if}
 
       <!-- the decision axis -->
@@ -270,7 +270,7 @@
     <button class="ghost" onclick={next}>Another image ↻</button>
   </div>
   <p class="real" class:on={allCut}>
-    In the paper: worst‑group accuracy <b>53.2% → 66.7%</b>, averaged over nine CLIP models.
+    In the paper: worst‑group accuracy <b>53.2% → 66.7%</b>, averaged over nine CLIP backbones.
   </p>
 
   <figcaption>
