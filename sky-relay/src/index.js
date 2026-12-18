@@ -1,11 +1,14 @@
 // Relay between the portfolio and adsb.lol, a free, open (ODbL) ADS-B network.
 // adsb.lol does not let web pages call it directly, so this Worker fetches the aircraft
 // around Trento, keeps only what the page draws, and caches the answer for a few seconds
-// so that visitors share one upstream request.
+// so that visitors share one upstream request. adsb.lol sometimes rate-limits requests from
+// Cloudflare's shared addresses (429), so a failed request is retried once, and if it still fails
+// the last good answer (up to 15 minutes old) is served instead; its own timestamp says how old it is.
 
 const TRENTO = { lat: 46.0679, lon: 11.1211 };
 const RADIUS_NM = 60; // about 111 km
-const CACHE_SECONDS = 10;
+const CACHE_SECONDS = 15;
+const LAST_GOOD_SECONDS = 15 * 60;
 const UPSTREAM = `https://api.adsb.lol/v2/point/${TRENTO.lat}/${TRENTO.lon}/${RADIUS_NM}`;
 
 export default {
@@ -16,28 +19,43 @@ export default {
 
     // One cache entry for everyone, whatever URL or query string was used.
     const cacheKey = new Request(new URL('/sky', request.url).toString());
+    const lastKey = new Request(new URL('/sky-last-good', request.url).toString());
     const cache = caches.default;
     let body = await cache.match(cacheKey).then((r) => (r ? r.text() : null));
 
     if (body === null) {
-      let upstream;
-      try {
-        upstream = await fetch(UPSTREAM, { headers: { 'User-Agent': 'portfolio-sky-relay (adsb.lol client)' } });
-      } catch {
-        return json({ error: 'upstream unreachable' }, 502, cors);
+      const fresh = await fetchUpstream();
+      if (fresh.ok) {
+        body = JSON.stringify(simplify(fresh.data));
+        ctx.waitUntil(Promise.all([
+          cache.put(cacheKey, new Response(body, { headers: { 'Cache-Control': `public, max-age=${CACHE_SECONDS}` } })),
+          cache.put(lastKey, new Response(body, { headers: { 'Cache-Control': `public, max-age=${LAST_GOOD_SECONDS}` } })),
+        ]));
+      } else {
+        body = await cache.match(lastKey).then((r) => (r ? r.text() : null));
+        if (body === null) return json({ error: fresh.error }, 502, cors);
       }
-      if (!upstream.ok) return json({ error: `upstream ${upstream.status}` }, 502, cors);
-      const data = await upstream.json();
-      body = JSON.stringify(simplify(data));
-      ctx.waitUntil(
-        cache.put(cacheKey, new Response(body, { headers: { 'Cache-Control': `public, max-age=${CACHE_SECONDS}` } })),
-      );
     }
     return new Response(body, {
       headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': `public, max-age=${CACHE_SECONDS}` },
     });
   },
 };
+
+async function fetchUpstream() {
+  let error = '';
+  for (let attempt = 0; attempt < 2; attempt++) {
+    if (attempt) await new Promise((r) => setTimeout(r, 600));
+    try {
+      const r = await fetch(UPSTREAM, { headers: { 'User-Agent': 'portfolio-sky-relay (adsb.lol client)' } });
+      if (r.ok) return { ok: true, data: await r.json() };
+      error = `upstream ${r.status}`;
+    } catch {
+      error = 'upstream unreachable';
+    }
+  }
+  return { ok: false, error };
+}
 
 // Keep airborne aircraft with a position, as [callsign, type, east km, north km, altitude m, speed kn, track °].
 export function simplify(data) {
