@@ -1,6 +1,6 @@
 <script>
   // The /about page as a road. The road is drawn through the stops' markers (measured from the page, so it
-  // follows any layout); as the reader scrolls, a "you" marker walks it, the walked part is inked in, and
+  // follows any layout); as the reader scrolls, a marker walks it, the walked part is inked in, and
   // each stop comes into full view as it is reached. Asides are roadside signs: life outside research.
   import { onMount, tick } from 'svelte';
   import { ROAD } from '../data/about.js';
@@ -25,6 +25,8 @@
   let len = $state(0);
   let walker = $state({ x: 0, y: 0 });
   let seen = $state(ROAD.map(() => false));
+  // notes are written once, the first time their photos come into view, and then stay written
+  let inked = $state(ROAD.map(() => false));
   // the walker's label: where on the road the reader is, like a map pin
   const pin = (it) => it.pin ?? `${it.where.split(',')[0]}, ${it.when}`;
   let year = $state(pin(ROAD[0]));
@@ -83,6 +85,7 @@
     const p = trail.getPointAtLength(len);
     walker = { x: p.x, y: p.y };
     seen = itemY.map((y) => y <= t + 60);
+    if (seen.some((v, i) => v && !inked[i])) inked = inked.map((v, i) => v || seen[i]);
     let yr = pin(ROAD[0]);
     ROAD.forEach((it, i) => { if (it.type === 'stop' && itemY[i] <= t + 60) yr = pin(it); });
     year = yr;
@@ -113,6 +116,28 @@
     return d;
   }
   const flip = $derived(walker.x > W / 2);
+
+  // A note is split into letters so it can be written one stroke at a time: each letter is revealed
+  // left to right, at a hand's pace, with short pauses between words. Returns words of [char, delay].
+  const PACE = 0.045, GAP = 0.1;
+  function letters(text) {
+    let t = 0;
+    const words = text.split(' ').map((w) => {
+      const out = [...w].map((c) => { const d = t; t += PACE * (0.75 + ((c.charCodeAt(0) * 37) % 10) / 20); return [c, d]; });
+      t += GAP;
+      return out;
+    });
+    return { words, dur: t };
+  }
+  // one hand writes the notes of a gallery in turn: each starts once the previous note and its arrow are done
+  const NOTES = ROAD.map((it) => {
+    let t0 = 0.7;
+    return (it.photos ?? []).map((ph) => {
+      const n = { ...letters(ph.note), t0 };
+      t0 += n.dur + 0.55;
+      return n;
+    });
+  });
 </script>
 
 <div class="road" class:ready bind:this={root}>
@@ -150,7 +175,7 @@
   </svg>
 
   {#each ROAD as it, i}
-    <div class="row {SIDES[i]} {it.type}" class:seen={seen[i]} data-row>
+    <div class="row {SIDES[i]} {it.type}" class:seen={seen[i]} class:inked={inked[i]} data-row>
       <div class="lane" data-lane>
         {#if it.type === 'stop'}
           <span class="node {it.kind ?? ''}" data-node aria-hidden="true"></span>
@@ -191,8 +216,8 @@
                   <svg class="ring" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d={ring(ph.ring)} /></svg>
                 {/if}
               </div>
-              <figcaption class="note {ph.at}">
-                <span>{ph.note}</span>
+              <figcaption class="note {ph.at}" style:--wd="{NOTES[i][k].dur.toFixed(2)}s" style:--t0="{NOTES[i][k].t0.toFixed(2)}s">
+                <span class="hand" aria-label={ph.note}>{#each NOTES[i][k].words as w, wi}{#if wi}{' '}{/if}<span class="word" aria-hidden="true">{#each w as [c, dl]}<span class="ch" style:--d="{dl.toFixed(3)}s">{c}</span>{/each}</span>{/each}</span>
                 <svg class="arrow" viewBox="0 0 40 36" aria-hidden="true"><g filter="url(#pencil)"><path d="M5 2 C 3 13, 9 24, 23 32" /><path d="M5.8 2.6 C 4.4 13.6, 10.2 23.4, 22.4 31.2" class="pass" /><path d="M15 32.5 L23.5 32.5 L21 24" /><path d="M15.6 31.8 L22.8 32 L20.6 24.8" class="pass" /></g></svg>
               </figcaption>
             </figure>
@@ -266,9 +291,15 @@
   .arrow .pass { stroke-width: 1; opacity: 0.55; }
   .note.top .arrow { top: calc(100% + 2px); }
   .note.bottom .arrow { bottom: calc(100% + 2px); transform: scaleY(-1); }
-  .arrow path { stroke-dasharray: 60; stroke-dashoffset: 0; transition: stroke-dashoffset 0.9s ease; transition-delay: calc(0.3s + var(--i) * 0.15s); }
+    .word { white-space: nowrap; }
+  .ch { display: inline-block; }
+  .ready .ch { clip-path: inset(-30% 100% -30% -30%); opacity: 0.3; transition: clip-path 0.16s linear, opacity 0.3s ease; transition-delay: calc(var(--t0) + var(--d)); }
+  .ready .inked .ch { clip-path: inset(-30% -30% -30% -30%); opacity: 1; }
+  .arrow path { stroke-dasharray: 60; stroke-dashoffset: 0; transition: stroke-dashoffset 0.7s ease; }
+  .ready .row:not(.inked) .arrow path { stroke-dashoffset: 60; }
+  .ready .inked .arrow path { stroke-dashoffset: 0; transition-delay: calc(var(--t0) + var(--wd)); }
+  .ready .inked .arrow .pass { transition-delay: calc(var(--t0) + var(--wd) + 0.12s); }
   .ready .row:not(.seen) .snap { opacity: 0; transform: translateY(26px) rotate(calc(var(--r) * 3)); }
-  .ready .row:not(.seen) .arrow path { stroke-dashoffset: 60; }
   .left .cta :global(.cta) { justify-content: flex-end; }
 
   .ready .row { transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); }
@@ -293,9 +324,10 @@
     .note { font-size: 23px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .ready .row, .node, .snap, .arrow path { transition: none; }
+    .ready .row, .node, .snap, .arrow path, .ready .ch { transition: none; }
     .ready .row:not(.seen) .snap { opacity: 1; transform: rotate(var(--r)); }
-    .ready .row:not(.seen) .arrow path { stroke-dashoffset: 0; }
+    .arrow path, .ready .row .arrow path { stroke-dashoffset: 0; }
+    .ready .ch { clip-path: none; opacity: 1; }
     .ready .row:not(.seen) { opacity: 1; transform: none; }
   }
 </style>
