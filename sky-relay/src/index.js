@@ -15,7 +15,7 @@ const CACHE_SECONDS = 15;
 const LAST_GOOD_SECONDS = 15 * 60;
 const ROUTE_SECONDS = 12 * 3600;
 const NO_ROUTE_SECONDS = 2 * 3600;
-const MAX_ROUTE_LOOKUPS = 14; // more than the airline flights usually within 60 km, the homepage's window
+const MAX_ROUTE_LOOKUPS = 18; // the airline flights within about 90 km: the homepage shows 60 km, plus headroom
 const UA = { 'User-Agent': 'portfolio-sky-relay (adsb.lol + adsbdb client)' };
 const UPSTREAM = `https://api.adsb.lol/v2/point/${TRENTO.lat}/${TRENTO.lon}/${RADIUS_NM}`;
 
