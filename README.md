@@ -35,14 +35,14 @@ Notes for anyone (or any coding agent) continuing the work are in `CLAUDE.md`.
 ## Live flights over the homepage
 
 The first screen of the homepage is a window on the sky above Trento, 120 km along its longer side
-(a 60 km radius). Every aircraft inside it drifts along its real heading, sped up ten times, behind the
+(a 60 km radius). Every airliner inside it whose route is known drifts along its real heading, sped up ten times, behind the
 text; the data is refreshed every 30 seconds, so new aircraft appear as they enter. Clicking one shows its
 departure and arrival airports, with rays pointing toward them.
 
 Positions come from [adsb.lol](https://adsb.lol), a free and open ADS-B network (data under ODbL); routes
 come from [adsbdb](https://www.adsbdb.com), a free callsign database. adsb.lol does not let web pages call
 it directly, so a tiny Cloudflare Worker in `sky-relay/` fetches the aircraft, looks up routes for the
-nearest 14, keeps a route only if the aircraft lies near it, and caches the answer for 15 seconds. When
+nearest 18, keeps a route only if the aircraft lies near it, and caches the answer for 15 seconds. When
 adsb.lol rate-limits the Worker, it retries once and then serves the last good answer.
 
 The relay runs at `https://trento-sky.trento-sky.workers.dev` (set in `src/data/site.js`) on Cloudflare's

@@ -1,6 +1,6 @@
 <script>
   // Live flights over the landing page. The first screen is treated as a window on the sky above Trento,
-  // 120 km along its longer side, centred on the city. Every real aircraft inside it (from the relay,
+  // 120 km along its longer side, centred on the city. Every real airliner inside it whose route is known (from the relay,
   // sky-relay/, data from adsb.lol) drifts along its real heading, sped up ×10; the data is polled every
   // 30 s, so aircraft that enter the window appear as they arrive. Clicking one shows its scheduled
   // route (from adsbdb, kept by the relay only if the aircraft lies near that route), with rays toward the
@@ -27,11 +27,24 @@
 
   const scale = () => Math.max(W, H) / SPAN_KM; // px per km
   const pos = (p, t = now) => {
-    const dt = reduce ? 0 : ((t - p.t0) / 1000) * SPEED;
+    const dt = reduce ? 0 : (((p.hold ?? t) - p.t0) / 1000) * SPEED;
     const r = (p.trk * Math.PI) / 180, v = p.kn * KN;
     const e = p.x0 + Math.sin(r) * v * dt, n = p.y0 + Math.cos(r) * v * dt;
     return { e, n, x: W / 2 + e * scale(), y: H / 2 - n * scale() };
   };
+  // an open flight holds still while it's read, then carries on from where it stopped
+  function close() {
+    const p = planes.find((q) => q.id === sel);
+    if (p && p.hold != null) { p.t0 += performance.now() - p.hold; p.hold = null; }
+    sel = null;
+  }
+  function pick(p) {
+    const again = sel === p.id;
+    close();
+    if (again) return;
+    p.hold = performance.now();
+    sel = p.id;
+  }
   const inside = (x, y, m = 0) => x > -m && x < W + m && y > -m && y < H + m;
   function covered(x, y) {
     const el = avoid && document.querySelector(avoid);
@@ -51,7 +64,8 @@
       const t = performance.now();
       const cands = d.aircraft
         .map(([cs, type, e, n, alt, kn, trk]) => ({ cs, type, x0: e, y0: n, alt, kn, trk, route: d.routes?.[cs] ?? null }))
-        .filter((a) => a.cs && (reduce || !used.has(a.cs)) && a.kn > 120)
+        // only flights whose route is known: the point of clicking one is to see where it's going
+        .filter((a) => a.cs && a.route && (reduce || !used.has(a.cs)) && a.kn > 120)
         .map((a) => ({ ...a, x: W / 2 + a.x0 * scale(), y: H / 2 - a.y0 * scale() }))
         // one hidden under the avoided element now is left for a later poll, once it has moved out
         .filter((a) => inside(a.x, a.y, -12) && !covered(a.x, a.y));
@@ -73,7 +87,7 @@
     for (const p of planes) {
       if (p.gone) continue;
       const q = pos(p, t);
-      if (!inside(q.x, q.y, 40)) { p.gone = true; left = true; if (sel === p.id) sel = null; }
+      if (!inside(q.x, q.y, 40)) { p.gone = true; left = true; }
     }
     if (left) planes = planes.filter((p) => !p.gone);
     if (!reduce && visible) raf = requestAnimationFrame(frame);
@@ -92,8 +106,8 @@
     io.observe(box);
     const vis = () => wake();
     document.addEventListener('visibilitychange', vis);
-    const key = (e) => { if (e.key === 'Escape') sel = null; };
-    const away = (e) => { if (!e.target.closest?.('.hsky .pl, .hsky .card')) sel = null; };
+    const key = (e) => { if (e.key === 'Escape') close(); };
+    const away = (e) => { if (sel && !e.target.closest?.('.hsky .pl, .hsky-top .card')) close(); };
     addEventListener('keydown', key);
     addEventListener('pointerdown', away);
     // let the page settle first: the flights are background, not the first thing to load
@@ -121,8 +135,8 @@
     if (inside(ax, ay, -8)) return { x: ax, y: ay, at: true };
     const b = bearing(geo(q), ap), dx = Math.sin(b), dy = -Math.cos(b);
     let t = Infinity;
-    if (dx > 0) t = Math.min(t, (W - 12 - q.x) / dx); if (dx < 0) t = Math.min(t, (12 - q.x) / dx);
-    if (dy > 0) t = Math.min(t, (H - 12 - q.y) / dy); if (dy < 0) t = Math.min(t, (12 - q.y) / dy);
+    if (dx > 0) t = Math.min(t, (W - 16 - q.x) / dx); if (dx < 0) t = Math.min(t, (16 - q.x) / dx);
+    if (dy > 0) t = Math.min(t, (H - 28 - q.y) / dy); if (dy < 0) t = Math.min(t, (28 - q.y) / dy);
     return { x: q.x + dx * t, y: q.y + dy * t, at: false };
   }
   const shown = $derived(planes.filter((p) => !p.gone));
@@ -130,10 +144,18 @@
   const SQ = $derived(S ? pos(S) : null);
   const rays = $derived(S?.route && SQ ? { from: ray(SQ, S.route.from), to: ray(SQ, S.route.to) } : null);
   const fmt = (v) => v.toLocaleString('en-GB');
-  const labelPos = (r) => ({ anchor: r.x > W * 0.66 ? 'end' : r.x < W * 0.34 ? 'start' : 'middle', dy: r.y < 40 ? 16 : r.y > H - 40 ? -10 : 4 });
+  let cardH = $state(170);
+  const cardPos = $derived.by(() => {
+    if (!SQ) return { x: 0, y: 0 };
+    const cw = Math.min(252, W - 16);
+    const x = SQ.x + 18 + cw > W - 8 ? SQ.x - 18 - cw : SQ.x + 18;
+    const y = SQ.y + 18 + cardH > H - 8 ? SQ.y - 18 - cardH : SQ.y + 18;
+    return { x: Math.min(Math.max(x, 8), W - 8 - cw), y: Math.min(Math.max(y, 8), H - 8 - cardH) };
+  });
+  const labelPos = (r) => ({ anchor: r.x > W * 0.66 ? 'end' : r.x < W * 0.34 ? 'start' : 'middle', dy: r.y < 40 ? 14 : r.y > H - 40 ? -14 : 0 });
 </script>
 
-<div class="hsky" class:front={S} bind:this={box} aria-label="Live flights over Trento">
+<div class="hsky" bind:this={box} aria-label="Live flights over Trento">
   {#if W}
     <svg width={W} height={H} class="air" aria-hidden="true">
       <defs>
@@ -146,12 +168,10 @@
         {/each}
       </defs>
       {#if rays}
-        {#each [['from', rays.from, S.route.from], ['to', rays.to, S.route.to]] as [k, rr, ap]}
-          {@const lp = labelPos(rr)}
+        {#each [['from', rays.from], ['to', rays.to]] as [k, rr]}
           <g class="ray {k}">
             <line x1={SQ.x} y1={SQ.y} x2={rr.x} y2={rr.y} />
             {#if rr.at}<circle cx={rr.x} cy={rr.y} r="3.5" />{/if}
-            <text x={rr.x} y={rr.y + lp.dy} text-anchor={lp.anchor}>{k === 'from' ? 'from' : 'to'} {ap.city} · {ap.iata}</text>
           </g>
         {/each}
       {/if}
@@ -163,7 +183,7 @@
     </svg>
     {#each shown as p (p.id)}
       {@const q = pos(p)}
-      <button class="pl" class:on={sel === p.id} style:left="{q.x}px" style:top="{q.y}px" onclick={() => (sel = sel === p.id ? null : p.id)}
+      <button class="pl" class:on={sel === p.id} style:left="{q.x}px" style:top="{q.y}px" onclick={() => pick(p)}
         aria-label="Flight {p.cs}{p.route ? `, ${p.route.from.city} to ${p.route.to.city}` : ''}. Show details" aria-expanded={sel === p.id}>
         <svg viewBox="-12 -12 24 24" style:transform="rotate({p.trk}deg)" aria-hidden="true">
           <path d="M0 -10 L1.6 -3.2 L9 1.6 L9 3.2 L1.6 1.2 L1.2 7 L3.6 9 L3.6 10.2 L0 9.2 L-3.6 10.2 L-3.6 9 L-1.2 7 L-1.6 1.2 L-9 3.2 L-9 1.6 L-1.6 -3.2 Z" />
@@ -171,31 +191,42 @@
         <span class="cs">{p.cs}</span>
       </button>
     {/each}
-    {#if S && SQ}
-      <div class="card" role="dialog" aria-label="Flight {S.cs}" style:left="{Math.min(Math.max(SQ.x + 18, 8), W - 268)}px" style:top="{SQ.y + (SQ.y > H - 190 ? -168 : 18)}px">
-        <p class="top"><b>{S.cs}</b>{#if S.route?.airline}{` · ${S.route.airline}`}{/if}</p>
-        {#if S.route}
-          <p class="leg"><span class="k">From</span> {S.route.from.city} <span class="code">{S.route.from.iata}</span></p>
-          <p class="leg"><span class="k">To</span> {S.route.to.city} <span class="code">{S.route.to.iata}</span></p>
-        {:else}
-          <p class="leg muted">Route not in the public flight database.</p>
-        {/if}
-        <p class="meta">{S.type ? `${S.type} · ` : ''}{fmt(S.alt)} m · {fmt(S.kn)} kn</p>
-        <p class="src">Live over Trento, motion sped up ×{SPEED}. Position: adsb.lol{S.route ? '; scheduled route: adsbdb' : ''}.</p>
-      </div>
-    {/if}
+  {/if}
+</div>
+
+<!-- above the text and Fig. 0, only while a flight is open: its airport labels and its card -->
+<div class="hsky-top" aria-live="polite">
+  {#if rays}
+    {#each [['from', rays.from, S.route.from], ['to', rays.to, S.route.to]] as [k, rr, ap]}
+      {@const lp = labelPos(rr)}
+      <span class="tag" style:left="{rr.x}px" style:top="{rr.y + lp.dy}px"
+        style:transform="translate({lp.anchor === 'end' ? '-100%' : lp.anchor === 'middle' ? '-50%' : '0'}, -50%)">{k} {ap.city} <span class="code">{ap.iata}</span></span>
+    {/each}
+  {/if}
+  {#if S && SQ}
+    <div class="card" role="dialog" aria-label="Flight {S.cs}" bind:offsetHeight={cardH} style:left="{cardPos.x}px" style:top="{cardPos.y}px">
+      <p class="top"><b>{S.cs}</b>{#if S.route?.airline}{` · ${S.route.airline}`}{/if}</p>
+      {#if S.route}
+        <p class="leg"><span class="k">From</span> {S.route.from.city} <span class="code">{S.route.from.iata}</span></p>
+        <p class="leg"><span class="k">To</span> {S.route.to.city} <span class="code">{S.route.to.iata}</span></p>
+      {:else}
+        <p class="leg muted">Route not in the public flight database.</p>
+      {/if}
+      <p class="meta">{S.type ? `${S.type} · ` : ''}{fmt(S.alt)} m · {fmt(S.kn)} kn</p>
+      <p class="src">Live over Trento, motion sped up ×{SPEED}. Position: adsb.lol{S.route ? '; scheduled route: adsbdb' : ''}.</p>
+    </div>
   {/if}
 </div>
 
 <style>
   .hsky { position: absolute; inset: 0 0 auto 0; height: min(100%, 100svh); z-index: 0; pointer-events: none; overflow: hidden; }
-  /* behind the text while drifting; in front of it while a flight is open */
-  .hsky.front { z-index: 3; }
+  .hsky-top { position: absolute; inset: 0 0 auto 0; height: min(100%, 100svh); z-index: 3; pointer-events: none; overflow: hidden; }
+  .tag { position: absolute; white-space: nowrap; font-family: var(--mono); font-size: 11px; letter-spacing: 0.02em; color: var(--ink-2); background: color-mix(in srgb, var(--bg) 88%, transparent); padding: 2px 5px; border-radius: 4px; }
+  .tag .code { font-size: 11px; }
   .air { position: absolute; inset: 0; overflow: visible; }
   .trail { stroke-width: 1.4; stroke-linecap: round; }
   .ray line { stroke: var(--ink-2); stroke-width: 1; stroke-dasharray: 3 5; opacity: 0.7; }
   .ray circle { fill: var(--ink-2); }
-  .ray text { font-family: var(--mono); font-size: 11px; letter-spacing: 0.02em; fill: var(--ink-2); paint-order: stroke; stroke: var(--bg); stroke-width: 9px; stroke-linejoin: round; }
 
   .pl { position: absolute; pointer-events: auto; display: flex; align-items: center; gap: 6px; margin: -12px 0 0 -12px; padding: 0; border: 0; background: none; cursor: pointer; color: var(--ink); opacity: 0.5; transition: opacity 0.25s; animation: in 1.2s ease both; }
   .pl:hover, .pl:focus-visible, .pl.on { opacity: 1; }
@@ -204,7 +235,7 @@
   .cs { font-family: var(--mono); font-size: 10px; letter-spacing: 0.04em; color: var(--ink-2); background: color-mix(in srgb, var(--bg) 80%, transparent); padding: 1px 3px; border-radius: 3px; }
   @keyframes in { from { opacity: 0; } }
 
-  .card { position: absolute; pointer-events: auto; width: 252px; box-sizing: border-box; padding: 12px 14px 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 28px -14px rgba(26, 25, 22, 0.35); font-size: 15px; line-height: 1.35; color: var(--ink-2); z-index: 3; }
+  .card { position: absolute; pointer-events: auto; width: min(252px, calc(100% - 16px)); box-sizing: border-box; padding: 12px 14px 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 28px -14px rgba(26, 25, 22, 0.35); font-size: 15px; line-height: 1.35; color: var(--ink-2); z-index: 3; }
   .card p { margin: 0; }
   .top { color: var(--ink); margin-bottom: 8px !important; }
   .top b { font-family: var(--mono); font-weight: 500; font-size: 13px; letter-spacing: 0.03em; }
