@@ -35,7 +35,7 @@ Notes for anyone (or any coding agent) continuing the work are in `CLAUDE.md`.
 ## Live flights over the homepage
 
 The first screen of the homepage is a window on the sky above Trento, 120 km along its longer side
-(a 60 km radius). Every airliner inside it whose route is known drifts along its real heading, sped up ten times, behind the
+(a 60 km radius). Every airliner inside it whose route is known starts at its real position and flies straight toward its arrival airport, sped up ten times, behind the
 text; the data is refreshed every 30 seconds, so new aircraft appear as they enter. Clicking one shows its
 departure and arrival airports, with rays pointing toward them.
 

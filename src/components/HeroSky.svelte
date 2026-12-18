@@ -66,6 +66,7 @@
         .map(([cs, type, e, n, alt, kn, trk]) => ({ cs, type, x0: e, y0: n, alt, kn, trk, route: d.routes?.[cs] ?? null }))
         // only flights whose route is known: the point of clicking one is to see where it's going
         .filter((a) => a.cs && a.route && (reduce || !used.has(a.cs)) && a.kn > 120)
+        .map(aim)
         .map((a) => ({ ...a, x: W / 2 + a.x0 * scale(), y: H / 2 - a.y0 * scale() }))
         // one hidden under the avoided element now is left for a later poll, once it has moved out
         .filter((a) => inside(a.x, a.y, -12) && !covered(a.x, a.y));
@@ -117,6 +118,18 @@
       document.removeEventListener('visibilitychange', vis); removeEventListener('keydown', key); removeEventListener('pointerdown', away);
     };
   });
+
+  // A plane keeps its real position but flies straight toward its arrival airport, so it moves along the
+  // line drawn to it. If its real track points back toward the listed departure instead, the database
+  // has the legs the other way round, and they are swapped.
+  function aim(a) {
+    const here = geo({ e: a.x0, n: a.y0 });
+    const deg = (x) => ((x * 180) / Math.PI + 360) % 360;
+    const off = (b) => Math.abs(((a.trk - b + 540) % 360) - 180);
+    let route = a.route;
+    if (off(deg(bearing(here, route.to))) > 100 && off(deg(bearing(here, route.from))) < 80) route = { ...route, from: route.to, to: route.from };
+    return { ...a, route, trk: deg(bearing(here, route.to)) };
+  }
 
   // initial great-circle bearing from a point (in km from Trento) to an airport
   const TRENTO = { lat: 46.0679, lon: 11.1211 };
@@ -213,7 +226,7 @@
         <p class="leg muted">Route not in the public flight database.</p>
       {/if}
       <p class="meta">{S.type ? `${S.type} · ` : ''}{fmt(S.alt)} m · {fmt(S.kn)} kn</p>
-      <p class="src">Live over Trento, motion sped up ×{SPEED}. Position: adsb.lol{S.route ? '; scheduled route: adsbdb' : ''}.</p>
+      <p class="src">Live over Trento, motion sped up ×{SPEED} and drawn straight toward its destination. Position: adsb.lol{S.route ? '; scheduled route: adsbdb' : ''}.</p>
     </div>
   {/if}
 </div>

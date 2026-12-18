@@ -79,8 +79,9 @@ file records the decisions and preferences behind it, so new work stays consiste
   stops on the road, "Off the road" asides with tilted prints and colored-pencil notes, and a
   marker that shows the place and year being read. It stacks into one column below 900 px.
 - Live flights behind the homepage hero (`HeroSky.svelte`): every real airliner within 60 km of Trento whose route is known
-  (no cap on the count; the owner prefers a reasonable radius to a hard limit), sped up ×10, behind the
-  text and Fig. 0, refreshed every 30 s; click one for its route. Not an easter egg (the owner asked for it to be
+  (no cap on the count; the owner prefers a reasonable radius to a hard limit), sped up ×10 and flying straight toward its
+  arrival airport from its real position (real flights sit 10–90 km off the direct line, so they are
+  not snapped onto it), behind the text and Fig. 0, refreshed every 30 s; click one for its route. Not an easter egg (the owner asked for it to be
   visible), and only on the homepage. Data via `sky-relay/` (see README), a Cloudflare Worker on the
   owner's free plan at `trento-sky.trento-sky.workers.dev`; redeploy with `npm run deploy` in
   `sky-relay/` after changing it. The footer's "Trento, Italy" is plain text.
