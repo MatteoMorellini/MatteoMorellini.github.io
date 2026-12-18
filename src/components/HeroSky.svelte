@@ -157,6 +157,17 @@
   const SQ = $derived(S ? pos(S) : null);
   const rays = $derived(S?.route && SQ ? { from: ray(SQ, S.route.from), to: ray(SQ, S.route.to) } : null);
   const fmt = (v) => v.toLocaleString('en-GB');
+  const PLANE = 'M0 -10 L1.6 -3.2 L9 1.6 L9 3.2 L1.6 1.2 L1.2 7 L3.6 9 L3.6 10.2 L0 9.2 L-3.6 10.2 L-3.6 9 L-1.2 7 L-1.6 1.2 L-9 3.2 L-9 1.6 L-1.6 -3.2 Z';
+  // great-circle distance in km between two { lat, lon }
+  function km(a, b) {
+    const r = Math.PI / 180, h = Math.sin(((b.lat - a.lat) * r) / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(((b.lon - a.lon) * r) / 2) ** 2;
+    return 12742 * Math.asin(Math.sqrt(h));
+  }
+  // how far along its trip the plane is, by distance flown over distance flown plus distance left
+  function progress(p) {
+    const here = geo(pos(p)), done = km(p.route.from, here), left = km(here, p.route.to);
+    return Math.min(0.96, Math.max(0.04, done / (done + left)));
+  }
   let cardH = $state(170);
   const cardPos = $derived.by(() => {
     if (!SQ) return { x: 0, y: 0 };
@@ -199,7 +210,7 @@
       <button class="pl" class:on={sel === p.id} style:left="{q.x}px" style:top="{q.y}px" onclick={() => pick(p)}
         aria-label="Flight {p.cs}{p.route ? `, ${p.route.from.city} to ${p.route.to.city}` : ''}. Show details" aria-expanded={sel === p.id}>
         <svg viewBox="-12 -12 24 24" style:transform="rotate({p.trk}deg)" aria-hidden="true">
-          <path d="M0 -10 L1.6 -3.2 L9 1.6 L9 3.2 L1.6 1.2 L1.2 7 L3.6 9 L3.6 10.2 L0 9.2 L-3.6 10.2 L-3.6 9 L-1.2 7 L-1.6 1.2 L-9 3.2 L-9 1.6 L-1.6 -3.2 Z" />
+          <path d={PLANE} />
         </svg>
         <span class="cs">{p.cs}</span>
       </button>
@@ -217,16 +228,18 @@
     {/each}
   {/if}
   {#if S && SQ}
-    <div class="card" role="dialog" aria-label="Flight {S.cs}" bind:offsetHeight={cardH} style:left="{cardPos.x}px" style:top="{cardPos.y}px">
-      <p class="top"><b>{S.cs}</b>{#if S.route?.airline}{` · ${S.route.airline}`}{/if}</p>
-      {#if S.route}
-        <p class="leg"><span class="k">From</span> {S.route.from.city} <span class="code">{S.route.from.iata}</span></p>
-        <p class="leg"><span class="k">To</span> {S.route.to.city} <span class="code">{S.route.to.iata}</span></p>
-      {:else}
-        <p class="leg muted">Route not in the public flight database.</p>
-      {/if}
-      <p class="meta">{S.type ? `${S.type} · ` : ''}{fmt(S.alt)} m · {fmt(S.kn)} kn</p>
-      <p class="src">Live over Trento, motion sped up ×{SPEED} and drawn straight toward its destination. Position: adsb.lol{S.route ? '; scheduled route: adsbdb' : ''}.</p>
+    {@const R = S.route}
+    <div class="card" role="dialog" aria-label="Flight {S.cs}, {R.from.city} to {R.to.city}" bind:offsetHeight={cardH} style:left="{cardPos.x}px" style:top="{cardPos.y}px">
+      <p class="who">{R.airline || 'Flight'} <span>{S.cs}</span></p>
+      <div class="route">
+        <p class="end"><b>{R.from.iata}</b>{R.from.city}</p>
+        <div class="track" style:--done="{progress(S) * 100}%" aria-hidden="true">
+          <svg viewBox="-12 -12 24 24"><path d={PLANE} /></svg>
+        </div>
+        <p class="end to"><b>{R.to.iata}</b>{R.to.city}</p>
+      </div>
+      <p class="facts">{fmt(Math.round(S.alt / 10) * 10)} m up · {fmt(Math.round((S.kn * 1.852) / 10) * 10)} km/h · {fmt(Math.round(km(R.from, R.to) / 10) * 10)} km trip</p>
+      <p class="src">Live position from adsb.lol, route from adsbdb. Shown 10× faster, flying straight to its destination.</p>
     </div>
   {/if}
 </div>
@@ -235,7 +248,7 @@
   .hsky { position: absolute; inset: 0 0 auto 0; height: min(100%, 100svh); z-index: 0; pointer-events: none; overflow: hidden; }
   .hsky-top { position: absolute; inset: 0 0 auto 0; height: min(100%, 100svh); z-index: 3; pointer-events: none; overflow: hidden; }
   .tag { position: absolute; white-space: nowrap; font-family: var(--mono); font-size: 11px; letter-spacing: 0.02em; color: var(--ink-2); background: color-mix(in srgb, var(--bg) 88%, transparent); padding: 2px 5px; border-radius: 4px; }
-  .tag .code { font-size: 11px; }
+  .tag .code { color: var(--muted); }
   .air { position: absolute; inset: 0; overflow: visible; }
   .trail { stroke-width: 1.4; stroke-linecap: round; }
   .ray line { stroke: var(--ink-2); stroke-width: 1; stroke-dasharray: 3 5; opacity: 0.7; }
@@ -248,16 +261,22 @@
   .cs { font-family: var(--mono); font-size: 10px; letter-spacing: 0.04em; color: var(--ink-2); background: color-mix(in srgb, var(--bg) 80%, transparent); padding: 1px 3px; border-radius: 3px; }
   @keyframes in { from { opacity: 0; } }
 
-  .card { position: absolute; pointer-events: auto; width: min(252px, calc(100% - 16px)); box-sizing: border-box; padding: 12px 14px 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 28px -14px rgba(26, 25, 22, 0.35); font-size: 15px; line-height: 1.35; color: var(--ink-2); z-index: 3; }
+  .card { position: absolute; pointer-events: auto; width: min(296px, calc(100% - 16px)); box-sizing: border-box; padding: 14px 16px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 16px 32px -18px rgba(26, 25, 22, 0.4); color: var(--ink-2); }
   .card p { margin: 0; }
-  .top { color: var(--ink); margin-bottom: 8px !important; }
-  .top b { font-family: var(--mono); font-weight: 500; font-size: 13px; letter-spacing: 0.03em; }
-  .leg { display: flex; align-items: baseline; gap: 8px; }
-  .k { font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--faint); width: 36px; flex: none; }
-  .code { font-family: var(--mono); font-size: 12px; color: var(--muted); }
-  .muted { color: var(--muted); font-size: 14px; }
-  .meta { margin-top: 8px !important; font-family: var(--mono); font-size: 11px; color: var(--muted); }
-  .src { margin-top: 8px !important; padding-top: 8px; border-top: 1px solid var(--line-soft); font-size: 12px; color: var(--faint); }
+  .who { font-size: 15px; color: var(--ink); }
+  .who span { font-family: var(--mono); font-size: 11px; letter-spacing: 0.04em; color: var(--faint); margin-left: 4px; }
+  .route { display: flex; align-items: flex-start; gap: 10px; margin: 10px 0 12px; }
+  .end { display: flex; flex-direction: column; font-size: 13px; line-height: 1.25; color: var(--muted); max-width: 34%; }
+  .end.to { text-align: right; }
+  .end b { font-family: var(--display); font-weight: 400; font-size: 34px; line-height: 1; letter-spacing: 0.01em; color: var(--ink); margin-bottom: 2px; }
+  /* the trip so far is solid, what is left is dotted; the plane sits where it is now */
+  .track { position: relative; flex: 1; height: 1px; margin-top: 17px;
+    background: linear-gradient(to right, var(--ink-2) var(--done), transparent var(--done)),
+      repeating-linear-gradient(to right, var(--faint) 0 2px, transparent 2px 6px); }
+  .track svg { position: absolute; left: var(--done); top: 0; width: 18px; height: 18px; transform: translate(-50%, -50%) rotate(90deg); }
+  .track path { fill: var(--ink); stroke: var(--surface); stroke-width: 2; paint-order: stroke; }
+  .facts { font-family: var(--mono); font-size: 11px; letter-spacing: 0.02em; color: var(--ink-2); padding-top: 10px; border-top: 1px solid var(--line-soft); }
+  .src { margin-top: 6px !important; font-size: 12px; line-height: 1.35; color: var(--faint); }
 
   @media (prefers-reduced-motion: reduce) { .pl { animation: none; } }
 </style>
