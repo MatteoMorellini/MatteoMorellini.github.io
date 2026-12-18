@@ -44,9 +44,9 @@ On this map the four steps take the search **from 66,473 nodes to 209**, and the
 
 ## Missions: the LLM translates, it does not drive
 
-A person writes a mission in free text. A local <span class="key-violet">Llama 3.3 70B</span> maps it onto a typed tool API in two steps: **first classify the request, then select the tools and their arguments**. The calls are checked, and <mark><span class="key-teal">the agent’s own planner</span> does everything after that</mark>. Pick a mission below and follow it across that boundary.
+A person writes a mission in free text. A local <span class="key-coral">Llama 3.3 70B</span> maps it onto a typed tool API in two steps: **first classify the request, then select the tools and their arguments**. The calls are checked, and <mark>the agent’s own planner does everything after that</mark>. Pick a mission below and follow it across that boundary.
 
-<Figure n={2} caption="<i>The 25 missions of the evaluation, and what happens to each one.</i> Missions, classes and expected tool sequences are from the project’s evaluation suite; the arguments are written by hand in the format of the prompts’ worked examples, since the evaluation scores tool names only. Each mission was run three times; results per class are Table 1 of the project report. <span style='color:var(--violet-ink)'>Violet</span> is the language model, <span style='color:var(--teal-ink)'>teal</span> the agent’s own code; in the result bars, <span style='color:var(--blue)'>blue</span> runs matched and <span style='color:var(--coral-ink)'>coral</span> runs did not.">
+<Figure n={2} caption="<i>The 25 missions of the evaluation, and what happens to each one.</i> Missions, classes and expected tool sequences are from the project’s evaluation suite; the arguments are written by hand in the format of the prompts’ worked examples, since the evaluation scores tool names only. Each mission was run three times; results per class are Table 1 of the project report. <span style='color:var(--coral-ink)'>Coral</span> is the language model, the only part that can get a mission wrong, and so the runs that did not match; <span style='color:var(--blue)'>blue</span> is the agent’s own code.">
   <MissionFlow client:visible />
 </Figure>
 
