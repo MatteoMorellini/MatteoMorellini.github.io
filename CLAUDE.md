@@ -77,12 +77,12 @@ file records the decisions and preferences behind it, so new work stays consiste
 - `/about/`: a road walked by scrolling (`AboutRoad.svelte`), deliberately unlike the lists:
   stops on the road, "Off the road" asides with tilted prints and colored-pencil notes, and a
   marker that shows the place and year being read. It stacks into one column below 900 px.
-- Footer easter egg: live aircraft over Trento via `sky-relay/` (see README). The relay is not yet
-  deployed, so `SKY_URL` is empty and "Trento, Italy" stays plain text.
+- Footer easter egg: live aircraft over Trento via `sky-relay/` (see README), a Cloudflare Worker
+  on the owner's free plan at `trento-sky.trento-sky.workers.dev`. Redeploy with `npm run deploy` in
+  `sky-relay/` after changing it.
 
 ## Open items
 
-- Deploy the sky relay (needs the owner's Cloudflare account) and set `SKY_URL`.
 - Confirm the degree name for the Pavia stop: the CV says "BSc in Computer Science (AI curriculum)",
   the thesis title page says "Bachelor in Artificial Intelligence".
 - Confirm the LessWrong authors named on the About page.

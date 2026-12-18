@@ -39,7 +39,7 @@ Clicking "Trento, Italy" in the footer shows the aircraft around Trento right no
 web pages call it directly, so a tiny Cloudflare Worker in `sky-relay/` fetches the data, keeps only what
 the page draws, and caches it for 10 seconds. The site itself stays on GitHub Pages.
 
-Until the relay is deployed and its address is in `src/data/site.js`, "Trento, Italy" is plain text.
+The relay runs at `https://trento-sky.trento-sky.workers.dev` (set in `src/data/site.js`). It stays within Cloudflare's free Workers plan; if `SKY_URL` is empty, "Trento, Italy" is plain text.
 
 **Try it locally**
 
