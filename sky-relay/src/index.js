@@ -4,11 +4,19 @@
 // so that visitors share one upstream request. adsb.lol sometimes rate-limits requests from
 // Cloudflare's shared addresses (429), so a failed request is retried once, and if it still fails
 // the last good answer (up to 15 minutes old) is served instead; its own timestamp says how old it is.
+//
+// For the few aircraft nearest Trento it also looks up the scheduled route (departure and arrival
+// airports) in adsbdb.com, a free callsign database, and keeps it only if the aircraft actually lies
+// near the line between the two airports. Routes are cached per callsign for hours.
 
 const TRENTO = { lat: 46.0679, lon: 11.1211 };
 const RADIUS_NM = 60; // about 111 km
 const CACHE_SECONDS = 15;
 const LAST_GOOD_SECONDS = 15 * 60;
+const ROUTE_SECONDS = 12 * 3600;
+const NO_ROUTE_SECONDS = 2 * 3600;
+const MAX_ROUTE_LOOKUPS = 14; // more than the airline flights usually within 60 km, the homepage's window
+const UA = { 'User-Agent': 'portfolio-sky-relay (adsb.lol + adsbdb client)' };
 const UPSTREAM = `https://api.adsb.lol/v2/point/${TRENTO.lat}/${TRENTO.lon}/${RADIUS_NM}`;
 
 export default {
@@ -26,7 +34,9 @@ export default {
     if (body === null) {
       const fresh = await fetchUpstream();
       if (fresh.ok) {
-        body = JSON.stringify(simplify(fresh.data));
+        const sky = simplify(fresh.data);
+        sky.routes = await routesFor(fresh.data, cache, request.url, ctx);
+        body = JSON.stringify(sky);
         ctx.waitUntil(Promise.all([
           cache.put(cacheKey, new Response(body, { headers: { 'Cache-Control': `public, max-age=${CACHE_SECONDS}` } })),
           cache.put(lastKey, new Response(body, { headers: { 'Cache-Control': `public, max-age=${LAST_GOOD_SECONDS}` } })),
@@ -47,7 +57,7 @@ async function fetchUpstream() {
   for (let attempt = 0; attempt < 2; attempt++) {
     if (attempt) await new Promise((r) => setTimeout(r, 600));
     try {
-      const r = await fetch(UPSTREAM, { headers: { 'User-Agent': 'portfolio-sky-relay (adsb.lol client)' } });
+      const r = await fetch(UPSTREAM, { headers: UA });
       if (r.ok) return { ok: true, data: await r.json() };
       error = `upstream ${r.status}`;
     } catch {
@@ -55,6 +65,58 @@ async function fetchUpstream() {
     }
   }
   return { ok: false, error };
+}
+
+// Scheduled routes for the airline flights nearest Trento: { callsign: { airline, from, to } }.
+async function routesFor(data, cache, base, ctx) {
+  const near = (data.ac ?? [])
+    .filter((a) => typeof a.lat === 'number' && typeof a.alt_baro === 'number' && /^[A-Z]{3}\d[A-Z0-9]{0,4}$/.test((a.flight || '').trim()))
+    .map((a) => ({ cs: a.flight.trim(), lat: a.lat, lon: a.lon, d: km(a, TRENTO) }))
+    .sort((a, b) => a.d - b.d)
+    .slice(0, MAX_ROUTE_LOOKUPS);
+  const out = {};
+  await Promise.all(near.map(async (a) => {
+    const r = await routeOf(a.cs, cache, base, ctx);
+    if (r && plausible(a, r)) out[a.cs] = r;
+  }));
+  return out;
+}
+
+async function routeOf(cs, cache, base, ctx) {
+  const key = new Request(new URL(`/route/${cs}`, base).toString());
+  const hit = await cache.match(key);
+  if (hit) return hit.json();
+  let route = null;
+  try {
+    const r = await fetch(`https://api.adsbdb.com/v0/callsign/${cs}`, { headers: UA });
+    if (r.ok) {
+      const fr = (await r.json())?.response?.flightroute;
+      const ap = (x) => x && { iata: x.iata_code || x.icao_code, city: x.municipality || x.name, name: x.name, country: x.country_name, lat: x.latitude, lon: x.longitude };
+      if (fr?.origin && fr?.destination) route = { airline: fr.airline?.name || '', from: ap(fr.origin), to: ap(fr.destination) };
+    } else if (r.status >= 500 || r.status === 429) {
+      return null; // try again on a later request, don't cache the failure
+    }
+  } catch {
+    return null;
+  }
+  ctx.waitUntil(cache.put(key, new Response(JSON.stringify(route), {
+    headers: { 'Content-Type': 'application/json', 'Cache-Control': `public, max-age=${route ? ROUTE_SECONDS : NO_ROUTE_SECONDS}` },
+  })));
+  return route;
+}
+
+// A callsign database can be out of date; keep the route only if the aircraft is near its path.
+function plausible(a, r) {
+  const o = { lat: r.from.lat, lon: r.from.lon }, d = { lat: r.to.lat, lon: r.to.lon };
+  const direct = km(o, d);
+  return km(o, a) + km(a, d) <= direct * 1.2 + 150;
+}
+
+function km(a, b) {
+  const R = 6371, rad = Math.PI / 180;
+  const dLat = (b.lat - a.lat) * rad, dLon = (b.lon - a.lon) * rad;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
 }
 
 // Keep airborne aircraft with a position, as [callsign, type, east km, north km, altitude m, speed kn, track °].
