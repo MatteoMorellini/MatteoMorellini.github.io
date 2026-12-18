@@ -9,16 +9,25 @@ file records the decisions and preferences behind it, so new work stays consiste
 - **Every number and claim must come from a real source**: the WεFix paper, the CV, a project's
   repository or report. Anything illustrative (a toy, a schematic grid, made-up probabilities) is
   labelled as illustrative in the figure caption. When unsure, ask instead of inventing.
-- **WεFix is only ever "an arXiv preprint".** Never add a venue, a submission, or a review status
-  anywhere: page text, BibTeX, captions, file names, commit messages.
+- **WεFix is only ever "an arXiv preprint"** (arXiv:2612.18990). Never add a venue, a submission,
+  or a review status anywhere: page text, BibTeX, captions, file names, commit messages.
 - **No personal email or phone number.** The only public contact is the university address in
   `EMAIL` (`src/data/site.js`).
-- **Don't credit teammates by name** on project pages.
+- **Teammates are credited in a project's byline**, as a `With` row in the frontmatter `meta`
+  (Riccardo Benevelli on audio search, Riccardo Miolato on delivery agents). Prose stays about the
+  work, not who did which part.
 - **Don't commit or push unless asked.** When asked, follow Conventional Commits.
 
 ## Voice and copy
 
-- First person, plain, concrete; short sentences. No hype words.
+- First person, plain, concrete; short sentences. No hype words. Contractions ("I’m"), curly
+  apostrophes, British spelling (colour, analyse, labelled).
+- One term per idea. Methods that know the bias are "given the bias" (not "told", not "bias prior").
+  The nine CLIP models are "backbones". GraFPrint is introduced once, then "GraFP".
+- Dates: "Oct. 2024 – Sep. 2025", "Since Dec. 2026". Avoid month-precise "now" labels that go stale.
+- Arrows: → for links within the site, ↗ for external ones, ↓ for in-page.
+- Every named method or tool on a write-up gets a `Cite` and a `references` entry, verified against
+  a bibliographic index; never cite from memory.
 - Headline (homepage): "Models take *shortcuts.* I trace them to the source, and edit them out."
   An earlier "I find where they live" was rejected as creepy.
 - The About page avoids "me in …" captions and anything too intimate (a Steinbeck epigraph line was
@@ -35,9 +44,12 @@ file records the decisions and preferences behind it, so new work stays consiste
   were rejected for looking "like an update from a weather forecast".
 - Tokens live in `src/styles/global.css`. **Colour carries meaning everywhere: coral = the
   shortcut, bias or problem; blue = the model as intended, or our method**; warm greys for context.
-  Never use coral or blue decoratively, and never as the two ends of a neutral scale.
+  Never use coral or blue decoratively (kickers, thumbnail highlights), and never as the two ends of a
+  neutral scale: signed values use ink and warm sand, as in `InflationToy.svelte`.
 - Type: Instrument Serif (display), Newsreader (body), Geist Mono (labels, uppercase). Caveat appears
-  only in the About page's colored-pencil photo notes. Never uppercase math (σ becomes Σ).
+  only in the About page's colored-pencil photo notes. Never uppercase math (σ becomes Σ), or the name
+  WεFix (ε becomes Ε): inside an uppercase label, wrap it in `<span class="nocase">` (`<tspan>` in SVG).
+  Keep uppercase mono labels short; a full sentence goes in normal case.
   Instrument Serif lacks U+2011, so use `keepHyphens()` (`src/lib/text.ts`) for titles with hyphens.
 
 ## Figures
@@ -71,7 +83,6 @@ file records the decisions and preferences behind it, so new work stays consiste
 ## Open items
 
 - Deploy the sky relay (needs the owner's Cloudflare account) and set `SKY_URL`.
-- Add the arXiv ID to the WεFix BibTeX once it exists.
 - Confirm the degree name for the Pavia stop: the CV says "BSc in Computer Science (AI curriculum)",
   the thesis title page says "Bachelor in Artificial Intelligence".
 - Confirm the LessWrong authors named on the About page.
