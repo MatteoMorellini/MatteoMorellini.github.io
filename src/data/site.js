@@ -12,18 +12,20 @@ export const research = [
     kicker: 'Featured · arXiv preprint',
     title: 'What, Where, Why: Explainable Weight‑Space Debiasing of Vision‑Language Models',
     authors: [['M. Morellini', true], ['F. Gentile'], ['D. Talon'], ['E. Ricci'], ['L. Vaquero']],
-    summary: 'We name the shortcuts CLIP relies on, trace them to read–write components inside its attention heads, and remove them with one closed-form weight edit, without being told the bias.',
+    summary: 'We name the shortcuts CLIP relies on, trace them to read–write components inside its attention heads, and remove them with one closed-form weight edit, without being given the bias.',
     links: [
       { label: 'Read the explorable →', href: 'research/wefix/' },
-      { label: 'Project page', href: 'https://matteomorellini.github.io/WeFix/' },
-      { label: 'Code', href: 'https://github.com/MatteoMorellini/WeFix' },
+      { label: 'arXiv ↗', href: 'https://arxiv.org/abs/2612.18990' },
+      { label: 'Project page ↗', href: 'https://matteomorellini.github.io/WeFix/' },
+      { label: 'Code ↗', href: 'https://github.com/MatteoMorellini/WeFix' },
     ],
   },
   {
     kind: 'paper',
-    title: 'Evaluating CLIP for Zero-shot Anomaly Detection in Brain MRI',
+    title: 'Generalist Models in Specialized Domains: Evaluating Contrastive Language‑image Pre‑training for Zero‑shot Anomaly Detection in Brain MRI',
     authors: [['A. Marzullo'], ['N. Cappa'], ['M. Morellini', true], ['M. B. M. Ranzini']],
     venue: 'Journal of Medical Systems, 2025',
+    links: [{ label: 'Paper ↗', href: 'https://doi.org/10.1007/s10916-025-02272-2' }],
   },
   {
     kind: 'progress',
@@ -44,15 +46,15 @@ export const projects = [
   {
     slug: 'sparse-matvec',
     title: 'Multi-GPU sparse matrix–vector multiply',
-    blurb: "CUDA kernels and graph-partitioned scaling; each colour is one GPU's rows.",
-    metric: '18× on long-row matrices',
+    blurb: 'CUDA kernels for one GPU, then graph-partitioned across four.',
+    metric: '18× on the FullChip matrix',
     thumb: 'spmv',
   },
   {
     slug: 'audio-search',
     title: 'Audio search engine',
     blurb: 'Song recognition with a hand-built fingerprint and a learned one, compared under noise and reverb.',
-    metric: '98% vs 80% under noise and reverb',
+    metric: 'Learned 98% vs hand-built 80%',
     thumb: 'audio',
   },
   {

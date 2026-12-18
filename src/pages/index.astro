@@ -16,8 +16,8 @@ const href = (h: string) => (h.startsWith('http') ? h : base + h);
     <div class="intro">
       <p class="label in">Interpretability · Vision-language models · AI safety</p>
       <h1 class="in" style="animation-delay: .08s">Models take <i>shortcuts.</i><br />I trace them to the source, and edit them out.</h1>
-      <p class="lede in" style="animation-delay: .16s">I'm an MSc student in Artificial Intelligence Systems at the University of Trento. I use mechanistic interpretability to find the components behind what vision-language models get wrong, then fix those components directly.</p>
-      <p class="avail in" style="animation-delay: .24s">From autumn 2027, I am looking for a PhD position or a research engineer role.</p>
+      <p class="lede in" style="animation-delay: .16s">I’m an MSc student in Artificial Intelligence Systems at the University of Trento. I use mechanistic interpretability to find the components behind what vision-language models get wrong, then fix those components directly.</p>
+      <p class="avail in" style="animation-delay: .24s">I’m looking for a PhD position or a research engineer role from autumn 2027.</p>
       <div class="ctaslot in" style="animation-delay: .3s"><ContactCta client:visible /></div>
     </div>
     <div class="figure-slot in" style="animation-delay: .32s">
@@ -30,7 +30,7 @@ const href = (h: string) => (h.startsWith('http') ? h : base + h);
     <div class="list">
       {research.map((r) => (
         <article class:list={['item', r.kind]}>
-          {r.kicker && <span class:list={['label', 'small', { 'label--coral': r.kind === 'featured' }]}>{r.kicker}</span>}
+          {r.kicker && <span class="label small">{r.kicker}</span>}
           {r.kind === 'featured' ? (
             <h3 class="feat"><a href={href(r.links![0].href)} set:html={keepHyphens(r.title)} /></h3>
           ) : (

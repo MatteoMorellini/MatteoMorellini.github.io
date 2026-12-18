@@ -9,8 +9,12 @@ meta:
 links:
   - { label: "Single-GPU code", href: "https://github.com/MatteoMorellini/GPU-Computing-Deliverable-1" }
   - { label: "Multi-GPU code and report", href: "https://github.com/MatteoMorellini/GPU-Computing-Deliverable-2" }
+references:
+  - "Greathouse and Daga. Efficient sparse matrix-vector multiplication on GPUs using the CSR storage format. SC, 2014. (CSR-Adaptive)"
+  - "Karypis and Kumar. A fast and high quality multilevel scheme for partitioning irregular graphs. SIAM Journal on Scientific Computing, 1998. (METIS)"
 ---
 import Figure from '../../components/prose/Figure.astro';
+import Cite from '../../components/prose/Cite.astro';
 import Stats from '../../components/prose/Stats.astro';
 import Sidenote from '../../components/prose/Sidenote.astro';
 import Ornament from '../../components/prose/Ornament.astro';
@@ -24,7 +28,7 @@ import ScalingExplorer from '../../components/figures/ScalingExplorer.svelte';
 <Stats items={[
   { n: '18×', d: 'faster on FullChip after adding a kernel for very long rows, on one GPU' },
   { n: '1.96×', d: 'faster at four GPUs when MPI sends GPU buffers directly instead of staging through the host' },
-  { n: '6.4×', d: 'the throughput of cyclic ownership with 2D graph partitioning, geometric mean over nine matrices' },
+  { n: '6.4×', d: 'the throughput of cyclic ownership when rows are split by 2D graph partitioning, geometric mean over nine matrices' },
 ]} />
 
 ## One GPU: who owns which row
@@ -41,7 +45,7 @@ The schematic below is a toy GPU, not a measurement. Drag the slider to make one
   <p>When several blocks share one row, each computes a partial sum and adds it to the output with <code>atomicAdd</code>. The order of additions then varies between runs, which stays within the validation tolerance.</p>
 </Sidenote>
 
-The fix in the real kernel follows the same idea. CSR‑Adaptive already groups short rows so that a warp is never mostly idle, but the published version hands any row too long for one block to a single warp. I added a long-row path that splits such rows into 1024‑element chunks, each handled by its own block.
+The fix in the real kernel follows the same idea. CSR‑Adaptive<Cite n={1}>Greathouse and Daga. <i>Efficient sparse matrix–vector multiplication on GPUs using the CSR storage format.</i> SC, 2014.</Cite> already groups short rows so that a warp is never mostly idle, but the published version hands any row too long for one block to a single warp. I added a long-row path that splits such rows into 1024‑element chunks, each handled by its own block.
 
 Five kernels were benchmarked against cuSPARSE on ten matrices from the SuiteSparse collection, on an NVIDIA A30. Pick a matrix to see how each one does.
 
@@ -61,7 +65,7 @@ Split the matrix across GPUs and a new cost appears. Each GPU owns some rows, bu
   <p>A sparse matrix is a graph: rows are nodes and non-zeros are edges. METIS cuts the graph so that few edges cross between GPUs while each GPU gets a similar amount of work.</p>
 </Sidenote>
 
-*Cyclic* ownership deals rows out in turn. It balances the work almost perfectly and ignores locality, so about three quarters of the references become remote. *Block* keeps contiguous rows together. *Graph* partitions cut the row graph with METIS. The 2D variants place the GPUs on a 2 × 2 grid and add a step that folds partial results back together.
+*Cyclic* ownership deals rows out in turn. It balances the work almost perfectly and ignores locality, so about three quarters of the references become remote. *Block* keeps contiguous rows together. *Graph* partitions cut the row graph with METIS<Cite n={2}>Karypis and Kumar. <i>A fast and high quality multilevel scheme for partitioning irregular graphs.</i> SIAM Journal on Scientific Computing, 1998.</Cite>. The 2D variants place the GPUs on a 2 × 2 grid and add a step that folds partial results back together.
 
 <Figure n={3} caption="<i>Six ways to divide the matrix across four GPUs.</i> Left: the most data any one GPU sends or receives per product; filled dot is the least. Right: measured throughput; blue is the fastest. From Table II of the report.">
   <PartitionExplorer client:visible />
@@ -77,4 +81,4 @@ With the default configuration (CUDA-aware MPI, 1D graph partitioning), adding G
   <ScalingExplorer client:visible />
 </Figure>
 
-Communication is the limit. At four GPUs it takes 41.9% of each iteration on geometric mean, and on FullChip 97%. Even perfectly overlapping communication with computation would cap four-GPU efficiency at 44.2%. Choosing the partition, not tuning the transport, is the decision that matters.
+Communication is the limit. At four GPUs it takes 41.9% of each iteration as a geometric mean, and on FullChip 97%. Even with communication perfectly overlapped with computation, four-GPU efficiency would be capped at 44.2%. Choosing the partition, not tuning the transport, is the decision that matters.

@@ -1,7 +1,7 @@
 ---
 title: 3D brain‑tumour segmentation
 description: "Adapting a 2D-pretrained vision transformer to volumetric MRI with weight inflation and a 5-slice patch embedding, raising Dice from 0.35 to 0.60."
-kicker: "Project · Medical imaging · Humanitas AI Center"
+kicker: "Project · Medical imaging · 3D segmentation"
 dek: "Pretrained vision models see flat images; an MRI is a volume. Inflating the weights lets the model start from what it already knows."
 meta:
   - { label: When, value: "Oct. 2024 – Sep. 2025" }
@@ -9,8 +9,14 @@ meta:
   - { label: Stack, value: "PyTorch, MONAI" }
 links:
   - { label: Code, href: "https://github.com/MatteoMorellini/Weight-Inflation" }
+  - { label: Paper, href: "https://doi.org/10.1007/s10916-025-02272-2" }
+references:
+  - "Zhang et al. MediCLIP: adapting CLIP for few-shot medical image anomaly detection. MICCAI, 2024."
+  - "Li et al. PromptAD: learning prompts with only normal samples for few-shot anomaly detection. CVPR, 2024."
+  - "Marzullo, Cappa, Morellini and Ranzini. Generalist models in specialized domains: evaluating contrastive language-image pre-training for zero-shot anomaly detection in brain MRI. Journal of Medical Systems, 2025."
 ---
 import Figure from '../../components/prose/Figure.astro';
+import Cite from '../../components/prose/Cite.astro';
 import Stats from '../../components/prose/Stats.astro';
 import Sidenote from '../../components/prose/Sidenote.astro';
 import InflationToy from '../../components/figures/InflationToy.svelte';
@@ -19,13 +25,13 @@ import InflationToy from '../../components/figures/InflationToy.svelte';
 
 I adapted a 2D‑pretrained UPerNet‑Swin to volumetric MRI by replacing its patch embedding with a 3D one that reads five neighbouring slices at once, and initialising that 3D layer from the 2D weights. On brain‑tumour segmentation this raised the Dice score from 0.35 to 0.60.
 
+The initialisation is the delicate part. If the new layer starts from random weights, the rest of the pretrained network receives inputs it has never seen. Instead, the middle slice of each 3D filter receives the pretrained 2D weights and the other four start at zero, so on day one the model sees exactly what it saw before.
+
 <Sidenote label="Why sum the colours?">
   <p>The backbone expects three colour channels and an MRI slice has one. Feeding the same slice three times is equivalent to one channel whose filter is the sum of the three, so the sum is what goes into the middle slice.</p>
 </Sidenote>
 
-The initialisation is the delicate part. If the new layer starts from random weights, the rest of the pretrained network receives inputs it has never seen. Instead, the middle slice of each 3D filter receives the pretrained 2D weights and the other four start at zero, so on day one the model sees exactly what it saw before.
-
-<Figure n={1} caption="<i>Inflating a 2D filter to five slices.</i> Synthetic scan with a lesion whose outline changes from slice to slice, and a stand-in 3×3 edge filter; the property shown holds for any filter. Blue and coral are positive and negative responses. The repository uses centre initialisation; averaging is shown for comparison.">
+<Figure n={1} caption="<i>Inflating a 2D filter to five slices.</i> Synthetic scan with a lesion whose outline changes from slice to slice, and a stand-in 3×3 edge filter; the property shown holds for any filter. Dark and sand are positive and negative responses. The repository uses centre initialisation; averaging is shown for comparison.">
   <InflationToy client:visible />
 </Figure>
 
@@ -35,4 +41,4 @@ The initialisation is the delicate part. If the new layer starts from random wei
 
 ## Anomaly detection
 
-In the same internship I benchmarked few‑shot CLIP‑based anomaly detectors, MediCLIP and PromptAD, on brain metastases (BraTS‑MET). The results contributed to a co‑authored paper in the *Journal of Medical Systems* (2025), *Evaluating CLIP for Zero‑shot Anomaly Detection in Brain MRI*.
+In the same internship I benchmarked few‑shot CLIP‑based anomaly detectors, MediCLIP<Cite n={1}>Zhang et al. <i>MediCLIP: adapting CLIP for few‑shot medical image anomaly detection.</i> MICCAI, 2024.</Cite> and PromptAD<Cite n={2}>Li et al. <i>PromptAD: learning prompts with only normal samples for few‑shot anomaly detection.</i> CVPR, 2024.</Cite>, on brain metastases (BraTS‑MET). The results fed into a co‑authored paper in the *Journal of Medical Systems* (2025) that evaluates CLIP for zero‑shot anomaly detection in brain MRI<Cite n={3}>Marzullo, Cappa, Morellini and Ranzini. <i>Generalist Models in Specialized Domains: Evaluating Contrastive Language‑image Pre‑training for Zero‑shot Anomaly Detection in Brain MRI.</i> Journal of Medical Systems, 2025.</Cite>. [Read the paper ↗](https://doi.org/10.1007/s10916-025-02272-2)

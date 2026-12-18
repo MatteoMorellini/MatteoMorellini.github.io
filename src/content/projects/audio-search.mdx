@@ -9,8 +9,12 @@ meta:
   - { label: Stack, value: "Python, PyTorch, FAISS, FastAPI" }
 links:
   - { label: "Code and report", href: "https://github.com/MatteoMorellini/SongFinder" }
+references:
+  - "Wang. An industrial-strength audio search algorithm. ISMIR, 2003."
+  - "Bhattacharjee et al. GraFPrint: a GNN-based approach for audio identification. ICASSP, 2025."
 ---
 import Figure from '../../components/prose/Figure.astro';
+import Cite from '../../components/prose/Cite.astro';
 import Stats from '../../components/prose/Stats.astro';
 import Sidenote from '../../components/prose/Sidenote.astro';
 import Ornament from '../../components/prose/Ornament.astro';
@@ -20,7 +24,7 @@ import HashBudget from '../../components/figures/HashBudget.svelte';
 
 <p class="drop">A song-recognition system turns audio into fingerprints and looks for the closest match in a database. The hard part is that the query is never clean: it comes through a phone microphone, with people talking and a room echoing.</p>
 
-We built SongFinder, a FastAPI service with two interchangeable recognisers over the same collection of 1,185 songs from a list of the greatest albums of all time. The first is a Shazam‑style pipeline written from scratch following Wang's original description. The second integrates GraFPrint (ICASSP 2025), a graph neural network trained to map clean and degraded versions of the same audio to nearby embeddings.
+We built SongFinder, a FastAPI service with two interchangeable recognisers over the same collection of 1,185 songs from a list of the greatest albums of all time. The first is a Shazam‑style pipeline written from scratch following Wang's original description<Cite n={1}>Wang. <i>An industrial‑strength audio search algorithm.</i> ISMIR, 2003.</Cite>. The second integrates GraFPrint<Cite n={2}>Bhattacharjee et al. <i>GraFPrint: a GNN‑based approach for audio identification.</i> ICASSP, 2025.</Cite> (GraFP for short), a graph neural network trained to map clean and degraded versions of the same audio to nearby embeddings.
 
 <Stats items={[
   { n: '1,185', d: 'songs indexed: 2.86 GB of hashes for the classic pipeline, 1.8 GB of embeddings for GraFP' },
@@ -56,10 +60,16 @@ We tested 500 queries per condition: clean crops of 3, 5 and 10 seconds; added b
 
 On clean audio the classic method is perfect and GraFP is close behind. Degrade the audio and the order flips: the learned embedding was trained on exactly these degradations, and it is also about twice as fast.
 
-## Fewer hashes, better answers
+## Fewer hashes, faster answers
 
 Matching every hash in a query is slow, because a few very common hashes appear in thousands of songs. Our classic pipeline instead keeps a budget of the query's rarest hashes, the same intuition as inverse document frequency in text search.
 
 <Figure n={3} caption="<i>Effect of the hash budget</i> on 10 clean 10-second queries. From Table 6 of the report.">
   <HashBudget client:visible />
 </Figure>
+
+On these ten queries, every budget from 50 to 2,000 hashes still finds the right song. Keeping the rarest 2,000 almost doubles the match confidence compared with using every hash (0.62 against 0.34) and cuts query time from about 33 minutes to about two seconds.
+
+<Ornament />
+
+The two recognisers end up complementary. The classic pipeline is exact on clean audio; the learned one holds up when the room fights back.

@@ -40,7 +40,7 @@ export const ROAD = [
   {
     type: 'stop', when: '2026', where: 'FBK, Trento',
     title: 'Why interpretability',
-    body: 'At Fondazione Bruno Kessler I met researchers in the <a href="https://dvl.fbk.eu">Deep Visual Learning group</a> who were working on interpretability, just as I was reading LessWrong: Chris Olah and Neel Nanda on circuits, Paul Christiano and Eliezer Yudkowsky on why alignment matters. My habit of picking up new topics did the rest. Asking <i>what</i> a model gets wrong became asking <i>where</i>, and the answer became WεFix, my first paper as first author.',
+    body: 'At Fondazione Bruno Kessler I met researchers in the <a href="https://dvl.fbk.eu">Deep Visual Learning group</a> who were working on interpretability, just as I was reading LessWrong: Chris Olah and Neel Nanda on circuits, Paul Christiano and Eliezer Yudkowsky on why alignment matters. Asking <i>what</i> a model gets wrong became asking <i>where</i>, and the answer became WεFix, the first paper I led.',
     links: [{ label: 'Read the explorable', href: 'research/wefix/' }],
   },
   {
@@ -53,14 +53,14 @@ export const ROAD = [
     ],
   },
   {
-    type: 'stop', kind: 'now', pin: 'now', when: 'Dec 2026', where: 'AI Safety for Italy',
+    type: 'stop', kind: 'now', pin: 'now', when: 'Since Dec. 2026', where: 'AI Safety for Italy',
     title: 'Now: safety for embodied agents',
-    body: 'As a research fellow, I am co‑developing an open benchmark that tests how demographic traits, urgency and adversarial attacks change the safety of LLM‑controlled robots and vehicles (CARLA, OGBench), supervised by F. Pinto (Google DeepMind), M. Mancini (University of Trento) and F. Pizzati (MBZUAI).',
+    body: 'As a research fellow, I’m co‑developing an open benchmark that tests how demographic traits, urgency and adversarial attacks change the safety of LLM‑controlled robots and vehicles (CARLA, OGBench), supervised by F. Pinto (Google DeepMind), M. Mancini (University of Trento) and F. Pizzati (MBZUAI).',
   },
   {
     type: 'stop', kind: 'next', pin: 'next', when: 'Autumn 2027', where: 'Open to relocating',
     title: 'Where the road goes next',
-    body: 'I finish my MSc in October 2027 and I am looking for a PhD or a research engineer role in computer vision or explainable AI. I am still new to interpretability and safety, and I would rather not pretend to have a niche yet: what draws me is impact, work that changes how models are built and trusted.',
+    body: 'I finish my MSc in October 2027 and I’m looking for a PhD or a research engineer role in computer vision or explainable AI. I’m early in interpretability and safety and keeping my options open. What draws me is impact: work that changes how models are built and trusted.',
     cta: true,
   },
 ];
