@@ -61,12 +61,51 @@
   }
   const shown = $derived(hover ?? T.best[T.best.length - 1]);
   const steps = $derived(stepsTo(shown));
-  const route = $derived.by(() => {
-    let x = S.agent[0], y = S.agent[1];
-    let d = `M${cx(x)},${cy(y)}`;
-    for (const s of steps) { d += `L${cx(s.x)},${cy(y)}L${cx(s.x)},${cy(s.y)}`; x = s.x; y = s.y; }
-    return d;
+  // the route as one leg per step (x first, then y, as the planner's Manhattan distances), each stopping at
+  // the edge of what it reaches and ending in an arrowhead
+  const STOP = { agent: 11, pick: 14, drop: 21 };
+  function leg(x0, y0, k0, x1, y1, k1) {
+    let pts = [[cx(x0), cy(y0)]];
+    if (x0 !== x1 && y0 !== y1) pts.push([cx(x1), cy(y0)]);
+    pts.push([cx(x1), cy(y1)]);
+    if (pts.length === 2 && x0 === x1 && y0 === y1) return null;
+    const toward = (a, b, d) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]); return [a[0] + ((b[0] - a[0]) * d) / L, a[1] + ((b[1] - a[1]) * d) / L]; };
+    pts[0] = toward(pts[0], pts[1], STOP[k0]);
+    const n = pts.length;
+    pts[n - 1] = toward(pts[n - 1], pts[n - 2], STOP[k1] + 5);
+    let d = `M${pts[0][0]},${pts[0][1]}`;
+    if (n === 3) {
+      const c = pts[1], r = 9;
+      const p1 = toward(c, pts[0], r), p2 = toward(c, pts[2], r);
+      d += `L${p1[0]},${p1[1]}Q${c[0]},${c[1]} ${p2[0]},${p2[1]}`;
+    }
+    const e = pts[n - 1], pr = pts[n - 2];
+    d += `L${e[0]},${e[1]}`;
+    const L = Math.hypot(e[0] - pr[0], e[1] - pr[1]), ux = (e[0] - pr[0]) / L, uy = (e[1] - pr[1]) / L;
+    const tip = [e[0] + ux * 5, e[1] + uy * 5];
+    const head = `M${tip[0] - ux * 7 - uy * 4.5},${tip[1] - uy * 7 + ux * 4.5}L${tip[0]},${tip[1]}L${tip[0] - ux * 7 + uy * 4.5},${tip[1] - uy * 7 - ux * 4.5}`;
+    return { d, head };
+  }
+  const legs = $derived.by(() => {
+    let x = S.agent[0], y = S.agent[1], k0 = 'agent';
+    return steps.map((s) => { const l = leg(x, y, k0, s.x, s.y, s.kind); x = s.x; y = s.y; k0 = s.kind; return l; });
   });
+  // the plan as trips: pickups up to a delivery
+  const trips = $derived.by(() => {
+    const out = [];
+    let cur = [];
+    steps.forEach((s, k) => { cur.push({ ...s, k }); if (s.kind === 'drop') { out.push({ steps: cur, face: cur.reduce((a, t) => a + (t.pts || 0), 0) }); cur = []; } });
+    if (cur.length) out.push({ steps: cur, open: true });
+    return out;
+  });
+  let focus = $state(null);
+  // badge offset: a corner of what the step reaches, shifted right on a repeat visit
+  function badge(s, k) {
+    const n = steps.slice(0, k).filter((t) => t.x === s.x && t.y === s.y).length;
+    const o = s.kind === 'drop' ? CELL / 2 - 2 : 13;
+    // parcels: bottom-left, clear of the points label; delivery cells: top-left corner
+    return `translate(${cx(s.x) - o + n * 15} ${cy(s.y) + (s.kind === 'drop' ? -o : o)})`;
+  }
   const isKept = (x, y) => S.kept.some(([a, b]) => a === x && b === y);
   const nameOf = (x, y) => S.deliveries.find((d) => d.x === x && d.y === y)?.name ?? `(${x},${y})`;
   const rung = $derived(BB_LADDER.find((l) => l.k === cfg));
@@ -118,25 +157,44 @@
             <path d="M-7,1 L-7,7 L7,7 L7,1 M0,-8 L0,3 M-4,-1 L0,3 L4,-1" class="glyph" />
           </g>
         {/each}
-        <path d={route} class="route" />
+        {#key shown}
+          <g class="route" class:best={hover === null} class:focused={focus !== null}>
+            {#each legs as l, k}
+              {#if l}
+                <g class="leg" class:on={focus === k} style:--k={k}>
+                  <path d={l.d} pathLength="1" class="line" />
+                  <path d={l.head} class="head" />
+                </g>
+              {/if}
+            {/each}
+          </g>
+        {/key}
         {#each S.parcels as p}
           <g transform="translate({cx(p.x)} {cy(p.y)})">
             <rect x="-10" y="-10" width="20" height="20" rx="4" class="parcel" />
             <text y="4" text-anchor="middle" class="pl">{p.label}</text>
-            <text x="12" y="-12" class="pv num">{p.reward}</text>
+            <text x="13" y="-11" class="pv num">{p.reward}</text>
           </g>
         {/each}
         <circle cx={cx(S.agent[0])} cy={cy(S.agent[1])} r="8" class="agent" />
         {#each steps as s, k}
-          {@const n = steps.slice(0, k).filter((t) => t.x === s.x && t.y === s.y).length}
-          <g transform="translate({cx(s.x) - 12 + n * 15} {cy(s.y) + 19})"><circle r="7" class="sn" /><text y="3" text-anchor="middle" class="snt">{k + 1}</text></g>
+          <g transform={badge(s, k)} class="badge" class:dim={focus !== null && focus !== k} class:best={hover === null}><circle r="7.5" class="sn" /><text y="3" text-anchor="middle" class="snt">{k + 1}</text></g>
         {/each}
       </svg>
-      <ol class="plan">
-        {#each steps as s}
-          <li class:drop={s.kind === 'drop'}>{#if s.kind === 'pick'}pick up <b>{s.label}</b>{:else}deliver at <b>{s.label}</b>{/if}{#if s.r}<span class="num pts">+{s.r}</span>{/if}</li>
+      <div class="plan" onpointerleave={() => (focus = null)}>
+        {#each trips as t, j}
+          <div class="trip">
+            <span class="tl label">{t.open ? 'Unfinished' : `Trip ${j + 1}`}</span>
+            {#each t.steps as s}
+              <div class="ps" class:drop={s.kind === 'drop'} class:on={focus === s.k} onpointerenter={() => (focus = s.k)} role="presentation">
+                <i class="pb" class:best={hover === null}>{s.k + 1}</i>
+                {#if s.kind === 'pick'}<span>pick up <b>{s.label}</b></span><span class="num pv2">{s.pts}</span>
+                {:else}<span>deliver at <b>{s.label}</b></span><span class="num pts">+{s.r}<span class="of">&nbsp;of {t.face}</span></span>{/if}
+              </div>
+            {/each}
+          </div>
         {/each}
-      </ol>
+      </div>
       </div>
       <div class="legend">
         <span><i class="k-agent"></i>agent</span>
@@ -146,7 +204,7 @@
       </div>
       <p class="read">
         {#if hover === null}
-          The best plan, found by all four searches: {BB_BEST_SCORE} points. Hover a wedge for another.
+          The best plan, found by all four searches: {BB_BEST_SCORE} points. Parcels lose value over time, so a delivery pays less than face value. Hover a wedge for another plan.
         {:else if stOf(hover) === 0}
           <span class="muted">Never reached: an earlier bound cut this branch.</span>
         {:else if stOf(hover) === 2}
@@ -193,13 +251,23 @@
   .dl .glyph { fill: none; stroke: var(--ink-2); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
   .dl.off rect { fill: none; stroke: #c9c2b5; stroke-dasharray: 3 3; stroke-width: 1.2; }
   .dl.off .glyph { stroke: #c9c2b5; }
-  .route { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; opacity: 0.75; }
+  .route { --c: var(--ink); }
+  .route.best { --c: var(--blue); }
+  .leg .line { fill: none; stroke: var(--c); stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 1; animation: draw 0.28s ease-out both; animation-delay: calc(var(--k) * 90ms); }
+  .leg .head { fill: none; stroke: var(--c); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; animation: show 0.1s linear both; animation-delay: calc(var(--k) * 90ms + 0.24s); }
+  .leg { transition: opacity 0.15s ease; }
+  .route.focused .leg:not(.on) { opacity: 0.18; }
   .parcel { fill: var(--surface); stroke: var(--ink-2); stroke-width: 1.5; }
   .pl { font-family: var(--mono); font-size: 11px; font-weight: 500; fill: var(--ink); }
   .pv { font-family: var(--mono); font-size: 10.5px; fill: var(--muted); }
   .agent { fill: var(--ink); stroke: var(--surface); stroke-width: 2; }
+  .badge { transition: opacity 0.15s ease; }
+  .badge.dim { opacity: 0.25; }
   .sn { fill: var(--ink); stroke: var(--surface); stroke-width: 1.5; }
-  .snt { font-family: var(--mono); font-size: 8.5px; fill: #fff; }
+  .badge.best .sn { fill: var(--blue); }
+  .snt { font-family: var(--mono); font-size: 9px; fill: #fff; }
+  @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes show { from { opacity: 0; } to { opacity: 1; } }
   .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13.5px; color: var(--muted); margin: 10px 0 12px; }
   .legend span { display: inline-flex; align-items: center; gap: 6px; }
   .legend i { display: inline-block; flex: 0 0 auto; }
@@ -209,12 +277,19 @@
   .k-dl { width: 12px; height: 12px; border-radius: 3px; background: #ece3d2; border: 1.5px solid var(--ink-2); }
   .k-dl.off { background: none; border: 1.2px dashed #c9c2b5; }
   .mp { display: flex; flex-wrap: wrap; gap: 14px 26px; align-items: flex-start; }
-  .plan { margin: 0; padding: 0 0 0 22px; font-size: 14.5px; line-height: 1.75; color: var(--ink-2); min-width: 170px; }
-  .plan li { break-inside: avoid; }
-  .plan li::marker { font-family: var(--mono); font-size: 10px; color: var(--faint); }
-  .plan b { font-weight: 600; color: var(--ink); }
-  .pts { font-family: var(--mono); font-size: 11px; color: var(--blue); margin-left: 6px; }
+  .plan { min-width: 190px; display: flex; flex-direction: column; gap: 12px; }
+  .tl { display: block; font-size: 9.5px; color: var(--muted); margin-bottom: 3px; }
+  .ps { display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: 8px; font-size: 14.5px; line-height: 1.3; color: var(--ink-2); padding: 3px 6px; margin: 0 -6px; border-radius: 6px; cursor: default; }
+  .ps.on { background: var(--bg); }
+  .ps b { font-weight: 600; color: var(--ink); }
+  .pb { font-style: normal; font-family: var(--mono); font-size: 9.5px; width: 16px; height: 16px; border-radius: 50%; background: var(--ink); color: #fff; display: inline-grid; place-items: center; }
+  .pb.best { background: var(--blue); }
+  .pv2 { font-family: var(--mono); font-size: 11px; color: var(--muted); text-align: right; }
+  .pts { font-family: var(--mono); font-size: 11.5px; color: var(--blue); font-weight: 500; text-align: right; }
+  .of { color: var(--faint); font-weight: 400; }
+  .ps.drop { border-top: 1px solid var(--line-soft); border-radius: 0 0 6px 6px; padding-top: 5px; margin-top: 2px; }
   .read { margin: 12px 0 0; font-size: 15px; color: var(--ink-2); line-height: 1.45; min-height: 3em; }
+  @media (prefers-reduced-motion: reduce) { .leg .line, .leg .head { animation: none; } }
   .cut { color: var(--coral-ink); font-weight: 600; }
   .muted { color: var(--muted); }
   .keys { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 9.5px; margin-top: 14px; }
