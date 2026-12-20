@@ -14,6 +14,8 @@ const href = (h: string) => (h.startsWith('http') ? h : base + h);
   title="Matteo Morellini — interpretability research"
   description="I use mechanistic interpretability to trace what vision-language models get wrong to the components responsible, then fix those components directly."
 >
+  <!-- the residual stream: a hairline down the left margin that each entry writes into (script below) -->
+  <svg class="stream" aria-hidden="true"></svg>
   <div class="skyband">
   {skyUrl && <HeroSky client:idle url={skyUrl} avoid=".figure-slot" />}
   <header class="hero wrap">
@@ -167,6 +169,100 @@ const href = (h: string) => (h.startsWith('http') ? h : base + h);
   }
 </script>
 
+<script>
+  // The residual stream, on wide screens: a hairline down the left margin from the hero's first line to the
+  // footer. Each research entry and each row of project cards writes into it through a ⊕, as a block writes
+  // into the residual stream in a transformer diagram. A ⊕ darkens once its entry has been read (has reached
+  // the upper part of the screen), and the stream above it with it. It stays: scrolling back up undoes nothing.
+  const stream = document.querySelector<SVGSVGElement>('.stream')!;
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (name: string, cls: string) => { const e = document.createElementNS(NS, name); e.setAttribute('class', cls); stream.append(e); return e; };
+  const base = el('path', 'line'), done = el('path', 'line read');
+  const head = el('circle', 'end start'), tail = el('circle', 'end');
+  head.setAttribute('r', '2.5'); tail.setAttribute('r', '2.5');
+  type Stop = { at: Element; g: SVGGElement; y: number; read: boolean };
+  let stops: Stop[] = [];
+  let x = 0, top = 0, bottom = 0;
+
+  // what writes: each research entry (at its title) and the first card of each row
+  function writers() {
+    const out: Element[] = [...document.querySelectorAll('#research .item h3')];
+    let last = -1;
+    for (const c of document.querySelectorAll<HTMLElement>('#projects .card')) if (c.offsetTop !== last) { last = c.offsetTop; out.push(c); }
+    return out;
+  }
+  const mid = (e: Element) => { const r = e.getClientRects()[0] ?? e.getBoundingClientRect(); return r.top + scrollY + Math.min(r.height / 2, 14); };
+
+  function layout() {
+    const content = document.querySelector<HTMLElement>('#research')!.getBoundingClientRect().left
+      + parseFloat(getComputedStyle(document.querySelector('#research')!).paddingLeft);
+    // in the margin, 34 px from the text where there is room, else halfway between the window's edge and the text
+    x = Math.round(content >= 52 ? content - 34 : content / 2) + 0.5;
+    stream.classList.toggle('on', innerWidth >= 900);
+    const intro = document.querySelector('.intro .label')!, name = document.querySelector('footer h2');
+    top = mid(intro); bottom = name ? mid(name) : document.documentElement.scrollHeight - 80;
+    stream.setAttribute('height', String(document.documentElement.scrollHeight));
+    base.setAttribute('d', `M${x} ${top}V${bottom}`);
+    head.setAttribute('cx', String(x)); head.setAttribute('cy', String(top));
+    tail.setAttribute('cx', String(x)); tail.setAttribute('cy', String(bottom));
+    const els = writers();
+    if (els.length !== stops.length || els.some((e, i) => stops[i].at !== e)) {
+      stops.forEach((s) => s.g.remove());
+      stops = els.map((at) => {
+        const g = document.createElementNS(NS, 'g');
+        g.setAttribute('class', 'add');
+        g.innerHTML = '<path class="in" /><circle r="4.5" /><path class="plus" />';
+        stream.append(g);
+        return { at, g, y: 0, read: false };
+      });
+      observe();
+    }
+    // the labels' text, not their boxes (in the Research grid the label's box runs the section's height)
+    const labels = [...document.querySelectorAll('#research > h2, #projects > h2')].map((e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); });
+    stops.forEach((s) => {
+      s.y = Math.round(mid(s.at)) + 0.5;
+      // the entry's output comes in from just before its title and joins the stream at the ⊕, unless a
+      // section label sits on that line
+      const left = s.at.getBoundingClientRect().left;
+      const blocked = labels.some((r) => s.y > r.top + scrollY - 4 && s.y < r.bottom + scrollY + 4);
+      const from = Math.max(x + 4.5, blocked ? content - 8 : left - 14);
+      s.g.querySelector('.in')!.setAttribute('d', from > x + 4.5 ? `M${from} ${s.y}H${x + 4.5}` : '');
+      s.g.querySelector('circle')!.setAttribute('cx', String(x)); s.g.querySelector('circle')!.setAttribute('cy', String(s.y));
+      s.g.querySelector('.plus')!.setAttribute('d', `M${x - 2.5} ${s.y}h5M${x} ${s.y - 2.5}v5`);
+    });
+    fill();
+  }
+  // the stream reads darker down to the last entry read
+  function fill() {
+    const last = stops.filter((s) => s.read).at(-1);
+    const end = !last ? top : last === stops.at(-1) && tail.classList.contains('read') ? bottom : last.y - 4.5;
+    done.setAttribute('d', `M${x} ${top}V${Math.max(top, end)}`);
+    done.style.setProperty('--len', String(Math.max(0, end - top)));
+  }
+  let io: IntersectionObserver | undefined;
+  function observe() {
+    io?.disconnect();
+    io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        // an entry read means every entry above it has been passed, even if the page opened further down
+        const k = e.target.matches('footer h2') ? stops.length - 1 : stops.findIndex((s) => s.at === e.target);
+        stops.slice(0, k + 1).forEach((s) => { s.read = true; s.g.classList.add('read'); io!.unobserve(s.at); });
+        if (e.target.matches('footer h2')) tail.classList.add('read');
+        io!.unobserve(e.target);
+      }
+      fill();
+    }, { rootMargin: '0px 0px -38% 0px' });
+    stops.forEach((s) => io!.observe(s.at));
+    const name = document.querySelector('footer h2');
+    if (name && !tail.classList.contains('read')) io.observe(name);
+  }
+  layout();
+  addEventListener('load', layout);
+  document.fonts?.ready.then(layout);
+  new ResizeObserver(() => requestAnimationFrame(layout)).observe(document.body);
+</script>
+
 <style>
   .skyband { position: relative; }
   /* the flights fly behind the text (which lets clicks through to them) and behind Fig. 0 */
@@ -240,4 +336,17 @@ const href = (h: string) => (h.startsWith('http') ? h : base + h);
   .projects { margin-top: 72px; padding-top: 40px; border-top: 1px solid var(--line); }
   .projects > h2 { margin: 0 0 28px; }
   .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; }
+  /* the residual stream: wide screens only, in the left margin, in warm greys */
+  .stream { position: absolute; left: 0; top: 0; width: 100%; pointer-events: none; overflow: visible; display: none; z-index: 1; }
+  .stream:global(.on) { display: block; }
+  .stream :global(.line) { fill: none; stroke: #ddd7cb; stroke-width: 1; }
+  .stream :global(.line.read) { stroke: var(--faint); stroke-opacity: 0.55; transition: d 0.9s cubic-bezier(0.3, 0.7, 0.2, 1); }
+  .stream :global(.end) { fill: var(--line); transition: fill 0.5s ease; }
+  .stream :global(.end.start), .stream :global(.end.read) { fill: var(--faint); }
+  .stream :global(.add circle) { fill: var(--bg); stroke: #d3ccbf; stroke-width: 1; transition: stroke 0.5s ease; }
+  .stream :global(.add .plus) { fill: none; stroke: #d3ccbf; stroke-width: 1; transition: stroke 0.5s ease; }
+  .stream :global(.add .in) { fill: none; stroke: var(--line-soft); stroke-width: 1; transition: stroke 0.5s ease; }
+  .stream :global(.add.read circle), .stream :global(.add.read .plus) { stroke: var(--faint); }
+  .stream :global(.add.read .in) { stroke: var(--line); }
+  @media (prefers-reduced-motion: reduce) { .stream :global(*) { transition: none !important; } }
 </style>
