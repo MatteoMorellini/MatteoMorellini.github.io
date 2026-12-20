@@ -90,6 +90,13 @@ file records the decisions and preferences behind it, so new work stays consiste
   matrix and its vectors come from `encoder/ov.js`, so they are the same objects in every level, and head 11’s
   pattern comes from `encoder/attention.js`. Keep it that way. Below 940 px of figure width it stacks into one
   column of at most 460 px.
+- Figures of the WεFix page share one shape, set by Figs. 1 and 2: a single calm stage, a serif title with one sentence,
+  labels on the marks rather than beside them, one italic line of takeaway, and objects that travel between views.
+  Captions stay compact: what to do, where the numbers come from, what is illustrative.
+- Fig. 4 (`MethodsExplorer.svelte`) merges classification and retrieval: every method is nine dots that split by setting and
+  regroup for retrieval. The reading never changes: right is less shortcut, up is better at the task. `#retrieval` links
+  open its last view. Fig. 5 (`PieceByPiece.svelte`) is the ablations. Phone layouts use container queries, so that the
+  page is right before the figures load.
 - `ResultsExplorer.svelte` is unused, kept from an earlier version of Fig. 4.
 
 ## Pages

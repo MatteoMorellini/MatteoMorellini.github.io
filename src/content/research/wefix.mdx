@@ -56,12 +56,11 @@ import Cite from '../../components/prose/Cite.astro';
 import Ornament from '../../components/prose/Ornament.astro';
 import Stats from '../../components/prose/Stats.astro';
 import Figure from '../../components/prose/Figure.astro';
-import RetrievalScatter from '../../components/figures/RetrievalScatter.svelte';
 import EncoderZoom from '../../components/figures/EncoderZoom.svelte';
 import ScoreExplorer from '../../components/figures/ScoreExplorer.svelte';
 import WordExplorer from '../../components/figures/WordExplorer.svelte';
-import ResultsGrid from '../../components/figures/ResultsGrid.svelte';
-import AblationFigure from '../../components/figures/AblationFigure.svelte';
+import MethodsExplorer from '../../components/figures/MethodsExplorer.svelte';
+import PieceByPiece from '../../components/figures/PieceByPiece.svelte';
 
 <Sidenote label="Reading the colours">
   <p>Throughout this page, <span style="color: var(--coral-ink)">coral</span> marks the shortcut and <span style="color: var(--blue)">blue</span> marks the model doing what it should.</p>
@@ -126,12 +125,12 @@ The score multiplies everything: *strength × read alignment × read gate × wri
 What a top component reads and writes is the *why*. In the paper’s opening example, a component in layer 21, head 11 reads *lake* and writes *waterbird*: through it, the prediction follows the background instead of the bird.
 
 <Sidenote label="Why components, not heads?">
-  <p>A head mixes many jobs. The same head can carry the shortcut and the class at once, so resetting whole heads takes the class with it. Fig. 6 shows how much that costs.</p>
+  <p>A head mixes many jobs. The same head can carry the shortcut and the class at once, so resetting whole heads takes the class with it. Fig. 5 shows how much that costs.</p>
 </Sidenote>
 
 ## Removing it
 
-The top components are removed by **mean ablation**<Cite n={16}>Wang et al. <i>Interpretability in the wild: a circuit for indirect object identification in GPT‑2 small.</i> ICLR, 2023.</Cite>. A component’s reading coefficient, how much it reads from the current image, is replaced by its average over the same 10,000 CC3M images. The component stops responding to the input, so the shortcut can no longer reach the decision through it, but <mark>what the component adds on average stays, and so does the rest of the head.</mark> Zeroing the component instead would remove that average too, and costs 12.5 points in the ablations (Fig. 6). The last step of Fig. 2 shows the edit on one component.
+The top components are removed by **mean ablation**<Cite n={16}>Wang et al. <i>Interpretability in the wild: a circuit for indirect object identification in GPT‑2 small.</i> ICLR, 2023.</Cite>. A component’s reading coefficient, how much it reads from the current image, is replaced by its average over the same 10,000 CC3M images. The component stops responding to the input, so the shortcut can no longer reach the decision through it, but <mark>what the component adds on average stays, and so does the rest of the head.</mark> Zeroing the component instead would remove that average too, and costs 12.5 points in the ablations (Fig. 5). The last step of Fig. 2 shows the edit on one component.
 
 The edit is closed‑form: subtract the selected components from the head’s value–output matrix and add their average output to its bias. The edited encoder has the **same architecture and the same inference cost** as the original. How many components to remove, the **edit budget**, is the only hyperparameter chosen per setting, on the validation split; every other one is fixed across datasets and backbones. An edit removes hundreds to thousands of components.
 
@@ -165,27 +164,23 @@ We compare against two groups of post‑hoc methods, on the same checkpoints, cl
   <p>Accuracy on the hardest combination of class and attribute, such as a waterbird on land. A model that leans on the shortcut fails there first.</p>
 </Sidenote>
 
-Averages can hide a lot, so Fig. 4 shows all nine dataset–architecture averages at once. Hover a method to follow it through every panel; click to keep it selected. The shaded band runs from the unedited model to the best method that *is* given the bias.
+Fig. 4 starts from the average over all settings. Averages can hide a lot, so its second view takes it apart into the nine dataset–architecture averages, and the third moves the same methods to a different task. A good edit moves a method right and up.
 
-<Figure n={4} wide caption="<i>Every method of Table 1 in the paper, across three benchmarks and three architectures.</i> Values per architecture are averaged over its three pre‑training sources. Hollow dots (top lane) are methods given the bias; filled dots (bottom lane) are not, and WεFix+ is the blue ring. The bracket is the gap between the highlighted method and the best method given the bias.">
-  <ResultsGrid client:visible />
+<Figure n={4} wide caption="<i>Every method, on every task we tested.</i> Step through the views; point at a dot to follow its method. Classification is Table 1 of the paper, each architecture averaged over three pre‑training sources; retrieval is Table 2, with 25 stereotype queries for skew and four hair‑colour queries for precision.">
+  <MethodsExplorer client:visible />
 </Figure>
 
 Among methods not given the bias, WεFix has the highest worst‑group accuracy in **eight of the nine** dataset–architecture averages. Over all 27 settings it leads the strongest of them, B2T, by **11.3 points** (66.7% against 55.4%). <mark>The best method given the bias, Orth‑Cali, averages 73.3%, so the gap to it shrinks from 17.9 points to 6.6.</mark> Compared with the unedited model, WεFix raises worst‑group accuracy in all nine averages, and mean accuracy rises too, from 82.3% to 85.0%. On CelebA with ViT‑B/16, for example, worst‑group accuracy goes from 63.9% to 81.9% while accuracy goes from 85.9% to 89.4%.
 
 WεFix+ adds most on UrbanCars, up to 4.3 points over WεFix with ViT‑B/32. Generated descriptions already capture the shortcut, but in‑domain images seem to be more informative when they exist. On CelebA with ViT‑B/32 and ViT‑B/16, WεFix outperforms even every method given the bias.
 
-It is not a clean sweep, and the figure shows where. On Waterbirds with ViT‑L/14, TTR is ahead (57.5% against 50.2%), and on Waterbirds the best method given the bias stays ahead of WεFix with every architecture, by 8.6 to 17.5 points. Seen per backbone, WεFix lowers worst‑group accuracy in two of the 27 settings, by at most 3.5 points; the methods not given the bias do so in six (B2T) to sixteen (RoboShot).
+It is not a clean sweep, and the second view of Fig. 4 shows where. On Waterbirds with ViT‑L/14, TTR is ahead (57.5% against 50.2%), and on Waterbirds the best method given the bias stays ahead of WεFix with every architecture, by 8.6 to 17.5 points. Seen per backbone, WεFix lowers worst‑group accuracy in two of the 27 settings, by at most 3.5 points; the methods not given the bias do so in six (B2T) to sixteen (RoboShot).
 
 <Ornament />
 
 ## Does the edit transfer?
 
-Classification picks between two fixed classes; retrieval ranks images for any text query. Following the protocol of SEM<Cite n={23}>Guimard et al. <i>SEM: sparse embedding modulation for post‑hoc debiasing of vision‑language models.</i> CVPR Findings, 2026.</Cite>, we take the edits chosen for CelebA classification, change nothing, and use them for face retrieval on three pools: FairFace<Cite n={24}>Kärkkäinen and Joo. <i>FairFace: face attribute dataset for balanced race, gender, and age for bias measurement and mitigation.</i> WACV, 2021.</Cite>, UTKFace<Cite n={25}>Zhang, Song and Qi. <i>Age progression/regression by conditional adversarial autoencoder.</i> CVPR, 2017.</Cite> and the CelebA test set, with two backbones, OpenAI ViT‑B/16 and LAION‑2B ViT‑B/32. We run 25 stereotype queries and measure how far the gender balance of the top 500 results drifts from the pool’s (KL@500, lower is better). Four hair‑colour queries check that the results stay relevant (Precision@500). A good edit moves right and up in Fig. 5.
-
-<Figure n={5} caption="<i>Retrieval with the classification edits, every method of Table 2 in the paper.</i> Horizontal: KL@500 over 25 stereotype queries in the chosen pool, reversed so that less gender skew is to the right. Vertical: Precision@500 over four hair‑colour queries on CelebA test, so it does not change with the pool. Backbones: OpenAI ViT‑B/16 and LAION‑2B ViT‑B/32. Means over queries and ten pool halves. Hollow dots are methods given the bias; the cross is unedited CLIP. TTR’s precision on LAION‑2B (24.0) is below the axis.">
-  <RetrievalScatter client:visible />
-</Figure>
+Classification picks between two fixed classes; retrieval ranks images for any text query. Following the protocol of SEM<Cite n={23}>Guimard et al. <i>SEM: sparse embedding modulation for post‑hoc debiasing of vision‑language models.</i> CVPR Findings, 2026.</Cite>, we take the edits chosen for CelebA classification, change nothing, and use them for face retrieval on three pools: FairFace<Cite n={24}>Kärkkäinen and Joo. <i>FairFace: face attribute dataset for balanced race, gender, and age for bias measurement and mitigation.</i> WACV, 2021.</Cite>, UTKFace<Cite n={25}>Zhang, Song and Qi. <i>Age progression/regression by conditional adversarial autoencoder.</i> CVPR, 2017.</Cite> and the CelebA test set, with two backbones, OpenAI ViT‑B/16 and LAION‑2B ViT‑B/32. We run 25 stereotype queries and measure how far the gender balance of the top 500 results drifts from the pool’s (KL@500, lower is better). Four hair‑colour queries check that the results stay relevant (Precision@500). The <a href="#retrieval">last view of Fig. 4</a> shows every method on this task.
 
 With images, the edit transfers. WεFix+ lowers gender skew in all three pools on both backbones while raising precision. On OpenAI ViT‑B/16 it cuts KL@500 on CelebA from .394 to .070 (**−82%**) and on UTKFace from .133 to .014, while Precision@500 rises from 67.6 to **72.5**, a statistically significant gain. WεFix alone does the same on OpenAI ViT‑B/16, but not everywhere: on LAION‑2B ViT‑B/32 it raises skew on UTKFace, from .046 to .110. Other methods trade one goal for the other. RoboShot lowers skew on OpenAI ViT‑B/16, but its precision drops to 56.0; B2T lowers it on CelebA but raises it on FairFace; TTR’s precision falls to 24.0 on LAION‑2B ViT‑B/32. <mark>The components WεFix removes for a hair‑colour task shape gender associations beyond it,</mark> and grounding their selection in images makes the edit transfer better.
 
@@ -201,10 +196,10 @@ The components give a measurement. The paper decodes the write direction of each
 
 ## What each piece is worth
 
-Every stage makes choices that could be dropped. Removing one at a time, with worst‑group accuracy averaged over the nine backbones, shows which ones carry the method. Pick a variant in Fig. 6, or click a term of the component score to drop it.
+Every stage makes choices that could be dropped. Removing one at a time, with worst‑group accuracy averaged over the nine backbones, shows which ones carry the method. Fig. 5 hangs the cost of each one beneath it.
 
-<Figure n={6} caption="<i>Ablations from Table 3 of the paper.</i> Worst‑group accuracy averaged over the nine backbones; the blue tick is the full method, the hatched part is what the variant loses. The Removing schematic (three heads of six components, coral dots on the ones that carry the shortcut) is illustrative.">
-  <AblationFigure client:visible />
+<Figure n={5} wide caption="<i>What each piece is worth.</i> Pick a piece to see what replaces it and how each benchmark responds. Worst‑group accuracy over nine backbones, from Table 3 of the paper; the small drawings are schematic.">
+  <PieceByPiece client:visible />
 </Figure>
 
 **Naming.** Masking and the word filter keep the class out of the words. Without masking, the class dominates the context direction: on CelebA with LAION‑2B ViT‑L/14 the words become hair colours (*golden, gold, ginger* against *ebony, mahogany, raven*). Dropping masking costs 2.9 points on average and dropping the filter 3.5, mostly on CelebA. Reading along the word direction instead of the attribute direction costs only 0.9: the words already capture most of the shortcut, and the within‑class contrast refines it.
