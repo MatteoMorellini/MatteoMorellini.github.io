@@ -101,7 +101,8 @@ file records the decisions and preferences behind it, so new work stays consiste
   (no cap on the count; the owner prefers a reasonable radius to a hard limit), sped up ×10 and each from its real position flying
   parallel to its route (the great circle between its airports), with one straight line through it to
   both; the owner prefers the plane aligned with its route to ground truth, and the colophon says so.
-  Snapping planes onto the great circle was tried and dropped: it moved most of them out of the window. behind the text and Fig. 0, refreshed every 30 s; click one for its route. Not an easter egg (the owner asked for it to be
+  Snapping planes onto the great circle was tried and dropped: it moved most of them out of the window. behind the text and Fig. 0, refreshed every 30 s; click one for its route. On a touch phone a compass button at the top right turns the map with the phone (iOS asks for permission, so it needs a tap).
+  Not an easter egg (the owner asked for it to be
   visible), and only on the homepage. Data via `sky-relay/` (see README), a Cloudflare Worker on the
   owner's free plan at `trento-sky.trento-sky.workers.dev`; redeploy with `npm run deploy` in
   `sky-relay/` after changing it. The footer's "Trento, Italy" is plain text.

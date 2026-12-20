@@ -7,6 +7,8 @@
   // departure and arrival airports. Positions are real when a plane appears; after that they are dead
   // reckoned from its speed and route. A plane that has been shown is never shown again in the visit,
   // since fresh data would put it back where it really is, behind its sped-up self.
+  // The map is north-up. On a phone, the compass needle turns it with the device: a page can only read the
+  // compass after a tap (iOS asks for permission then), so it is never requested on its own.
   import { onMount, tick } from 'svelte';
   // avoid: selector of an opaque element the planes pass behind; no plane starts hidden under it
   let { url = '', avoid = '' } = $props();
@@ -26,12 +28,53 @@
   let fetching = false, raf = 0, visible = false, alive = true, last = -Infinity;
   const reduce = typeof window !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  // ---- the compass: `turn` is the bearing of the top of the screen, 0 while the map is north-up
+  let compass = $state('none'); // none (not a phone) | off | on
+  let turn = $state(0);
+  let aimed = 0, heard = false; // the latest reading, and whether there has been one
+  const following = $derived(compass === 'on');
+  const RAD = Math.PI / 180;
+  // km east and north of Trento → px on the screen
+  function place(e, n) {
+    const a = turn * RAD, c = Math.cos(a), s = Math.sin(a);
+    return { x: W / 2 + (e * c - n * s) * scale(), y: H / 2 - (e * s + n * c) * scale() };
+  }
+  const up = (bearing) => bearing - turn; // a bearing, in degrees, as an angle from the top of the screen
+  function reading(e) {
+    // iOS gives the bearing of the top of the phone; elsewhere alpha runs the other way, from north if absolute
+    const b = e.webkitCompassHeading ?? (e.absolute && e.alpha != null ? 360 - e.alpha : null);
+    if (b == null || b < 0) return;
+    heard = true;
+    aimed = b + (screen.orientation?.angle ?? window.orientation ?? 0); // the page itself may have turned
+    if (reduce) turn = aimed;
+  }
+  const SENSORS = ['deviceorientation', 'deviceorientationabsolute'];
+  function unfollow() {
+    SENSORS.forEach((s) => removeEventListener(s, reading));
+    compass = 'off';
+    aimed = 0;
+    if (reduce) turn = 0;
+  }
+  async function follow() {
+    if (following) return unfollow();
+    try {
+      const ask = DeviceOrientationEvent.requestPermission;
+      if (ask && (await ask.call(DeviceOrientationEvent)) !== 'granted') return;
+    } catch { return; }
+    heard = false;
+    SENSORS.forEach((s) => addEventListener(s, reading));
+    compass = 'on';
+    setTimeout(() => { if (following && !heard) unfollow(); }, 2500); // no compass in this device
+    last = -Infinity;
+    refill(); // planes just outside the screen can now turn into view
+  }
+
   const scale = () => Math.max(W, H) / SPAN_KM; // px per km
   const pos = (p, t = now) => {
     const dt = reduce ? 0 : (((p.hold ?? t) - p.t0) / 1000) * SPEED;
-    const r = (p.trk * Math.PI) / 180, v = p.kn * KN;
+    const r = p.trk * RAD, v = p.kn * KN;
     const e = p.x0 + Math.sin(r) * v * dt, n = p.y0 + Math.cos(r) * v * dt;
-    return { e, n, x: W / 2 + e * scale(), y: H / 2 - n * scale() };
+    return { e, n, ...place(e, n) };
   };
   // an open flight holds still while it's read, then carries on from where it stopped
   function close() {
@@ -52,6 +95,8 @@
     }
   }
   const inside = (x, y, m = 0) => x > -m && x < W + m && y > -m && y < H + m;
+  // while the map turns, a plane beside the screen may come back: keep all those within reach of its corners
+  const near = (x, y, m) => (turn || following ? Math.hypot(x - W / 2, y - H / 2) < Math.hypot(W, H) / 2 + m : inside(x, y, m));
   function covered(x, y) {
     const el = avoid && document.querySelector(avoid);
     if (!el || !box) return false;
@@ -74,9 +119,9 @@
         .filter((a) => a.cs && a.route && (reduce || !used.has(a.cs)) && a.kn > 120)
         .map(aim)
         .filter(Boolean)
-        .map((a) => ({ ...a, x: W / 2 + a.x0 * scale(), y: H / 2 - a.y0 * scale() }))
+        .map((a) => ({ ...a, ...place(a.x0, a.y0) }))
         // one hidden under the avoided element now is left for a later poll, once it has moved out
-        .filter((a) => inside(a.x, a.y, -12) && !covered(a.x, a.y));
+        .filter((a) => near(a.x, a.y, -12) && !covered(a.x, a.y));
       // with reduced motion nothing moves, so each poll simply shows where everything is now
       if (reduce) planes = [];
       for (const a of cands) {
@@ -90,12 +135,16 @@
   }
 
   function frame(t) {
+    const dt = Math.min(100, t - now);
     now = t;
+    // ease toward the compass along the shorter way round, which also steadies its noise
+    const off = ((((aimed - turn) % 360) + 540) % 360) - 180;
+    if (off) turn = Math.abs(off) < 0.05 ? aimed : turn + off * (1 - Math.exp(-dt / 160));
     let left = false;
     for (const p of planes) {
       if (p.gone) continue;
       const q = pos(p, t);
-      if (!inside(q.x, q.y, 40)) { p.gone = true; left = true; }
+      if (!near(q.x, q.y, 40)) { p.gone = true; left = true; }
     }
     if (left) planes = planes.filter((p) => !p.gone);
     if (!reduce && visible) raf = requestAnimationFrame(frame);
@@ -103,6 +152,7 @@
   function start() { cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); }
 
   onMount(() => {
+    if (window.isSecureContext && 'DeviceOrientationEvent' in window && matchMedia('(hover: none) and (pointer: coarse)').matches) compass = 'off';
     // if the area had no size when the hero came into view, fetch as soon as it gets one
     const size = () => { const b = box.getBoundingClientRect(), was = W; W = b.width; H = b.height; if (!was && W) refill(); };
     size();
@@ -130,7 +180,7 @@
     // let the page settle first: the flights are background, not the first thing to load
     const poll = setInterval(refill, POLL_MS);
     return () => {
-      alive = false; clearInterval(poll); cancelAnimationFrame(raf); ro.disconnect(); io.disconnect();
+      alive = false; SENSORS.forEach((s) => removeEventListener(s, reading)); clearInterval(poll); cancelAnimationFrame(raf); ro.disconnect(); io.disconnect();
       document.removeEventListener('visibilitychange', vis); removeEventListener('keydown', key); removeEventListener('pointerdown', away);
       removeEventListener('focusin', focusAway);
     };
@@ -177,10 +227,9 @@
   }
   // a ray from the plane toward an airport, ending at the airport if it is in the window, else at the edge
   function ray(q, ap, dir) {
-    const ax = W / 2 + (ap.lon - TRENTO.lon) * 111.32 * Math.cos((TRENTO.lat * Math.PI) / 180) * scale();
-    const ay = H / 2 - (ap.lat - TRENTO.lat) * 111.32 * scale();
+    const { x: ax, y: ay } = place((ap.lon - TRENTO.lon) * 111.32 * Math.cos(TRENTO.lat * RAD), (ap.lat - TRENTO.lat) * 111.32);
     if (inside(ax, ay, -8)) return { x: ax, y: ay, at: true };
-    const b = dir, dx = Math.sin(b), dy = -Math.cos(b);
+    const b = up(dir) * RAD, dx = Math.sin(b), dy = -Math.cos(b);
     let t = Infinity;
     if (dx > 0) t = Math.min(t, (W - 16 - q.x) / dx); if (dx < 0) t = Math.min(t, (16 - q.x) / dx);
     if (dy > 0) t = Math.min(t, (H - 28 - q.y) / dy); if (dy < 0) t = Math.min(t, (28 - q.y) / dy);
@@ -190,7 +239,7 @@
   const S = $derived(shown.find((p) => p.id === sel) ?? null);
   const SQ = $derived(S ? pos(S) : null);
   // one straight line through the plane: arrival ahead along its heading, departure behind
-  const rays = $derived(S?.route && SQ ? { from: ray(SQ, S.route.from, ((S.trk + 180) * Math.PI) / 180), to: ray(SQ, S.route.to, (S.trk * Math.PI) / 180) } : null);
+  const rays = $derived(S?.route && SQ ? { from: ray(SQ, S.route.from, S.trk + 180), to: ray(SQ, S.route.to, S.trk) } : null);
   const fmt = (v) => v.toLocaleString('en-GB');
   const PLANE = 'M0 -10 L1.6 -3.2 L9 1.6 L9 3.2 L1.6 1.2 L1.2 7 L3.6 9 L3.6 10.2 L0 9.2 L-3.6 10.2 L-3.6 9 L-1.2 7 L-1.6 1.2 L-9 3.2 L-9 1.6 L-1.6 -3.2 Z';
   // great-circle distance in km between two { lat, lon }
@@ -221,7 +270,7 @@
       <defs>
         {#each shown as p (p.id)}
           {@const q = pos(p)}
-          {@const r = (p.trk * Math.PI) / 180}
+          {@const r = up(p.trk) * RAD}
           <linearGradient id="tr-{p.id}" gradientUnits="userSpaceOnUse" x1={q.x - Math.sin(r) * 110} y1={q.y + Math.cos(r) * 110} x2={q.x} y2={q.y}>
             <stop offset="0" stop-color="var(--ink)" stop-opacity="0" /><stop offset="1" stop-color="var(--ink)" stop-opacity="0.28" />
           </linearGradient>
@@ -237,7 +286,7 @@
       {/if}
       {#each shown as p (p.id)}
         {@const q = pos(p)}
-        {@const r = (p.trk * Math.PI) / 180}
+        {@const r = up(p.trk) * RAD}
         <line class="trail" x1={q.x - Math.sin(r) * 110} y1={q.y + Math.cos(r) * 110} x2={q.x} y2={q.y} stroke="url(#tr-{p.id})" />
       {/each}
     </svg>
@@ -245,7 +294,7 @@
       {@const q = pos(p)}
       <button class="pl" class:on={sel === p.id} style:left="{q.x}px" style:top="{q.y}px" onclick={(event) => pick(p, event)}
         aria-label="Flight {p.cs}{p.route ? `, ${p.route.from.city} to ${p.route.to.city}` : ''}. Show details" aria-expanded={sel === p.id}>
-        <svg viewBox="-12 -12 24 24" style:transform="rotate({p.trk}deg)" aria-hidden="true">
+        <svg viewBox="-12 -12 24 24" style:transform="rotate({up(p.trk)}deg)" aria-hidden="true">
           <path d={PLANE} />
         </svg>
         <span class="cs">{p.cs}</span>
@@ -253,6 +302,15 @@
     {/each}
   {/if}
 </div>
+
+{#if compass !== 'none' && shown.length}
+  <button class="needle" class:on={following} onclick={follow} aria-pressed={following} aria-label="Turn the flights with your phone, using its compass">
+    <svg viewBox="-18 -18 36 36" aria-hidden="true">
+      <circle r="17" />
+      <g style:transform="rotate({up(0)}deg)"><path d="M0 -8 L3.4 3 L0 1.2 L-3.4 3 Z" /><text y="12.5" text-anchor="middle">N</text></g>
+    </svg>
+  </button>
+{/if}
 
 <!-- above the text and Fig. 0, only while a flight is open: its airport labels and its card -->
 <div class="hsky-top" aria-live="polite">
@@ -309,6 +367,15 @@
   .cs { font-family: var(--mono); font-size: 10px; letter-spacing: 0.04em; color: var(--ink-2); background: color-mix(in srgb, var(--bg) 80%, transparent); padding: 1px 3px; border-radius: 3px; }
   @keyframes in { from { opacity: 0; } }
 
+  /* on phones only: turns the map with the device. 44 px to touch, 36 to see */
+  .needle { position: absolute; z-index: 2; top: 10px; right: 12px; width: 44px; height: 44px; padding: 4px; border: 0; background: none; color: var(--muted); cursor: pointer; animation: in 1.2s ease both; }
+  .needle svg { display: block; width: 36px; height: 36px; overflow: visible; }
+  .needle circle { fill: var(--bg); stroke: var(--line); }
+  .needle path { fill: currentColor; }
+  .needle text { font-family: var(--mono); font-size: 8.5px; fill: currentColor; }
+  .needle.on { color: var(--ink); }
+  .needle.on circle { stroke: var(--ink); }
+
   .card { position: absolute; pointer-events: auto; width: min(300px, calc(100% - 16px)); box-sizing: border-box; padding: 14px 18px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 18px 36px -20px rgba(26, 25, 22, 0.45); color: var(--ink-2); }
   .card { max-height: calc(100% - 16px); overflow: auto; }
   .card p { margin: 0; }
@@ -338,5 +405,5 @@
   summary:hover { color: var(--ink); }
   .card details p { margin-top: 8px; }
 
-  @media (prefers-reduced-motion: reduce) { .pl { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .pl, .needle { animation: none; } }
 </style>
