@@ -66,6 +66,20 @@ const href = (h: string) => (h.startsWith('http') ? h : base + h);
       {projects.map((p, i) => <ProjectCard project={p} index={i + 1} total={projects.length} />)}
     </div>
   </section>
+
+  <section class="about-strip wrap" aria-labelledby="about-title">
+    <img src={`${base}about/matteo-morellini.webp`} alt="Matteo Morellini" width="320" height="410" loading="lazy" />
+    <div>
+      <h2 class="label" id="about-title">About me</h2>
+      <p>I’m Matteo. I got my start in research working on brain MRI in Milan.<br />
+        In Trento, I study how vision-language models learn shortcuts.</p>
+      <div class="links label">
+        <a href={`${base}matteo-morellini-cv.pdf`} download aria-label="Download my CV (PDF)">CV ↓</a>
+        <a href="https://scholar.google.com/citations?user=3s5eVHYAAAAJ&hl=it" aria-label="Google Scholar">Scholar ↗</a>
+        <a href={`${base}about/`}>Walk the road →</a>
+      </div>
+    </div>
+  </section>
 </Base>
 
 <style>
@@ -115,4 +129,14 @@ const href = (h: string) => (h.startsWith('http') ? h : base + h);
   .projects { margin-top: 72px; padding-top: 40px; border-top: 1px solid var(--line); }
   .projects > h2 { margin: 0 0 28px; }
   .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; }
+
+  .about-strip { display: flex; align-items: center; gap: clamp(24px, 5vw, 64px); margin-top: 72px; padding-top: 36px; border-top: 1px solid var(--line); }
+  .about-strip img { width: 120px; height: auto; flex: none; align-self: end; }
+  .about-strip h2 { margin: 0 0 10px; }
+  .about-strip p { margin: 0; font-size: clamp(20px, 2vw, 25px); line-height: 1.35; }
+  @media (max-width: 640px) {
+    .about-strip { align-items: start; gap: 18px; }
+    .about-strip img { width: 72px; align-self: start; }
+    .about-strip .links { gap: 8px 16px; }
+  }
 </style>
