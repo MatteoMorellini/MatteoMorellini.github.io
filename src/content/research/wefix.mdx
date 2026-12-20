@@ -144,9 +144,21 @@ We tested WεFix on shortcuts from two sources. On Waterbirds<Cite n={7}>Sagawa 
 We compare against two groups of post‑hoc methods, on the same checkpoints, class prompts and test splits. **Not given the bias**: B2T<Cite n={3}>Kim et al. <i>Discovering and mitigating visual biases through keyword explanation.</i> CVPR, 2024.</Cite>, RoboShot<Cite n={4}>Adila et al. <i>Zero‑shot robustification of zero‑shot models.</i> ICLR, 2024.</Cite>, TTR<Cite n={20}>Lu, Pan and Wang. <i>Think twice: test‑time reasoning for robust CLIP zero‑shot classification.</i> ICCV, 2025.</Cite> and DIAL+<Cite n={5}>Yalavarthi et al. <i>Label‑free mitigation of spurious correlations in VLMs using sparse autoencoders.</i> ICLR, 2026.</Cite>. **Given the bias**: Orth‑Cali<Cite n={2}>Chuang et al. <i>Debiasing vision‑language models via biased prompts.</i> arXiv:2302.00070, 2023.</Cite>, PRISM‑mini<Cite n={21}>Molahasani et al. <i>PRISM: reducing spurious implicit biases in vision‑language models with LLM‑guided embedding projection.</i> ICCV, 2025.</Cite>, TIE\*<Cite n={22}>Lu, Chai and Wang. <i>Mitigating spurious correlations in zero‑shot multimodal models.</i> ICLR, 2025.</Cite>, TextSpan<Cite n={6}>Gandelsman et al. <i>Interpreting CLIP’s image representation via text‑based decomposition.</i> ICLR, 2024.</Cite> and SITH<Cite n={14}>Gentile et al. <i>From weights to concepts: data‑free interpretability of CLIP via singular vector decomposition.</i> CVPR, 2026.</Cite>. The second group is a reference point rather than a fair match: it starts from the answer that WεFix has to find.
 
 <Stats items={[
-  { n: '+11.3', d: 'points of mean worst-group accuracy over the strongest method not given the bias' },
-  { n: '63%', d: 'of the gap to methods given the bias closed: from 17.9 points to 6.6' },
-  { n: '−82%', d: 'gender skew in CelebA retrieval (KL@500, WεFix+, OpenAI B/16), with precision up', coral: true },
+  { n: '+11.3', d: 'points of mean worst-group accuracy over the strongest method not given the bias',
+    viz: { kind: 'bars', tone: 'blue', max: 100, axis: 'worst-group accuracy, 27 settings', rows: [
+      { label: 'B2T', v: 55.4, text: '55.4' },
+      { label: 'WεFix', v: 66.7, text: '66.7', hi: true },
+    ] } },
+  { n: '63%', d: 'of the gap to the best method given the bias closed: Orth‑Cali now leads by 6.6 points, down from 17.9',
+    viz: { kind: 'stack', tone: 'blue', axis: 'points behind Orth‑Cali', segs: [
+      { label: 'closed', v: 11.3, text: '11.3', hi: true },
+      { label: 'left', v: 6.6, text: '6.6' },
+    ] } },
+  { n: '−82%', d: 'gender skew in CelebA retrieval with WεFix+ on OpenAI ViT‑B/16, with precision up',
+    viz: { kind: 'bars', tone: 'coral', axis: 'KL@500, lower is less skew', rows: [
+      { label: 'unedited', v: 0.394, text: '.394' },
+      { label: 'WεFix+', v: 0.070, text: '.070', hi: true },
+    ] } },
 ]} />
 
 <Sidenote label="Worst-group accuracy">

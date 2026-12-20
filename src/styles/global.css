@@ -196,13 +196,6 @@ a:hover { color: var(--blue-dark); }
 .ornament span { width: 6px; height: 6px; border-radius: 50%; background: var(--blue-soft); }
 .ornament span:last-child { background: var(--coral); }
 
-/* big numbers */
-.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); border-top: 1px solid var(--line); margin: 8px 0 32px; }
-.stats > div { padding: 20px 20px 20px 0; border-bottom: 1px solid var(--line); }
-.stats .n { font-family: var(--display); font-size: 56px; line-height: 1; color: var(--blue); font-variant-numeric: lining-nums; }
-.stats .n.coral { color: var(--coral-ink); }
-.stats .d { font-size: 15px; line-height: 1.45; color: var(--muted); margin-top: 8px; }
-
 .prose pre, .bib {
   margin: 0; padding: 20px; background: var(--wash); border-radius: 12px; overflow-x: auto;
   font-family: var(--mono); font-size: 13px; line-height: 1.6; color: var(--ink);

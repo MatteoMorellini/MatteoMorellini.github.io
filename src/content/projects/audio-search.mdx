@@ -27,9 +27,21 @@ import HashBudget from '../../components/figures/HashBudget.svelte';
 We built SongFinder, a FastAPI service with **two interchangeable recognisers** over the same collection of **1,185 songs** from a list of the greatest albums of all time. The first is a **Shazam‑style pipeline written from scratch** following Wang's original description<Cite n={1}>Wang. <i>An industrial‑strength audio search algorithm.</i> ISMIR, 2003.</Cite>. The second integrates GraFPrint<Cite n={2}>Bhattacharjee et al. <i>GraFPrint: a GNN‑based approach for audio identification.</i> ICASSP, 2025.</Cite> (GraFP for short), a **graph neural network** trained to map clean and degraded versions of the same audio to nearby embeddings.
 
 <Stats items={[
-  { n: '1,185', d: 'songs indexed: 2.86 GB of hashes for the classic pipeline, 1.8 GB of embeddings for GraFP' },
-  { n: '98.0%', d: 'GraFP accuracy with reverberation and 5 dB noise, against 80.4% for the classic method' },
-  { n: '63×', d: 'faster than our first implementation of the classic pipeline, after query-time optimisations' },
+  { n: '1,185', d: 'songs indexed, in a smaller index for GraFP than for the classic pipeline',
+    viz: { kind: 'bars', axis: 'storage', rows: [
+      { label: 'classic: hashes', v: 2.86, text: '2.86 GB' },
+      { label: 'GraFP: embeddings', v: 1.8, text: '1.8 GB' },
+    ] } },
+  { n: '98.0%', d: 'GraFP accuracy with reverberation and 5 dB noise',
+    viz: { kind: 'bars', max: 100, axis: 'accuracy, 0 to 100%', rows: [
+      { label: 'classic', v: 80.4, text: '80.4%' },
+      { label: 'GraFP', v: 98.0, text: '98.0%', hi: true },
+    ] } },
+  { n: '63×', d: 'faster than our first implementation of the classic pipeline, after query-time optimisations',
+    viz: { kind: 'bars', axis: 'query speed, relative', rows: [
+      { label: 'first implementation', v: 1, text: '1' },
+      { label: 'optimised', v: 63, text: '63', hi: true },
+    ] } },
 ]} />
 
 ## A fingerprint made of peaks

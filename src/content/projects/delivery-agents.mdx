@@ -19,9 +19,15 @@ import Sidenote from '../../components/prose/Sidenote.astro';
 <p class="drop">Each agent picks up parcels and delivers them in a simulated world. Two questions decide how well it does: which plan to follow, and what the person giving orders actually wants. The project answers them with two separate pieces, and <mark>only one of them is a language model</mark>.</p>
 
 <Stats items={[
-  { n: '168×', d: 'fewer nodes evaluated by the planner on the project’s regression map, with the same plan and score as exhaustive search' },
-  { n: '92%', d: 'exact match of the tool sequence chosen from a free-text mission, over 75 runs' },
-  { n: '100%', d: 'semantic match of that sequence over the same runs' },
+  { n: '168×', d: 'fewer nodes evaluated by the planner on the project’s regression map, with the same plan and score as exhaustive search',
+    viz: { kind: 'bars', tone: 'blue', axis: 'nodes evaluated, relative', rows: [
+      { label: 'exhaustive search', v: 168, text: '168' },
+      { label: 'planner', v: 1, text: '1', hi: true },
+    ] } },
+  { n: '92%', d: 'exact match of the tool sequence chosen from a free-text mission',
+    viz: { kind: 'dots', k: 69, n: 75, axis: '69 of 75 runs' } },
+  { n: '100%', d: 'semantic match of that sequence over the same runs',
+    viz: { kind: 'dots', k: 75, n: 75, axis: '75 of 75 runs' } },
 ]} />
 
 ## Planning: search less, lose nothing

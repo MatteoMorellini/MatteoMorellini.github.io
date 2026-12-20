@@ -27,9 +27,21 @@ import PartitionToy from '../../components/figures/PartitionToy.svelte';
 <p class="drop">Multiplying a sparse matrix by a vector does two floating-point operations per non-zero and reads a value, an index and a vector entry for each. The arithmetic is cheap and the memory traffic is not, so <mark>performance depends on the shape of the matrix</mark>: how long its rows are, how unevenly they vary, and whether neighbouring threads read neighbouring memory.</p>
 
 <Stats items={[
-  { n: '18×', d: 'faster on FullChip after adding a kernel for very long rows, on one GPU' },
-  { n: '1.96×', d: 'faster at four GPUs when MPI sends GPU buffers directly instead of staging through the host' },
-  { n: '6.4×', d: 'the throughput of cyclic ownership when rows are split by 2D graph partitioning, geometric mean over nine matrices' },
+  { n: '18×', d: 'faster on FullChip after adding a kernel for very long rows, on one GPU',
+    viz: { kind: 'bars', tone: 'blue', axis: 'throughput on FullChip, relative', rows: [
+      { label: 'published CSR-Adaptive', v: 1, text: '1' },
+      { label: 'with the long-row path', v: 18, text: '18', hi: true },
+    ] } },
+  { n: '1.96×', d: 'faster at four GPUs when MPI sends GPU buffers directly instead of staging through the host',
+    viz: { kind: 'bars', axis: 'speed at four GPUs, relative', rows: [
+      { label: 'staged through the host', v: 1, text: '1' },
+      { label: 'CUDA-aware MPI', v: 1.96, text: '1.96', hi: true },
+    ] } },
+  { n: '6.4×', d: 'the throughput of cyclic ownership when rows are split by 2D graph partitioning',
+    viz: { kind: 'bars', axis: 'geometric mean over nine matrices', rows: [
+      { label: 'cyclic ownership', v: 1, text: '1' },
+      { label: '2D graph partitioning', v: 6.4, text: '6.4', hi: true },
+    ] } },
 ]} />
 
 ## One GPU: who owns which row
