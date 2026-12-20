@@ -77,7 +77,11 @@ file records the decisions and preferences behind it, so new work stays consiste
   hand-written arguments in the prompts' format and Table 1 of the report), `src/data/about.js` (the About road), `src/data/spmv1.js`, `spmv2.js` (Tables I–III of the
   SpMV reports) and `spmv3.js` (per-GPU work, traffic and communication share, generated from the
   multi-GPU repository's result CSVs), `src/data/songfinder.js` (Tables 3 and 6 of the SongFinder report,
-  plus per-step timings and real misidentifications from its `results/benchmark_*_500songs.json`).
+  plus per-step timings and real misidentifications from its `results/benchmark_*_500songs.json`),
+  `src/data/mri.js` (AUROC curves digitised from Fig. 4.3 of the bachelor’s thesis) and `public/mri/*.webp` (six
+  384 px tiles per slice: scan, expert mask, then the predictions for 1, 8, 16 and 91 patients, recovered from the
+  colours of thesis Figs. 4.4 to 4.7; Fig. 3 of that page computes Dice and AUROC from them). The weight counts on the
+  page come from the Weight-Inflation notebook, which trains only the patch embedding and the classifier.
 - Size figures in CSS pixels (`bind:clientWidth`), not by scaling a fixed viewBox to the column:
   a figure should fit in one screen at 1280 × 800, with 10–12 px labels.
 - Fig. 2 of the WεFix page (`EncoderZoom.svelte`) never cross-fades two levels; the owner asked for seamless
