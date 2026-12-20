@@ -1,13 +1,13 @@
 <script>
   // Live flights over the landing page. The first screen is treated as a window on the sky above Trento,
   // 120 km along its longer side, centred on the city. Every real airliner inside it whose route is known (from the relay,
-  // sky-relay/, data from adsb.lol) drifts along its real heading, sped up ×10; the data is polled every
+  // sky-relay/, data from adsb.lol) drifts parallel to its route, sped up ×10; the data is polled every
   // 30 s, so aircraft that enter the window appear as they arrive. Clicking one shows its scheduled
   // route (from adsbdb, kept by the relay only if the aircraft lies near that route), with rays toward the
   // departure and arrival airports. Positions are real when a plane appears; after that they are dead
-  // reckoned from its speed and heading. A plane that has been shown is never shown again in the visit,
+  // reckoned from its speed and route. A plane that has been shown is never shown again in the visit,
   // since fresh data would put it back where it really is, behind its sped-up self.
-  import { onMount } from 'svelte';
+  import { onMount, tick } from 'svelte';
   // avoid: selector of an opaque element the planes pass behind; no plane starts hidden under it
   let { url = '', avoid = '' } = $props();
 
@@ -21,6 +21,7 @@
   let planes = $state([]); // { id, cs, type, x0, y0, alt, kn, trk, route, t0, born, gone }
   let now = $state(0);
   let sel = $state(null);
+  let trigger, info;
   const used = new Set();
   let fetching = false, raf = 0, visible = false, alive = true, last = -Infinity;
   const reduce = typeof window !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -38,12 +39,17 @@
     if (p && p.hold != null) { p.t0 += performance.now() - p.hold; p.hold = null; }
     sel = null;
   }
-  function pick(p) {
+  async function pick(p, event) {
     const again = sel === p.id;
     close();
     if (again) return;
     p.hold = performance.now();
     sel = p.id;
+    trigger = event.currentTarget;
+    if (event.detail === 0) {
+      await tick();
+      info?.focus();
+    }
   }
   const inside = (x, y, m = 0) => x > -m && x < W + m && y > -m && y < H + m;
   function covered(x, y) {
@@ -109,23 +115,32 @@
     io.observe(box);
     const vis = () => wake();
     document.addEventListener('visibilitychange', vis);
-    const key = (e) => { if (e.key === 'Escape') close(); };
+    const key = (e) => {
+      if (e.key !== 'Escape' || !sel) return;
+      if (document.activeElement?.closest('.hsky-top .card')) trigger?.focus({ preventScroll: true });
+      close();
+    };
     const away = (e) => { if (sel && !e.target.closest?.('.hsky .pl, .hsky-top .card')) close(); };
+    const focusAway = (e) => {
+      if (sel && e.target !== trigger && !e.target.closest('.hsky-top .card')) close();
+    };
     addEventListener('keydown', key);
     addEventListener('pointerdown', away);
+    addEventListener('focusin', focusAway);
     // let the page settle first: the flights are background, not the first thing to load
     const poll = setInterval(refill, POLL_MS);
     return () => {
       alive = false; clearInterval(poll); cancelAnimationFrame(raf); ro.disconnect(); io.disconnect();
       document.removeEventListener('visibilitychange', vis); removeEventListener('keydown', key); removeEventListener('pointerdown', away);
+      removeEventListener('focusin', focusAway);
     };
   });
 
   // A plane keeps its real position and flies parallel to its scheduled route: in the direction of the
   // great circle between its two airports, at the point of it nearest the plane. Its line runs straight
   // through it, departure behind and arrival ahead (real flights sit 10–90 km off the direct line, on
-  // airways; the colophon says the planes follow their route's direction). A route more than 150 km away
-  // from the plane is taken as stale and the flight is skipped. If the real track points back toward
+  // airways). A route more than 150 km away from the plane is taken as stale and the flight is skipped.
+  // If the real track points back toward
   // the listed departure, the database has the legs the other way round, and they are swapped.
   function aim(a) {
     const here = geo({ e: a.x0, n: a.y0 });
@@ -191,9 +206,10 @@
   let cardH = $state(170);
   const cardPos = $derived.by(() => {
     if (!SQ) return { x: 0, y: 0 };
-    const cw = Math.min(252, W - 16);
+    const cw = Math.min(300, W - 16);
     const x = SQ.x + 18 + cw > W - 8 ? SQ.x - 18 - cw : SQ.x + 18;
-    const y = SQ.y + 18 + cardH > H - 8 ? SQ.y - 18 - cardH : SQ.y + 18;
+    // Keep the card on the same side of the plane when the source notes expand.
+    const y = SQ.y > H / 2 ? SQ.y - 18 - cardH : SQ.y + 18;
     return { x: Math.min(Math.max(x, 8), W - 8 - cw), y: Math.min(Math.max(y, 8), H - 8 - cardH) };
   });
   const labelPos = (r) => ({ anchor: r.x > W * 0.66 ? 'end' : r.x < W * 0.34 ? 'start' : 'middle', dy: r.y < 40 ? 14 : r.y > H - 40 ? -14 : 0 });
@@ -227,7 +243,7 @@
     </svg>
     {#each shown as p (p.id)}
       {@const q = pos(p)}
-      <button class="pl" class:on={sel === p.id} style:left="{q.x}px" style:top="{q.y}px" onclick={() => pick(p)}
+      <button class="pl" class:on={sel === p.id} style:left="{q.x}px" style:top="{q.y}px" onclick={(event) => pick(p, event)}
         aria-label="Flight {p.cs}{p.route ? `, ${p.route.from.city} to ${p.route.to.city}` : ''}. Show details" aria-expanded={sel === p.id}>
         <svg viewBox="-12 -12 24 24" style:transform="rotate({p.trk}deg)" aria-hidden="true">
           <path d={PLANE} />
@@ -263,6 +279,15 @@
         <div><dt>Speed</dt><dd>{fmt(Math.round((S.kn * 1.852) / 10) * 10)} km/h</dd></div>
         <div><dt>Trip</dt><dd>{fmt(Math.round(km(R.from, R.to) / 10) * 10)} km</dd></div>
       </dl>
+      <details>
+        <summary bind:this={info}>About the flight data</summary>
+        {#if reduce}
+          <p>Positions near Trento refresh every {POLL_MS / 1000} seconds. With reduced motion on, planes stay still between updates.</p>
+        {:else}
+          <p>Each plane starts at its reported position near Trento and moves parallel to its scheduled route at {SPEED}× speed.</p>
+        {/if}
+        <p>Positions from <a href="https://adsb.lol/">adsb.lol</a> (<a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>), routes from <a href="https://www.adsbdb.com/">adsbdb</a>.</p>
+      </details>
     </div>
   {/if}
 </div>
@@ -285,6 +310,7 @@
   @keyframes in { from { opacity: 0; } }
 
   .card { position: absolute; pointer-events: auto; width: min(300px, calc(100% - 16px)); box-sizing: border-box; padding: 14px 18px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 18px 36px -20px rgba(26, 25, 22, 0.45); color: var(--ink-2); }
+  .card { max-height: calc(100% - 16px); overflow: auto; }
   .card p { margin: 0; }
   .who { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
   .airline { font-size: 15px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -307,7 +333,10 @@
   .facts { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; margin: 0; padding-top: 12px; border-top: 1px solid var(--line-soft); }
   .facts dt { font-family: var(--mono); font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--faint); }
   .facts dd { margin: 2px 0 0; font-size: 15px; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
-  /* the data sources are credited in the footer colophon (adsb.lol's ODbL licence asks for it) */
+  details { margin-top: 8px; color: var(--muted); font-size: 14px; line-height: 1.4; }
+  summary { cursor: pointer; padding-block: 4px; }
+  summary:hover { color: var(--ink); }
+  .card details p { margin-top: 8px; }
 
   @media (prefers-reduced-motion: reduce) { .pl { animation: none; } }
 </style>

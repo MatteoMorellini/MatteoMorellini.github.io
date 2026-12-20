@@ -1,21 +1,28 @@
 ---
-import Mark from './Mark.astro';
+const base = import.meta.env.BASE_URL;
+const home = Astro.url.pathname === base;
 ---
-<footer class="footer wrap">
-  <div class="cols">
-    <div class="col who">
-      <span class="name"><Mark />Matteo Morellini</span>
-      <span>Trento, Italy · <span class="num" data-local-time>CET</span> local time</span>
-    </div>
-    <div class="col">
-      <span class="label">Elsewhere</span>
+<footer class:list={['footer', 'wrap', { home }]}>
+  <div class="closing">
+    {home && (
+      <>
+        <img src={`${base}about/matteo-morellini.webp`} alt="" width="320" height="410" loading="lazy" />
+        <div class="identity">
+          <h2>Matteo Morellini</h2>
+          <div class="location">Trento, Italy<span class="num" data-local-time></span></div>
+        </div>
+        <div class="story">
+          <p>I started working with brain scans in Milan. Somewhere between Pavia and Trento, I became more interested in what goes on inside the models themselves.</p>
+          <a class="label" href={`${base}about/`}>Walk the road →</a>
+        </div>
+      </>
+    )}
+    <nav aria-label="CV and profiles">
+      <a class="u" href={`${base}matteo-morellini-cv.pdf`} download aria-label="Download my CV (PDF)">CV ↓</a>
+      <a class="u" href="https://scholar.google.com/citations?user=3s5eVHYAAAAJ&hl=it">Google Scholar ↗</a>
       <a class="u" href="https://github.com/MatteoMorellini">GitHub ↗</a>
       <a class="u" href="https://linkedin.com/in/matteomorellini">LinkedIn ↗</a>
-    </div>
-    <div class="col wide">
-      <span class="label">Colophon</span>
-      <span>Set in Instrument Serif, Newsreader and Geist Mono, with Caveat for the notes on the About page. Built with Astro and Svelte. The logo is a tiny grid of attention heads, one of them carrying a shortcut. The flights on the homepage are real, flying in the direction of their scheduled route, ten times faster: positions from adsb.lol (ODbL), routes from adsbdb.</span>
-    </div>
+    </nav>
   </div>
   <div class="base label">
     <span>© {new Date().getFullYear()} Matteo Morellini</span>
@@ -23,23 +30,51 @@ import Mark from './Mark.astro';
   </div>
 </footer>
 <script>
-  const el = document.querySelector('[data-local-time]');
-  const tick = () => {
-    if (el) el.textContent = new Date().toLocaleTimeString('en-GB', { timeZone: 'Europe/Rome', hour: '2-digit', minute: '2-digit' });
-  };
-  tick();
-  setInterval(tick, 30_000);
+  const clock = document.querySelector('[data-local-time]');
+  if (clock) {
+    const time = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Rome', hour: '2-digit', minute: '2-digit' });
+    const tick = () => { clock.textContent = ` · ${time.format(new Date())}`; };
+    tick();
+    setInterval(tick, 30_000);
+  }
 </script>
 <style>
-  .footer { margin-top: 96px; padding-top: 32px; padding-bottom: 48px; border-top: 1px solid var(--line); font-size: 15px; line-height: 1.6; color: var(--muted); }
-  .footer::before { content: none; }
-  .cols { display: flex; flex-wrap: wrap; gap: 32px 56px; }
-  .col { flex: 1 1 160px; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
-  .col.who { flex: 1 1 240px; gap: 6px; }
-  .col.wide { flex: 2 1 320px; }
-  .col .label { font-size: 11px; margin-bottom: 6px; }
-  .col a { color: var(--ink); }
-  .name { display: flex; align-items: center; gap: 10px; font-family: var(--display); font-size: 24px; color: var(--ink); }
-  .base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 40px; font-size: 11px; }
-  .base a { color: var(--muted); }
+  .footer { margin-top: 72px; border-top: 1px solid var(--line); }
+  .closing { padding-block: 24px; }
+  .home .closing {
+    display: grid;
+    grid-template-columns: clamp(132px, 13vw, 156px) 1fr max-content;
+    grid-template-areas: "portrait identity links" "portrait story links";
+    gap: 16px clamp(32px, 5vw, 72px);
+    padding-block: 40px;
+  }
+  img { grid-area: portrait; width: 100%; height: auto; align-self: center; }
+  .identity { grid-area: identity; align-self: end; }
+  h2 { font: 400 clamp(36px, 4vw, 48px)/1.05 var(--display); margin: 0; letter-spacing: -0.015em; }
+  .location { color: var(--muted); font-size: 16px; margin-top: 6px; }
+  .story { grid-area: story; }
+  .story p { max-width: 54ch; margin: 0 0 14px; font-size: 20px; line-height: 1.45; color: var(--ink-2); }
+  .story a { display: inline-block; color: var(--blue); padding-block: 4px; }
+  nav { display: flex; flex-wrap: wrap; gap: 6px 28px; color: var(--ink); }
+  .home nav { grid-area: links; }
+  nav a { white-space: nowrap; }
+  .base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; border-top: 1px solid var(--line); padding-block: 24px 36px; font-size: 11px; }
+  @media (min-width: 761px) {
+    .home nav { flex-direction: column; align-items: flex-start; align-self: center; font-size: 20px; }
+  }
+  @media (max-width: 760px) {
+    .home .closing {
+      grid-template-columns: clamp(76px, 21vw, 108px) 1fr;
+      grid-template-areas: "portrait identity" "story story" "links links";
+      gap: 20px;
+      padding-block: 28px;
+    }
+    .identity { align-self: center; }
+    .story p { font-size: 18px; margin-bottom: 10px; }
+    h2 { font-size: clamp(30px, 9.5vw, 36px); }
+  }
+  @media (max-width: 499px) {
+    nav { display: grid; grid-template-columns: repeat(2, max-content); gap: 8px 32px; justify-items: start; }
+    .base { column-gap: 6px; letter-spacing: 0.04em; }
+  }
 </style>
