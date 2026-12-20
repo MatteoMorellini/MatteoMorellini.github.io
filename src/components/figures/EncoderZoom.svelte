@@ -5,10 +5,10 @@
   // mean ablation of Sec. 3 of the paper, that WεFix analyses the heads of the last four layers, and the
   // example of the paper's Fig. 1 (layer 21, head 11: reads "lake", writes "waterbird").
   // Illustrative: every matrix entry, attention weight, singular value, coefficient and margin.
-  // Each level is drawn in CSS pixels from the measured width; moving between levels scales the view
-  // about the clicked element, so the next level grows out of it.
-  import { onMount, tick } from 'svelte';
-  import { cubicInOut } from 'svelte/easing';
+  // Each level is drawn in CSS pixels from the measured width. Moving between two levels is one continuous move,
+  // never a cross-fade: see encoder/morph.js.
+  import { onDestroy, tick } from 'svelte';
+  import { createMove } from './encoder/morph.js';
   import EzEncoder from './encoder/EzEncoder.svelte';
   import EzLayer from './encoder/EzLayer.svelte';
   import EzHead from './encoder/EzHead.svelte';
@@ -17,88 +17,79 @@
 
   const LEVELS = ['Encoder', 'Layer 21', 'Head 11', 'Components', 'One component'];
   const VIEWS = [EzEncoder, EzLayer, EzHead, EzSvd, EzComponent];
-  const DUR = 900;
+  const DUR = [2600, 2300, 2000, 2300]; // ms from level i to level i + 1
+  const BACK = 1.3; // zooming out goes over known ground: a little quicker
 
-  let level = $state(0);
+  let level = $state(0); // where the figure is, or is heading
+  let shown = $state([0]); // the levels in the page: one at rest, two during a move
+  let faded = $state(false); // reduced motion: the new level fades in on its own
   let w = $state(0);
-  let stage;
-  let root;
-  let reduced = false;
-  // where each level's zoom target sits in the stage, measured while the level is shown
-  const measured = {};
-  // the zoom in progress: fixed point (px), scale of the child inside its parent, direction
-  let fx = { x: 0, y: 0, s: 0, d: 1 };
+  let root, stage;
+  let mid = $state(), over = $state(), head = $state();
+  let at = 0; // the last level reached
+  let running = false, frame = 0, cut = false;
 
-  const narrow = $derived(w > 0 && w < 620);
-  const stageH = $derived(narrow ? 690 : Math.round(Math.max(470, Math.min(560, w * 0.5))));
+  // the wide layout needs about 940 px; below that the levels are stacked, in a column of at most 460 px
+  const narrow = $derived(w > 0 && w < 940);
+  const sw = $derived(narrow ? Math.min(w, 460) : w); // the width of the stage
+  const stageH = $derived(narrow ? 690 : Math.round(Math.max(540, Math.min(560, w * 0.5))));
 
-  onMount(() => {
-    reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  });
-
-  // forget measurements when the width changes; they are taken again on the next level shown
-  $effect(() => {
-    w;
-    for (const k in measured) delete measured[k];
-    tick().then(() => measure());
-  });
-
-  function measure() {
-    const t = stage?.querySelector(`.layer[data-lv="${level}"] .zt`);
-    if (!t) return;
-    const s = stage.getBoundingClientRect(), r = t.getBoundingClientRect();
-    if (!r.width || !s.width) return;
-    measured[level] = { x: r.left - s.left, y: r.top - s.top, w: r.width, h: r.height, W: s.width, H: s.height };
-  }
-
-  // the scaling that maps the full stage onto the target rectangle, written as a scale about a fixed point
-  function setZoom(m, d) {
-    if (!m) { fx = { x: w / 2, y: stageH / 2, s: 0.25, d }; return; }
-    const s = Math.min(0.6, Math.max(0.03, Math.max(m.w / m.W, m.h / m.H)));
-    const cx = m.x + m.w / 2, cy = m.y + m.h / 2;
-    fx = { x: (cx - (s * m.W) / 2) / (1 - s), y: (cy - (s * m.H) / 2) / (1 - s), s, d };
-  }
+  const layer = (l) => stage.querySelector(`.layer[data-lv="${l}"]`);
+  onDestroy(() => { cut = true; if (frame) cancelAnimationFrame(frame); });
+  // the levels are redrawn when the width changes: finish a move at once rather than play it on old positions
+  $effect(() => { sw; return () => { if (running) cut = true; }; });
 
   function go(l) {
     if (l === level || l < 0 || l > 4) return;
-    if (l > level) { measure(); setZoom(measured[level], 1); }
-    else setZoom(measured[l], -1);
-    // the focused target leaves with its level: move focus to the new level's target, or to the figure
-    const refocus = stage?.contains(document.activeElement);
+    // the focused target leaves with its level: keep the focus in the figure, then give it to the new target
+    const refocus = stage.contains(document.activeElement);
+    if (refocus) root.focus({ preventScroll: true });
     level = l;
-    if (refocus) tick().then(() => (stage.querySelector(`.layer[data-lv="${l}"] .zt`) ?? root)?.focus({ preventScroll: true }));
+    if (!running) run(refocus);
   }
 
-  const clamp = (v) => Math.max(0, Math.min(1, v));
-  // incoming level: grows out of the target (in) or shrinks down from a close-up (out)
-  function zin(node) {
-    const { x, y, s, d } = fx;
-    node.style.transformOrigin = `${x}px ${y}px`;
-    if (reduced) return { duration: 200, css: (t) => `opacity: ${t}` };
-    return {
-      duration: DUR,
-      css: (t) => {
-        const e = cubicInOut(t);
-        const k = d > 0 ? Math.pow(s, 1 - e) : Math.pow(s, -(1 - e));
-        const o = d > 0 ? clamp(t * 2.4 - 0.35) : clamp(t * 1.8 - 0.2);
-        return `transform: scale(${k}); opacity: ${o};`;
-      },
-    };
-  }
-  // outgoing level: the camera flies into the target (in) or pulls back out of it (out)
-  function zout(node) {
-    const { x, y, s, d } = fx;
-    node.style.transformOrigin = `${x}px ${y}px`;
-    if (reduced) return { duration: 200, css: (t) => `opacity: ${t}` };
-    return {
-      duration: DUR,
-      css: (t) => {
-        const u = 1 - t, e = cubicInOut(u);
-        const k = d > 0 ? Math.pow(s, -e) : Math.pow(s, e);
-        const o = d > 0 ? clamp(1 - (u - 0.3) / 0.35) : clamp(1 - u * 2.2);
-        return `transform: scale(${k}); opacity: ${o};`;
-      },
-    };
+  async function run(refocus) {
+    running = true;
+    let pace = 1; // several levels at once: each move is quicker
+    while (at !== level) {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        faded = true;
+        at = level;
+        shown = [at];
+        await tick();
+        break;
+      }
+      faded = false;
+      const a = level > at ? at : at - 1;
+      let p = at === a ? 0 : 1;
+      cut = false;
+      shown = [a, a + 1];
+      // twice: the levels measure their header once they are in the page
+      await tick();
+      await tick();
+      const move = createMove(a, { stage, parent: layer(a), child: layer(a + 1), mid, over, head, vertical: narrow });
+      move.render(p);
+      await new Promise((done) => {
+        let last = 0;
+        const step = (now) => {
+          const dt = last ? Math.min(40, now - last) : 0;
+          last = now;
+          const dir = level > a ? 1 : -1; // the goal may change on the way: the move then turns round
+          pace = Math.max(pace, Math.min(4, Math.abs(level - (a + 0.5)) + 0.5));
+          p = cut ? (dir > 0 ? 1 : 0) : Math.max(0, Math.min(1, p + (dir * pace * (dir < 0 ? BACK : 1) * dt) / DUR[a]));
+          if (p === (dir > 0 ? 1 : 0)) { frame = 0; done(); return; }
+          move.render(p);
+          frame = requestAnimationFrame(step);
+        };
+        frame = requestAnimationFrame(step);
+      });
+      move.destroy();
+      at = p === 1 ? a + 1 : a;
+      shown = [at];
+      await tick();
+    }
+    running = false;
+    if (refocus && document.activeElement === root) (layer(at)?.querySelector('.zt') ?? root).focus({ preventScroll: true });
   }
 
   function onkey(e) {
@@ -130,18 +121,21 @@
   <nav class="crumbs" aria-label="Zoom level">
     {#each LEVELS as l, i}
       {#if i > 0}<span class="sep" aria-hidden="true">›</span>{/if}
-      <button class:on={i === level} aria-current={i === level ? 'step' : undefined} disabled={i > level + 1} onclick={() => go(i)}>{l}</button>
+      <button class:on={i === level} aria-current={i === level ? 'step' : undefined} onclick={() => go(i)}>{l}</button>
     {/each}
   </nav>
 
-  <div class="stage" bind:this={stage} style:height="{stageH}px">
+  <div class="stage" bind:this={stage} style:height="{stageH}px" style:width={sw ? `${sw}px` : undefined}>
     {#if w > 0}
-      {#each [level] as lv (lv)}
+      {#each shown as lv (lv)}
         {@const View = VIEWS[lv]}
-        <div class="layer" data-lv={lv} in:zin out:zout onintroend={measure}>
-          <View {w} h={stageH} {narrow} zoom={() => go(lv + 1)} />
+        <div class="layer" class:new={shown.length > 1 && lv === shown[1]} class:faded data-lv={lv} inert={shown.length > 1}>
+          <View w={sw} h={stageH} {narrow} zoom={() => go(lv + 1)} />
         </div>
       {/each}
+      <svg class="ov mid" bind:this={mid} width={sw} height={stageH} aria-hidden="true"></svg>
+      <svg class="ov over" bind:this={over} width={sw} height={stageH} aria-hidden="true"></svg>
+      <div class="ov head" bind:this={head} aria-hidden="true"></div>
     {/if}
   </div>
 
@@ -158,11 +152,19 @@
   .ez { user-select: none; -webkit-user-select: none; }
   .crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-bottom: 12px; }
   .crumbs button { border: 0; background: none; padding: 4px 2px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
-  .crumbs button:disabled { color: var(--line); cursor: default; }
+  .crumbs button:hover { color: var(--ink); }
   .crumbs button.on { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
   .sep { color: var(--faint); font-size: 12px; }
-  .stage { position: relative; overflow: hidden; border-radius: 14px; background: var(--bg); }
-  .layer { position: absolute; inset: 0; will-change: transform, opacity; }
+  .stage { position: relative; margin: 0 auto; overflow: hidden; border-radius: 14px; background: var(--bg); }
+  .layer { position: absolute; inset: 0; }
+  /* during a move, from back to front: the old level, the opening, the new level, the travelling objects, the old header */
+  .ov { position: absolute; inset: 0; pointer-events: none; }
+  .mid { z-index: 1; }
+  .layer.new { z-index: 2; }
+  .over { z-index: 3; }
+  .head { z-index: 4; }
+  .layer.faded { animation: ez-in 0.2s; }
+  @keyframes ez-in { from { opacity: 0; } }
 
   .foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
   .nav { border: 1px solid var(--ink); border-radius: 999px; background: transparent; padding: 9px 16px; min-height: 40px; font-family: var(--mono); font-size: 12px; }

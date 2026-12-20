@@ -83,7 +83,7 @@
     const y0 = ty + 38, y1 = y0 + 24 * 5.5;
     const p = (y1 - y0) / 24;
     const R = Math.min(50, (w - 170) / 2);
-    return { cx, img, ty, y0, y1, p, R, ecx: Math.round(w / 2 - 10), ecy: y1 + 78 + R };
+    return { cx, img, ty, y0, y1, p, R, ecx: Math.round(w / 2 - 10), ecy: y1 + 92 + R };
   });
   const NNL = 7, NLS = 8;
   const laneX = (i) => N.cx - ((NNL - 1) / 2) * NLS + i * NLS;
@@ -120,7 +120,7 @@
 <div class="lvl">
   <div class="hd" bind:clientHeight={hdH}>
     <span class="h">CLIP ViT‑L/14 image encoder</span>
-    <span class="sub">{narrow ? 'Tap' : 'Click'} layer 21. The image becomes 257 tokens; 24 residual layers rewrite them; the class token, projected by <i>P</i> onto the unit sphere, decides the class.</span>
+    <span class="sub">{narrow ? 'Tap' : 'Click'} layer 21. The image becomes 257 tokens; 24 residual layers rewrite them; the class token, projected by <i>P</i> and normalised onto the unit sphere, decides the class.</span>
   </div>
 
   {#if !narrow}
@@ -157,7 +157,7 @@
 
       <!-- the residual stream: 257 token vectors of width 1024 (nine lanes drawn) -->
       {#each Array(NL) as _, i}
-        <path d="M{G.cx0 + 22} {laneY(i)} H{i === 0 ? G.xb1 + G.bw + 26 : G.xb1 + G.bw + 6}" class="lane" class:cls={i === 0} />
+        <path d="M{G.cx0 + 22} {laneY(i)} H{i === 0 ? G.xb1 + G.bw + 26 : G.xb1 + G.bw + 6}" class="lane" class:cls={i === 0} data-m="lane" />
       {/each}
       <path d="M{G.cx0 + 22} {laneY(0)} H{G.xb1 + G.bw + 26}" class="lane cls flow" />
       <rect x={G.xs + 36} y={laneY(0) - 9} width="14" height={(NL - 1) * LS + 18} rx="4" class="op" />
@@ -166,8 +166,8 @@
       <text x={G.xs + 30} y={laneY(0) - 17} class="cap">257 × 1024</text>
 
       <!-- 24 residual layers; WεFix analyses the heads of the last four -->
-      <path d="M{G.xb0 + 20 * G.p - 3} {laneY(0) - 22} V{laneY(0) - 28} H{G.xb0 + 23 * G.p + G.bw + 3} V{laneY(0) - 22}" class="brk" />
-      <text x={G.xb0 + 21.5 * G.p + G.bw / 2} y={laneY(0) - 36} class="cap blue" text-anchor="middle">analysed by <tspan class="nocase">WεFix</tspan></text>
+      <path d="M{G.xb0 + 20 * G.p - 3} {laneY(0) - 22} V{laneY(0) - 28} H{G.xb0 + 23 * G.p + G.bw + 3} V{laneY(0) - 22}" class="brk" data-x />
+      <text x={G.xb0 + 21.5 * G.p + G.bw / 2} y={laneY(0) - 36} class="cap blue" text-anchor="middle" data-x>analysed by <tspan class="nocase">WεFix</tspan></text>
       {#each Array(24) as _, i}
         {@const x = G.xb0 + i * G.p}
         {#if i === TARGET}
@@ -184,16 +184,16 @@
         {/if}
       {/each}
       {#each [0, 11, 20, 23] as i}
-        <text x={G.xb0 + i * G.p + G.bw / 2} y={laneY(NL - 1) + 30} class="cap" class:coral={i === TARGET} text-anchor="middle">{i + 1}</text>
+        <text x={G.xb0 + i * G.p + G.bw / 2} y={laneY(NL - 1) + 30} class="cap" class:coral={i === TARGET} text-anchor="middle" data-x={i === TARGET ? "" : undefined}>{i + 1}</text>
       {/each}
-      <text x={G.xb0} y={laneY(NL - 1) + 50} class="cap">24 layers of attention + MLP, each adding to the stream</text>
+      <text x={G.xb0} y={laneY(NL - 1) + 50} class="cap" data-x>24 layers of attention + MLP, each adding to the stream</text>
       <path d="M{G.xb0} {laneY(NL - 1) + 66} h18" class="lane cls" />
       <text x={G.xb0 + 24} y={laneY(NL - 1) + 69.5} class="cap">class token (CLS)</text>
       <path d="M{G.xb0 + 150} {laneY(NL - 1) + 66} h18" class="lane" />
-      <text x={G.xb0 + 174} y={laneY(NL - 1) + 69.5} class="cap">patch tokens (8 of 256 drawn)</text>
+      <text x={G.xb0 + 174} y={laneY(NL - 1) + 69.5} class="cap" data-x>patch tokens (8 of 256 drawn)</text>
       {#if hover !== null}
         {@const tx = G.xb0 + hover * G.p + G.bw / 2}
-        <g transform="translate({tx} {laneY(0) - 54})" pointer-events="none">
+        <g transform="translate({tx} {laneY(0) - 54})" pointer-events="none" data-x>
           <rect x="-34" y="-12" width="68" height="18" rx="4" class="tipbox" />
           <text y="1" class="tiptx" text-anchor="middle">layer {hover + 1}</text>
         </g>
@@ -206,15 +206,16 @@
       <rect x={xp + 34} y={laneY(0) - 18} width="38" height="36" rx="5" class="box mat" />
       <text x={xp + 53} y={laneY(0) + 5.5} class="m" text-anchor="middle">P</text>
       <text x={xp + 53} y={laneY(0) + 32} class="cap" text-anchor="middle">1024 → 768</text>
-      <path d="M{xp + 72} {laneY(0)} C{xp + 100} {laneY(0)} {S.f[0] - 60} {S.f[1]} {S.f[0] - 8} {S.f[1]}" class="arrow faint" />
+      <text x={xp + 53} y={laneY(0) + 45} class="cap" text-anchor="middle">then ÷ norm</text>
 
       <!-- the shared embedding space: the unit sphere in 768 dimensions, sketched in 3-D -->
       {@render globe(G.ecx, G.cy, G.R, true)}
+      <path d="M{xp + 72} {laneY(0)} C{xp + 100} {laneY(0)} {S.f[0] - 60} {S.f[1]} {S.f[0] - 6} {S.f[1]}" class="arrow" />
       <text x={G.ecx} y={G.cy + G.R + 28} class="cap ink" text-anchor="middle">unit sphere in 768‑d</text>
-      <text x={G.ecx} y={G.cy + G.R + 43} class="cap" text-anchor="middle">m(x) = d<tspan class="sb" dy="3">cls</tspan><tspan dy="-3" class="up">⊤</tspan><tspan dy="0"> f</tspan><tspan class="sb" dy="3">V</tspan><tspan dy="-3">(x) &gt; 0</tspan></text>
+      <text x={G.ecx} y={G.cy + G.R + 43} class="cap" text-anchor="middle">m(x) = d<tspan class="sb" dy="3">cls</tspan><tspan dy="-8" class="up">⊤</tspan><tspan dy="5">&nbsp;f</tspan><tspan class="sb" dy="3">V</tspan><tspan dy="-3">(x) &gt; 0</tspan></text>
       <text x={G.ecx} y={G.cy + G.R + 60} class="cap coral" text-anchor="middle">this landbird is called a waterbird</text>
 
-      <text x="24" y={SH - 18} class="note">A shortcut is any route by which the background, not the bird, moves f<tspan class="sb" dy="3">V</tspan><tspan dy="-3">(x) along d</tspan><tspan class="sb" dy="3">cls</tspan><tspan dy="-3">.</tspan></text>
+      <text x="24" y={SH - 18} class="note" data-x>A shortcut is any route by which the background, not the bird, moves f<tspan class="sb" dy="3">V</tspan><tspan dy="-3">(x) along d</tspan><tspan class="sb" dy="3">cls</tspan><tspan dy="-3">.</tspan></text>
     </svg>
   {:else}
     <svg width={w} height={SH} role="img" aria-label="CLIP ViT-L/14: patches become tokens, a class token is added, 24 residual layers update them; the class token is projected by P onto the unit sphere, where the class decision is made.">
@@ -246,7 +247,7 @@
       <text x={laneX(NNL - 1) + 14} y={N.ty + 19} class="cap">CLS + 256, × 1024</text>
 
       {#each Array(NNL) as _, i}
-        <path d="M{laneX(i)} {N.ty + 16} V{i === 0 ? N.y1 + 26 : N.y1 + 4}" class="lane" class:cls={i === 0} />
+        <path d="M{laneX(i)} {N.ty + 16} V{i === 0 ? N.y1 + 26 : N.y1 + 4}" class="lane" class:cls={i === 0} data-m="lane" />
       {/each}
       <path d="M{laneX(0)} {N.ty + 16} V{N.y1 + 26}" class="lane cls flow" />
       <rect x={laneX(0) - 9} y={N.y0 - 20} width={(NNL - 1) * NLS + 18} height="10" rx="3" class="op" />
@@ -264,20 +265,20 @@
         {/if}
       {/each}
       <text x={laneX(0) - 18} y={N.y0 + N.p * 0.5} class="cap" text-anchor="end">layer 1</text>
-      <text x={laneX(0) - 18} y={N.y0 + TARGET * N.p + N.p * 0.5} class="cap coral" text-anchor="end">21</text>
+      <text x={laneX(0) - 18} y={N.y0 + TARGET * N.p + N.p * 0.5} class="cap coral" text-anchor="end" data-x>21</text>
       <text x={laneX(0) - 18} y={N.y0 + 23 * N.p + N.p * 0.5} class="cap" text-anchor="end">24</text>
-      <path d="M{laneX(NNL - 1) + 16} {N.y0 + TARGET * N.p} h4 V{N.y0 + 23 * N.p + N.p * 0.62} h-4" class="brk" />
-      <text x={laneX(NNL - 1) + 26} y={N.y0 + 21.2 * N.p} class="cap blue">analysed</text>
-      <text x={laneX(NNL - 1) + 26} y={N.y0 + 21.2 * N.p + 13} class="cap blue">by <tspan class="nocase">WεFix</tspan></text>
+      <path d="M{laneX(NNL - 1) + 16} {N.y0 + TARGET * N.p} h4 V{N.y0 + 23 * N.p + N.p * 0.62} h-4" class="brk" data-x />
+      <text x={laneX(NNL - 1) + 26} y={N.y0 + 21.2 * N.p} class="cap blue" data-x>analysed</text>
+      <text x={laneX(NNL - 1) + 26} y={N.y0 + 21.2 * N.p + 13} class="cap blue" data-x>by <tspan class="nocase">WεFix</tspan></text>
 
       <rect x={laneX(0) - 9} y={N.y1 + 28} width="18" height="10" rx="3" class="op" />
       <text x={laneX(0) - 16} y={N.y1 + 37} class="cap" text-anchor="end">ln_post</text>
       <rect x={laneX(0) - 15} y={N.y1 + 46} width="30" height="26" rx="4" class="box mat" />
       <text x={laneX(0)} y={N.y1 + 64} class="m sm" text-anchor="middle">P</text>
       <text x={laneX(0) - 22} y={N.y1 + 63} class="cap" text-anchor="end">1024 → 768</text>
-      <path d="M{laneX(0)} {N.y1 + 73} C{laneX(0)} {N.y1 + 96} {S.f[0]} {S.f[1] - 40} {S.f[0]} {S.f[1] - 8}" class="arrow faint" />
-
+      <text x={laneX(0) - 22} y={N.y1 + 76} class="cap" text-anchor="end">÷ norm</text>
       {@render globe(N.ecx, N.ecy, N.R, false)}
+      <path d="M{laneX(0)} {N.y1 + 72} C{laneX(0)} {N.y1 + 92} {S.f[0]} {S.f[1] - 34} {S.f[0]} {S.f[1] - 6}" class="arrow" />
       <text x={N.ecx} y={N.ecy + N.R + 24} class="cap ink" text-anchor="middle">unit sphere in 768‑d</text>
       <text x={N.ecx} y={N.ecy + N.R + 39} class="cap coral" text-anchor="middle">m(x) &gt; 0: called a waterbird</text>
     </svg>

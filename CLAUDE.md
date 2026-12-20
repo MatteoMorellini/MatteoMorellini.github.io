@@ -80,6 +80,12 @@ file records the decisions and preferences behind it, so new work stays consiste
   plus per-step timings and real misidentifications from its `results/benchmark_*_500songs.json`).
 - Size figures in CSS pixels (`bind:clientWidth`), not by scaling a fixed viewBox to the column:
   a figure should fit in one screen at 1280 × 800, with 10–12 px labels.
+- Fig. 2 of the WεFix page (`EncoderZoom.svelte`) never cross-fades two levels; the owner asked for seamless
+  moves. The clicked element opens into the next level, the objects both levels share travel to their new place,
+  and the rest is built around them (`encoder/morph.js`; `data-m`, `data-in` and `data-x` mark the parts). The OV
+  matrix and its vectors come from `encoder/ov.js`, so they are the same objects in every level, and head 11’s
+  pattern comes from `encoder/attention.js`. Keep it that way. Below 940 px of figure width it stacks into one
+  column of at most 460 px.
 - `ResultsExplorer.svelte` is unused, kept from an earlier version of Fig. 4.
 
 ## Pages
