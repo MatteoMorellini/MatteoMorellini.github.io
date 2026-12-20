@@ -1,5 +1,5 @@
 ---
-import Thumb from './Thumb.astro';
+import LiveThumb from './figures/LiveThumb.svelte';
 import { keepHyphens } from '../lib/text';
 interface Props { project: { slug: string; title: string; blurb: string; metric: string; thumb: any }; index: number; total: number }
 const { project, index, total } = Astro.props;
@@ -7,7 +7,7 @@ const href = `${import.meta.env.BASE_URL}projects/${project.slug}/`;
 const pad = (n: number) => String(n).padStart(2, '0');
 ---
 <a class="card" href={href}>
-  <div class="art"><Thumb kind={project.thumb} /></div>
+  <div class="art"><LiveThumb kind={project.thumb} client:visible={{ rootMargin: '300px' }} /></div>
   <div class="body">
     <div class="meta label"><span>{pad(index)} / {pad(total)}</span><span class="arr">→</span></div>
     <h3 data-vt={href} set:html={keepHyphens(project.title)} />
