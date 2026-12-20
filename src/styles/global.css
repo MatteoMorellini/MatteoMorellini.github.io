@@ -107,6 +107,9 @@ a:hover { color: var(--blue-dark); }
 ::view-transition-old(title) { animation-duration: 0.25s; }
 html.vt-arrived .in { animation: none; }
 
+/* a length that can ease, for Fig. 0's lens (HeroShortcut.svelte) */
+@property --r { syntax: '<length>'; inherits: false; initial-value: 0px; }
+
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

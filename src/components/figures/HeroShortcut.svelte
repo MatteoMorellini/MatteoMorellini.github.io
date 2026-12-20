@@ -5,6 +5,8 @@
   // the other photos (Waterbirds test images from Fig. 6); the words (the first four of Table 14, for the backbone and method each
   // photo comes from); the accuracy line (Table 1).
   // Illustrative: eight layers, one component per word, where they sit, the axis, and the outcome of the Fig. 6 photos.
+  // The lens: on the two paper images the photo shows plain, and a lens over it reveals the paper's gradient map of
+  // the unedited model (after the edit, the edited one). The Fig. 6 photos have no map, so no lens.
   import { onMount, untrack } from 'svelte';
   import { fade } from 'svelte/transition';
   import { Tween } from 'svelte/motion';
@@ -13,8 +15,8 @@
   const BASE = import.meta.env.BASE_URL;
   // at: where the image sits between landbird (0) and waterbird (1), before and after the edit
   const EXAMPLES = [
-    { truth: 'landbird', paper: true, title: 'A landbird, pasted on open water', img: 'wefix/minority-1-base.jpg', fix: 'wefix/minority-1-fix.jpg', words: ['swimming', 'flooded', 'drowning', 'flooding'], why: 'water', at: [0.73, 0.21] },
-    { truth: 'waterbird', paper: true, title: 'A waterbird, pasted on a pine forest', img: 'wefix/minority-2-base.jpg', fix: 'wefix/minority-2-fix.jpg', words: ['hedge', 'ivy', 'trees', 'tree'], why: 'trees', at: [0.3, 0.78] },
+    { truth: 'landbird', paper: true, title: 'A landbird, pasted on open water', photo: 'wefix/minority-1-photo.jpg', img: 'wefix/minority-1-base.jpg', fix: 'wefix/minority-1-fix.jpg', tour: [[0.1, 0.86], [0.5, 0.8], [0.9, 0.86], [0.86, 0.22]], words: ['swimming', 'flooded', 'drowning', 'flooding'], why: 'water', at: [0.73, 0.21] },
+    { truth: 'waterbird', paper: true, title: 'A waterbird, pasted on a pine forest', photo: 'wefix/minority-2-photo.jpg', img: 'wefix/minority-2-base.jpg', fix: 'wefix/minority-2-fix.jpg', tour: [[0.2, 0.75], [0.22, 0.5], [0.5, 0.38]], words: ['hedge', 'ivy', 'trees', 'tree'], why: 'trees', at: [0.3, 0.78] },
     { truth: 'waterbird', title: 'A puffin, on a flowering bush', img: 'hero/puffin-flowers.jpg', words: ['ivy', 'oak', 'vines', 'vine'], why: 'leaves', at: [0.23, 0.82] },
     { truth: 'landbird', title: 'A warbler, by a harbour', img: 'hero/warbler-harbour.jpg', words: ['hms', 'dolphins', 'uss', 'drowning'], why: 'harbour', at: [0.73, 0.2] },
     { truth: 'waterbird', title: 'A guillemot, in an autumn forest', img: 'hero/guillemot-leaves.jpg', words: ['hedge', 'ivy', 'trees', 'tree'], why: 'forest', at: [0.29, 0.79] },
@@ -32,8 +34,20 @@
   let scanning = $state(false);
   const scan = new Tween(0, { duration: SWEEP, easing: linear });
   let w = $state(0);
-  let timers = [], reduce = false;
-  onMount(() => { reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; return clear; });
+  let timers = [], reduce = false, touch = $state(false);
+  let fig = $state(null);
+  onMount(() => {
+    reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    touch = matchMedia('(hover: none)').matches;
+    // the first time the figure is in view, the lens shows itself once
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      timers.push(setTimeout(tour, 1400));
+    }, { threshold: 0.6 });
+    io.observe(fig);
+    return () => { io.disconnect(); clear(); stopTour(); };
+  });
 
   const E = $derived(EXAMPLES[ex]);
   const wrong = $derived(E.truth === 'landbird' ? 'waterbird' : 'landbird');
@@ -47,10 +61,58 @@
   const right = $derived(says === E.truth);
 
   function clear() { timers.forEach(clearTimeout); timers = []; busy = false; scanning = false; }
+
+  // ---- the lens: x, y in the photo's pixels; open while a mouse is over the photo. A tap or click (or Enter)
+  // shows the whole map, since on a phone a finger would hide a lens; so do the edit and its result
+  let lx = $state(0), ly = $state(0), lensOn = $state(false), peek = $state(false), touring = $state(false);
+  let raf, toured = false;
+  const full = $derived(!!E.photo && (peek || busy || all));
+  const lensR = $derived(full ? P * 1.5 : lensOn ? (small ? 30 : 40) : 0);
+  // the lens glides toward the pointer rather than snapping to it; it opens where the pointer enters
+  let tx = 0, ty = 0, glide = null;
+  function chase() {
+    lx += (tx - lx) * 0.28; ly += (ty - ly) * 0.28;
+    if (Math.abs(tx - lx) + Math.abs(ty - ly) > 0.4) glide = requestAnimationFrame(chase);
+    else { lx = tx; ly = ty; glide = null; }
+  }
+  function lensMove(e) {
+    if (e.pointerType === 'touch') return;
+    stopTour();
+    const r = e.currentTarget.getBoundingClientRect();
+    tx = Math.max(0, Math.min(P, e.clientX - r.left));
+    ty = Math.max(0, Math.min(P, e.clientY - r.top));
+    if (!lensOn || reduce) { lx = tx; ly = ty; }
+    else if (!glide) glide = requestAnimationFrame(chase);
+    lensOn = true;
+  }
+  function lensLeave(e) { if (e.pointerType !== 'touch') lensOn = false; }
+  function togglePeek() { stopTour(); if (!lensOn) lx = ly = P / 2; peek = !peek; }
+  function tour() {
+    if (toured || reduce || !E.tour || lensOn || busy || all) return;
+    toured = touring = lensOn = true;
+    const pts = E.tour.map(([x, y]) => [x * P, y * P]);
+    const seg = pts.slice(1).map((q, i) => Math.hypot(q[0] - pts[i][0], q[1] - pts[i][1]));
+    const total = seg.reduce((a, b) => a + b, 0), T = 2800, t0 = performance.now();
+    [lx, ly] = pts[0];
+    const step = (now) => {
+      const t = Math.min(1, (now - t0) / T);
+      let d = cubicInOut(t) * total, i = 0;
+      while (i < seg.length - 1 && d > seg[i]) d -= seg[i++];
+      const f = seg[i] ? d / seg[i] : 0;
+      lx = pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f;
+      ly = pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f;
+      if (t < 1) raf = requestAnimationFrame(step);
+      else timers.push(setTimeout(() => { if (touring) { touring = lensOn = false; } }, 500));
+    };
+    raf = requestAnimationFrame(step);
+  }
+  function stopTour() { if (touring) { cancelAnimationFrame(raf); touring = false; } }
   function toggle(i) { clear(); cut[i] = !cut[i]; }
   function edit() {
     clear();
-    if (all) { cut = cut.map(() => false); return; }
+    stopTour();
+    if (!lensOn) { lx = ly = P / 2; }
+    if (all) { cut = cut.map(() => false); peek = false; return; }
     if (reduce) { cut = cut.map(() => true); return; }
     // the search sweeps the last four layers, and each component is reset as it is found
     busy = scanning = true;
@@ -59,7 +121,7 @@
       timers.push(setTimeout(() => (cut[i] = true), ((cx(i) - bx0) / (bx1 - bx0)) * SWEEP)));
     timers.push(setTimeout(() => (scanning = busy = false), SWEEP + 150));
   }
-  function next() { clear(); cut = cut.map(() => false); hover = null; ex = (ex + 1) % EXAMPLES.length; }
+  function next() { clear(); stopTour(); cut = cut.map(() => false); hover = null; lensOn = peek = false; ex = (ex + 1) % EXAMPLES.length; }
 
   // ---- geometry, in CSS pixels
   const small = $derived(w < 360);
@@ -78,7 +140,7 @@
   const wire = (i) => `M${cx(i)} ${wy(i)} V${P + 4} C${cx(i)} ${P + 48} ${mx} ${AY - 56} ${mx} ${AY - 11}`;
 </script>
 
-<figure class="hs">
+<figure class="hs" bind:this={fig}>
   <div class="card">
     <div class="hd">
       <span class="h">{E.title}</span>
@@ -94,24 +156,32 @@
 
     <div class="draw" bind:clientWidth={w} style:height="{H}px">
       {#if w}
-        <div class="photo" style:width="{P}px" style:height="{P}px">
+        <div class="photo" class:lensing={lensOn && !full} style:width="{P}px" style:height="{P}px">
           {#key ex}
             <div class="im" in:fade={{ duration: reduce ? 0 : 350 }}>
-              <img src={BASE + E.img} alt={E.paper ? `Gradient map of unedited CLIP: ${E.title}` : E.title} />
-              {#if E.fix}<img src={BASE + E.fix} alt="" class="fix" class:on={all} />{/if}
+              <img src={BASE + (E.photo ?? E.img)} alt={E.title} />
+              {#if E.photo}
+                <div class="lens" class:full style:--x="{lx}px" style:--y="{ly}px" style:--r="{lensR}px">
+                  <img src={BASE + E.img} alt="" class="map" />
+                  <img src={BASE + E.fix} alt="" class="map fix" class:on={all} />
+                </div>
+                <div class="ring" class:hide={full || !lensOn} style:--x="{lx}px" style:--y="{ly}px" style:--r="{lensR}px"></div>
+              {/if}
             </div>
           {/key}
         </div>
-        <svg width={w} height={H} role="group" aria-label="The image enters CLIP's layers; WεFix searches the last ones and finds four components that read the background and push the decision. Press a word to reset its component.">
+        <!-- data-ev-gate: where a line from the homepage lede turns up toward the components, in the drawing's
+             coordinates: right of the photo, in the clear band between its caption and "the bird alone" -->
+        <svg width={w} height={H} data-ev-gate="components" data-gate-x={(P + sx(0) - sw / 2) / 2} data-gate-y={P + 40} role="group" aria-label="The image enters CLIP's layers; WεFix searches the last ones and finds four components that read the background and push the decision. Press a word to reset its component.">
           <!-- the encoder: the image in, a few layers, and the many components that are left alone -->
-          <rect x={bx0} y="-6" width={bx1 - bx0} height={P + 12} rx="8" class="band" />
+          <rect x={bx0} y="-6" width={Math.max(0, bx1 - bx0)} height={P + 12} rx="8" class="band" />
           <path d="M{bx0} -12 V-17 H{bx1} V-12" class="brace" />
           <text x={(bx0 + bx1) / 2} y="-24" text-anchor="middle" class="cap blue">searched by WεFix</text>
           {#each [1, 3, 5] as k}<line x1={P + 8} x2={sx(LAYERS - 1)} y1={row(k)} y2={row(k)} class="lane" />{/each}
           {#each E.words as _, i}<line x1={cx(i)} x2={LX - 8} y1={wy(i)} y2={wy(i)} class="lead" class:off={cut[i]} class:hl={hover === i} />{/each}
           {#each { length: LAYERS } as _, l}<rect x={sx(l) - sw / 2} y="0" width={sw} height={P} rx={sw / 2} class="slab" />{/each}
           {#each { length: LAYERS } as _, l}{#each { length: ROWS } as _, k}<circle cx={sx(l)} cy={row(k)} r={small ? 1.1 : 1.4} class="other" />{/each}{/each}
-          {#if E.paper}<text x="0" y={P + 17} class="cap">gradient map</text>{/if}
+          {#if E.photo}<text x="0" y={P + 17} class="cap">gradient map · {touch ? 'tap' : 'hover'}</text>{/if}
           <line x1={bx0 + scan.current * (bx1 - bx0)} x2={bx0 + scan.current * (bx1 - bx0)} y1="-6" y2={P + 6} class="scan" class:on={scanning} />
 
           <!-- what the shortcut writes into the decision -->
@@ -124,8 +194,8 @@
             <g class="comp" class:off={cut[i]} class:hl={hover === i} role="button" tabindex="0" aria-pressed={cut[i]} aria-label="Component reading {word}: {cut[i] ? 'reset, press to restore' : 'press to reset'}"
               onclick={() => toggle(i)} onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(i); } }}
               onpointerenter={(e) => { if (e.pointerType === 'mouse') hover = i; }} onpointerleave={() => (hover = null)}>
-              <rect x={cx(i) - 12} y={wy(i) - (small ? 13.5 : 18.5)} width={w - cx(i) + 12} height={small ? 27 : 37} class="hit" />
-              <circle cx={cx(i)} cy={wy(i)} r={small ? 4.6 : 5.6} class="core" />
+              <rect x={cx(i) - 12} y={wy(i) - (small ? 13.5 : 18.5)} width={Math.max(0, w - cx(i) + 12)} height={small ? 27 : 37} class="hit" />
+              <circle cx={cx(i)} cy={wy(i)} r={small ? 4.6 : 5.6} class="core" data-ev-target="components" />
               <text x={LX} y={wy(i) + 5} class="word" in:fade={{ duration: reduce ? 0 : 300, delay: reduce ? 0 : 60 * i }}>{word}</text>
             </g>
           {/each}
@@ -140,17 +210,24 @@
           <text x={w} y={AY + 25} text-anchor="end" class="pole" class:truth={E.truth === 'waterbird'}>waterbird →</text>
           <circle cx={mx} cy={AY} r="8.5" class="marker" class:ok={right} />
         </svg>
+        {#if E.photo}
+          <!-- above the drawing, so the photo gets the pointer -->
+          <div class="lenshit" class:aiming={lensOn && !full && !touring} style:width="{P}px" style:height="{P}px" role="button" tabindex="0" aria-pressed={full}
+            aria-label="{E.title}. Show CLIP’s gradient map, which lights up the {all ? 'bird' : E.why}"
+            onpointermove={lensMove} onpointerleave={lensLeave} onclick={togglePeek}
+            onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); togglePeek(); } }}></div>
+        {/if}
       {/if}
     </div>
   </div>
 
   <div class="row">
-    <button class="go" aria-pressed={all} onclick={edit} disabled={busy}>{all ? 'Restore' : 'Edit the shortcut out'}</button>
+    <button class="go" aria-pressed={all} onclick={edit} disabled={busy} data-ev-target="result">{all ? 'Restore' : 'Edit the shortcut out'}</button>
     <button class="ghost" onclick={next}>Another image</button>
   </div>
 
   <figcaption>
-    <span class="fig">FIG. 0</span><i>A shortcut, and the edit that removes it.</i> In the paper, worst‑group accuracy rises from <b>53.2%</b> to <b>66.7%</b> on average. Images, words and the first two outcomes are the paper’s; the rest is a sketch. <a class="u" href="{BASE}research/wefix/">How it works →</a>
+    <span class="fig">FIG. 0</span><i>A shortcut, and the edit that removes it.</i> In the paper, worst‑group accuracy rises <span class="ev-t" data-ev-target="result" data-ev-noline>from <b>53.2%</b> to <b>66.7%</b></span> on average. Images, words and the first two outcomes are the paper’s; the rest is a sketch. <a class="u" href="{BASE}research/wefix/">How it works →</a>
   </figcaption>
 </figure>
 
@@ -166,6 +243,19 @@
   .im { position: absolute; inset: 0; }
   .photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .photo .fix { opacity: 0; transition: opacity 0.7s ease; } .photo .fix.on { opacity: 1; }
+  /* the lens: a circle of the gradient map, a little magnified, that follows the pointer; --r (registered in
+     global.css) eases, so it opens, closes and grows to the whole photo smoothly, while x and y follow at once */
+  .lens { position: absolute; inset: 0; pointer-events: none; clip-path: circle(var(--r) at var(--x) var(--y)); transition: --r 0.35s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .lens .map { transform-origin: var(--x) var(--y); transform: scale(1.35); transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.7s ease; }
+  .lens.full .map { transform: none; }
+  .ring { position: absolute; left: calc(var(--x) - var(--r)); top: calc(var(--y) - var(--r)); width: calc(var(--r) * 2); height: calc(var(--r) * 2); border-radius: 50%; pointer-events: none;
+    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.9), 0 0 0 1px rgba(26, 25, 22, 0.18), 0 6px 16px -6px rgba(26, 25, 22, 0.45); transition: --r 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.3s; }
+  .ring.hide { opacity: 0; }
+  .lenshit { position: absolute; left: 0; top: 0; border-radius: 10px; cursor: pointer; touch-action: manipulation; outline-offset: 3px; }
+  .lenshit.aiming { cursor: none; } /* the ring is the cursor */
+  /* while the lens is open, the rest of the photo steps back a little */
+  .im > img:first-child { transition: filter 0.35s ease; }
+  .photo.lensing .im > img:first-child { filter: saturate(0.6) brightness(0.96); }
   svg { position: absolute; inset: 0; display: block; overflow: visible; touch-action: manipulation; }
   .cap { font-family: var(--mono); font-size: 10.5px; fill: var(--muted); letter-spacing: 0.02em; transition: opacity 0.3s; }
   .cap.blue { fill: var(--blue); }
@@ -184,7 +274,13 @@
   .comp { cursor: pointer; outline: none; }
   .hit { fill: transparent; }
   .lead { stroke: var(--coral); stroke-width: 1; opacity: 0.45; transition: opacity 0.3s, stroke 0.3s; }
-  .core { fill: var(--coral); transition: fill 0.3s; }
+  .core { fill: var(--coral); transition: fill 0.3s, stroke-width 0.3s; }
+  /* evidence for a term in the homepage lede (index.astro): the components get a halo, the result the
+     site's warm-sand highlighter */
+  .core:global(.ev-on) { stroke: var(--coral-wash); stroke-width: 7px; }
+  .ev-t { background: linear-gradient(transparent 55%, #efe3c8 55%, #efe3c8 92%, transparent 92%) 0 0 / 0% 100% no-repeat; transition: background-size 0.45s cubic-bezier(0.2, 0.7, 0.2, 1); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .ev-t:global(.ev-on) { background-size: 100% 100%; }
+  .go { transition: box-shadow 0.3s; } .go:global(.ev-on) { box-shadow: 0 0 0 5px #efe3c8; }
   .word { font-family: var(--serif); font-style: italic; font-size: 19px; fill: var(--coral-ink); transition: fill 0.3s; }
   .comp.off .core { fill: #b8b2a7; } .comp.off .word { fill: var(--faint); text-decoration: line-through; } .lead.off { stroke: var(--faint); }
   .lead.hl { opacity: 1; } .comp.hl .core { stroke: var(--coral-wash); stroke-width: 3; }
@@ -212,5 +308,5 @@
     .word { font-size: 16.5px; }
     .row button { padding: 11px 14px; letter-spacing: 0.02em; }
   }
-  @media (prefers-reduced-motion: reduce) { .flow { animation: none; opacity: 0; } .wire, .photo .fix { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .flow { animation: none; opacity: 0; } .wire, .photo .fix, .lens, .lens .map, .ring, .im > img:first-child { transition: none; } }
 </style>
