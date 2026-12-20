@@ -29,7 +29,7 @@ const { fm, back } = Astro.props;
       <span aria-hidden="true">·</span>
       <span set:html={fm.kicker} />
     </p>
-    <h1 set:html={keepHyphens(fm.title)} />
+    <h1 data-vt-self set:html={keepHyphens(fm.title)} />
     <p class="dek">{fm.dek}</p>
   </header>
 

@@ -37,7 +37,7 @@ const href = (h: string) => (h.startsWith('http') ? h : base + h);
         <article class:list={['item', r.kind]}>
           {r.kicker && <span class="label small">{r.kicker}</span>}
           {r.kind === 'featured' ? (
-            <h3 class="feat"><a href={href(r.links![0].href)} set:html={keepHyphens(r.title)} /></h3>
+            <h3 class="feat" data-vt={href(r.links!.find((l) => !l.href.startsWith('http'))!.href)}><a href={href(r.links![0].href)} set:html={keepHyphens(r.title)} /></h3>
           ) : (
             <h3>{r.title}</h3>
           )}
