@@ -20,14 +20,15 @@ const href = (h: string) => (h.startsWith('http') ? h : base + h);
     <div class="intro">
       <p class="label in">Interpretability · Vision-language models · AI safety</p>
       <h1 class="in" style="animation-delay: .08s">Models take <i>shortcuts.</i><br />I trace them to the source, and edit them out.</h1>
-      <p class="lede in" style="animation-delay: .16s">I’m an MSc student in Artificial Intelligence Systems at the University of Trento. I use mechanistic interpretability to find the components behind what vision-language models get wrong, then fix those components directly.</p>
+      <p class="lede in" style="animation-delay: .16s">I’m an MSc student in Artificial Intelligence Systems at the University of Trento. I use mechanistic interpretability to <a class="ev" href="#fig0" data-ev="components">find the components</a> behind what vision-language models get wrong, then <a class="ev" href="#fig0" data-ev="result">fix those components directly</a>.</p>
       <p class="avail in" style="animation-delay: .24s">I’m looking for a PhD position or a research engineer role from autumn 2027.</p>
       <div class="ctaslot in" style="animation-delay: .3s"><ContactCta client:visible /></div>
     </div>
-    <div class="figure-slot in" style="animation-delay: .32s">
+    <div class="figure-slot in" id="fig0" style="animation-delay: .32s">
       <HeroShortcut client:load />
     </div>
   </header>
+  <svg class="ev-lines" aria-hidden="true"></svg>
   </div>
 
   <section id="research" class="block wrap">
@@ -69,6 +70,93 @@ const href = (h: string) => (h.startsWith('http') ? h : base + h);
 </Base>
 
 <script>
+  // a term in the lede and its evidence in Fig. 0: hovering or focusing the term marks the evidence and draws
+  // a hairline to it from the lede's margin. When the evidence is off screen (on a phone, Fig. 0 is below
+  // the text), pressing the term brings Fig. 0 into view and marks the evidence there
+  const band = document.querySelector<HTMLElement>('.skyband')!;
+  const lines = document.querySelector<SVGSVGElement>('.ev-lines')!;
+  const lede = document.querySelector<HTMLElement>('.lede')!;
+  const NS = 'http://www.w3.org/2000/svg';
+  let current: HTMLElement | null = null, linger = 0;
+  const targets = (term: HTMLElement) => [...document.querySelectorAll<Element>(`[data-ev-target="${term.dataset.ev}"]`)];
+  const onScreen = (r: DOMRect) => r.top >= 0 && r.bottom <= innerHeight;
+  function hide() {
+    clearTimeout(linger);
+    if (current) { current.classList.remove('on'); targets(current).forEach((t) => t.classList.remove('ev-on')); }
+    lines.replaceChildren();
+    current = null;
+  }
+  function line(d: string, step: number) {
+    const path = document.createElementNS(NS, 'path');
+    path.setAttribute('d', d);
+    path.setAttribute('pathLength', '1');
+    if (step) path.style.animationDelay = '0.45s';
+    lines.append(path);
+    return path;
+  }
+  function show(term: HTMLElement) {
+    hide();
+    current = term;
+    term.classList.add('on');
+    const ts = targets(term);
+    ts.forEach((t) => t.classList.add('ev-on'));
+    const b = band.getBoundingClientRect();
+    const rows = term.getClientRects(), row = rows[rows.length - 1];
+    // the line leaves from the lede's right margin, level with the term, so it never crosses the text
+    const sx = lede.getBoundingClientRect().right + 14 - b.left, sy = row.top + row.height * 0.55 - b.top;
+    if (!onScreen(row)) return;
+    // to the components, one line: level into the figure below the photo, up the gap beside it, ending in a
+    // thin bracket with a tick at each component's row (the shape of "searched by WεFix"), never entering the
+    // layers. The turn point is read from the drawing's own coordinates. To anything else, one curve
+    let drawn = 0;
+    const gateSvg = document.querySelector<SVGSVGElement>(`svg[data-ev-gate="${term.dataset.ev}"]`);
+    const rings = ts.filter((t) => t.tagName === 'circle' && onScreen(t.getBoundingClientRect()));
+    if (gateSvg && rings.length) {
+      const sv = gateSvg.getBoundingClientRect();
+      const gx = sv.left - b.left + Number(gateSvg.dataset.gateX), gy = sv.top - b.top + Number(gateSvg.dataset.gateY);
+      const ys = rings.map((t) => { const r = t.getBoundingClientRect(); return r.top + r.height / 2 - b.top; });
+      const top = Math.min(...ys), k = 10;
+      const fx = Math.max(sx + 24, (gateSvg.closest('figure')?.getBoundingClientRect().left ?? sv.left) - b.left - 8);
+      const mx = (sx + fx) / 2;
+      if (gy + b.top > 0 && gy + b.top < innerHeight && fx < gx - k && sx + b.left < sv.left) {
+        line(`M${sx} ${sy} C${mx} ${sy} ${mx} ${gy} ${fx} ${gy} L${gx - k} ${gy} Q${gx} ${gy} ${gx} ${gy - k} L${gx} ${top}`, 0);
+        line(ys.map((y) => `M${gx} ${y} h7`).join(' '), 1).classList.add('tick');
+        drawn++;
+      }
+    }
+    ts.forEach((t) => {
+      if (t.hasAttribute('data-ev-noline') || t.tagName === 'circle') return;
+      const r = t.getBoundingClientRect();
+      if (!onScreen(r) || r.left < sx + b.left) return; // only to evidence beside the text, on screen
+      const ex = r.left - b.left - 6, ey = r.top + r.height / 2 - b.top, dx = Math.max(40, (ex - sx) * 0.5);
+      line(`M${sx} ${sy} C${sx + dx} ${sy} ${ex - dx} ${ey} ${ex} ${ey}`, 0);
+      drawn++;
+    });
+    if (drawn) {
+      const dot = document.createElementNS(NS, 'circle');
+      dot.setAttribute('cx', String(sx)); dot.setAttribute('cy', String(sy)); dot.setAttribute('r', '2.5');
+      lines.append(dot);
+    }
+  }
+  for (const term of document.querySelectorAll<HTMLElement>('.ev')) {
+    term.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') show(term); });
+    term.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') hide(); });
+    term.addEventListener('focus', () => show(term));
+    term.addEventListener('blur', hide);
+    term.addEventListener('click', (e) => {
+      e.preventDefault();
+      const ts = targets(term);
+      if (ts.every((t) => onScreen(t.getBoundingClientRect()))) { show(term); return; }
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      document.getElementById('fig0')!.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
+      hide();
+      current = term;
+      ts.forEach((t) => t.classList.add('ev-on'));
+      linger = window.setTimeout(hide, 2400);
+    });
+  }
+  addEventListener('resize', hide);
+
   // dev only: on a phone the intro, Get in touch and the address must fit the first screen; a longer
   // lede or kicker quietly breaks that, so say so in the console
   if (import.meta.env.DEV && innerWidth <= 640) {
@@ -95,6 +183,18 @@ const href = (h: string) => (h.startsWith('http') ? h : base + h);
   .lede { font-size: 20px; line-height: 1.55; color: var(--ink-2); margin: 32px 0 0; max-width: 540px; }
   .avail { font-size: 18px; font-style: italic; color: var(--muted); margin: 18px 0 0; max-width: 540px; }
   .ctaslot { margin-top: 28px; }
+  /* a term with evidence in Fig. 0: a dotted underline until it is pointed at, then the sand highlighter
+     it shares with its evidence */
+  .ev { color: inherit; text-decoration: underline dotted var(--faint); text-decoration-thickness: 1.5px; text-underline-offset: 4px;
+    background: linear-gradient(transparent 55%, #efe3c8 55%, #efe3c8 92%, transparent 92%) 0 0 / 0% 100% no-repeat;
+    transition: background-size 0.45s cubic-bezier(0.2, 0.7, 0.2, 1), text-decoration-color 0.2s; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .ev:hover, .ev:global(.on) { color: inherit; text-decoration-color: transparent; background-size: 100% 100%; }
+  .ev-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 2; }
+  .ev-lines :global(path) { fill: none; stroke: var(--faint); stroke-width: 1; stroke-dasharray: 1; animation: ev-draw 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+  .ev-lines :global(path.tick) { stroke-dasharray: none; animation: ev-dot 0.25s ease backwards; }
+  .ev-lines :global(circle) { fill: var(--faint); animation: ev-dot 0.25s ease backwards; }
+  @keyframes ev-draw { from { stroke-dashoffset: 1; } }
+  @keyframes ev-dot { from { opacity: 0; } }
   .figure-slot { flex: 0 1 460px; max-width: 100%; }
   /* on a phone the whole intro, Get in touch and the address included, fits the first screen: type
      and gaps scale with the small viewport height (svh: the height with Safari's bars showing) */
