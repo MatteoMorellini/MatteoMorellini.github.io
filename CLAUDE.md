@@ -70,6 +70,22 @@ file records the decisions and preferences behind it, so new work stays consiste
   an encoder. It is an abstraction with a balance the owner asked for: 24 layers and five words felt
   cramped, five bare layers and three words too empty. So eight layers with faint dots for the other components, a faint blue band "searched by WεFix" over the last four (the edit sweeps it and resets each component as it passes), four words,
   space around each part, no label for the layers, no percentages. Keep the hero short: details belong in the explorable.
+  On the two paper images the photo shows plain, and a lens reveals the paper's gradient map under the mouse
+  (`minority-*-photo/base/fix.jpg`, the same 300 px crop); it tours the water once when the figure first comes into
+  view. A tap, click or Enter shows the whole map (on a phone the photo is 98 px, too small for a lens under a
+  finger), and so does the edit, which crossfades to the edited model's map. The lens never changes the
+  figure's text: an extra line made the card jump. The Fig. 6 photos have no real map, so no lens. The lens
+  glides after the mouse, its ring replaces the cursor, and the rest of the photo mutes slightly while it is open.
+- Two terms in the homepage lede point at their evidence in Fig. 0 (`.ev` with `data-ev`; targets carry
+  `data-ev-target`): "find the components" rings the four components, "fix those components directly" rings
+  "Edit the shortcut out" and highlights 53.2% → 66.7% in sand. A single light hairline (`--faint`) leaves the lede's
+  right margin (never crossing text). To the components it comes in level below the photo, rises in the gap
+  beside it and ends in a thin bracket with a tick per component, like "searched by WεFix"; it never enters the
+  layers (four lines through them read as a mesh, and the owner found it horrible). The turn point comes from
+  the drawing's own coordinates (`data-ev-gate`, `data-gate-x/y` on Fig. 0's svg): a zero-size SVG marker was
+  measured in the wrong place by the owner's browser. Lines are drawn only to
+  evidence beside the text and on screen; on a phone a tap scrolls Fig. 0 into view and marks the evidence.
+  Keep it to two or three terms: more would turn the lede into a diagram.
 - Svelte 5 runes. Don't name a variable `state` (it clashes with `$state`). Segmented controls
   (`.seg`) mark the selected option with `aria-pressed`. In SVG, write subscripts as `tspan`s.
 - Data: `src/data/wefix.js` (Tables 1, 2, 3, 14 of the paper, transcribed and checked),
@@ -103,11 +119,29 @@ file records the decisions and preferences behind it, so new work stays consiste
   open its last view. Fig. 5 (`PieceByPiece.svelte`) is the ablations. Phone layouts use container queries, so that the
   page is right before the figures load.
 - `ResultsExplorer.svelte` is unused, kept from an earlier version of Fig. 4.
+- Project cards show `LiveThumb.svelte`: a small live version of one of the project's own figures, from the same data
+  (the planner's bounded search growing over the exhaustive tree; nlpkkt240's work and traffic per GPU, cyclic → 1D
+  block → 1D graph; queries missed by the hand-built and learned fingerprints, one dot per 1%; the MRI slice segmented
+  by models trained on 1 to 91 patients; every edit of the sycophancy Fig. 2 leaving Gemma today). Each rests on the
+  result, and plays (rewind, then forward) while the card is hovered or focused; on a touch screen once, when it comes
+  into view; never with reduced motion. `Thumb.astro`, the earlier drawn sketches, is now unused.
 
 ## Pages
 
 - `/`: hero with FIG. 0, the contact pill (`ContactCta.svelte`) and live flights behind it, then
-  Research and Projects lists.
+  Research and Projects lists. On a phone the whole intro, Get in touch and the address included, fits
+  the first screen down to an iPhone SE: type and gaps scale with `svh`, and in dev the console warns
+  when a copy change breaks that.
+- Homepage motion: the surprise belongs to Fig. 0's lens and the lede's links to it, so the rest stays still. The one other effect:
+  moving between a homepage entry and its write-up, the title travels with the browser's own view
+  transitions (off with reduced motion). The script in `Base.astro`'s head names only the title in use
+  (`data-vt` on the homepage, `data-vt-self` on the write-up), never every card. Tried and dropped, as
+  generic or forcing: scroll snapping (it pulled readers back from the footer and caught them mid-list),
+  a sticky "01 — Research" label, the hero fading as it scrolls out, and list items rising into view.
+- The residual stream (homepage, from 900 px wide): a hairline down the left margin (34 px from the text, or halfway
+  to the window's edge when the margin is narrow) from the hero's first line to the footer's name. Each research entry and each row of cards writes into it
+  through a ⊕ with a faint branch from its title; a ⊕, and the stream above it, darken once the entry has been read.
+  Warm greys only, never undone by scrolling back.
 - `/research/wefix/`: the flagship explorable (Figs. 1 to 5).
 - `/projects/*`: sycophancy, delivery agents, multi-GPU SpMV, audio search, brain MRI.
 - `/about/`: a road walked by scrolling (`AboutRoad.svelte`), deliberately unlike the lists:
