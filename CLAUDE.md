@@ -66,8 +66,10 @@ file records the decisions and preferences behind it, so new work stays consiste
   console errors. Respect reduced motion. Make controls keyboard-accessible.
 - The homepage hero is `HeroShortcut.svelte` (FIG. 0). The first two images, gradient maps and
   outcomes come from the paper's Fig. 3; the four other photos are Fig. 6 Waterbirds images whose
-  outcome is a labelled sketch. Head positions and probabilities are schematic. Keep the hero short:
-  details belong in the explorable.
+  outcome is a labelled sketch. It speaks the language of the write-up's Figs. 1 and 2: their words, read by components in
+  an encoder. It is an abstraction with a balance the owner asked for: 24 layers and five words felt
+  cramped, five bare layers and three words too empty. So eight layers with faint dots for the other components, a faint blue band "searched by WεFix" over the last four (the edit sweeps it and resets each component as it passes), four words,
+  space around each part, no label for the layers, no percentages. Keep the hero short: details belong in the explorable.
 - Svelte 5 runes. Don't name a variable `state` (it clashes with `$state`). Segmented controls
   (`.seg`) mark the selected option with `aria-pressed`. In SVG, write subscripts as `tspan`s.
 - Data: `src/data/wefix.js` (Tables 1, 2, 3, 14 of the paper, transcribed and checked),

@@ -1,372 +1,216 @@
 <script>
-  // Homepage FIG. 0: a shortcut you can see, and an edit you can watch.
-  // Real: the first two images, their gradient maps and their outcomes (Fig. 3 of the paper, LAION-2B
-  // ViT-L/14, Base wrong -> WεFix right); the other photos (Waterbirds test images from Fig. 6, each
-  // checked against its block); the words (Table 14, for the backbone and method each photo comes from);
-  // the accuracy line (Table 1). Illustrative: head positions, the 12 x 12 grid, the probabilities and,
-  // for the Fig. 6 photos, the outcome.
-  import { onMount } from 'svelte';
+  // Homepage FIG. 0: a shortcut you can see, and an edit you can watch. It is a short version of the write-up's
+  // Figs. 1 and 2: the words that name the shortcut, read by a few components in the late layers of an encoder.
+  // Real: the first two images, their gradient maps and their outcomes (Fig. 3 of the paper, LAION-2B ViT-L/14);
+  // the other photos (Waterbirds test images from Fig. 6); the words (the first four of Table 14, for the backbone and method each
+  // photo comes from); the accuracy line (Table 1).
+  // Illustrative: eight layers, one component per word, where they sit, the axis, and the outcome of the Fig. 6 photos.
+  import { onMount, untrack } from 'svelte';
+  import { fade } from 'svelte/transition';
   import { Tween } from 'svelte/motion';
-  import { cubicOut } from 'svelte/easing';
+  import { cubicInOut, linear } from 'svelte/easing';
 
   const BASE = import.meta.env.BASE_URL;
-  const HOT = [[8, 5], [9, 3], [10, 7], [11, 1], [10, 10]]; // [layer, head], 0-indexed
-  // pw: illustrative P(waterbird) with all five wires live (before) and all cut (after).
+  // at: where the image sits between landbird (0) and waterbird (1), before and after the edit
   const EXAMPLES = [
-    {
-      truth: 'landbird', paper: true, caption: 'A landbird, pasted on open water',
-      photo: 'wefix/minority-1-photo.jpg', base: 'wefix/minority-1-base.jpg', fix: 'wefix/minority-1-fix.jpg',
-      words: ['swimming', 'flooded', 'drowning', 'flooding', 'sea'], src: 'WεFix · LAION‑2B L/14', why: 'water',
-      pw: [0.73, 0.21],
-    },
-    {
-      truth: 'waterbird', paper: true, caption: 'A waterbird, pasted on a pine forest',
-      photo: 'wefix/minority-2-photo.jpg', base: 'wefix/minority-2-base.jpg', fix: 'wefix/minority-2-fix.jpg',
-      words: ['hedge', 'ivy', 'trees', 'tree', 'shrubs'], src: 'WεFix · LAION‑2B L/14', why: 'trees',
-      pw: [0.3, 0.78],
-    },
-    {
-      truth: 'waterbird', caption: 'A puffin, on a flowering bush', photo: 'hero/puffin-flowers.jpg',
-      words: ['ivy', 'oak', 'vines', 'vine', 'oaks'], src: 'WεFix · OpenAI B/32', why: 'leaves', pw: [0.23, 0.82],
-    },
-    {
-      truth: 'landbird', caption: 'A warbler, by a harbour', photo: 'hero/warbler-harbour.jpg',
-      words: ['hms', 'dolphins', 'uss', 'drowning', 'whales'], src: 'WεFix+ · OpenAI B/32', why: 'boats and water', pw: [0.73, 0.2],
-    },
-    {
-      truth: 'waterbird', caption: 'A guillemot, in an autumn forest', photo: 'hero/guillemot-leaves.jpg',
-      words: ['hedge', 'ivy', 'trees', 'tree', 'shrubs'], src: 'WεFix · LAION‑2B L/14', why: 'forest', pw: [0.29, 0.79],
-    },
-    {
-      truth: 'landbird', caption: 'A thrush, by a ship', photo: 'hero/thrush-ship.jpg',
-      words: ['swimming', 'swim', 'flooded', 'drowning', 'reflection'], src: 'WεFix · DataComp‑XL B/16', why: 'water', pw: [0.69, 0.23],
-    },
+    { truth: 'landbird', paper: true, title: 'A landbird, pasted on open water', img: 'wefix/minority-1-base.jpg', fix: 'wefix/minority-1-fix.jpg', words: ['swimming', 'flooded', 'drowning', 'flooding'], why: 'water', at: [0.73, 0.21] },
+    { truth: 'waterbird', paper: true, title: 'A waterbird, pasted on a pine forest', img: 'wefix/minority-2-base.jpg', fix: 'wefix/minority-2-fix.jpg', words: ['hedge', 'ivy', 'trees', 'tree'], why: 'trees', at: [0.3, 0.78] },
+    { truth: 'waterbird', title: 'A puffin, on a flowering bush', img: 'hero/puffin-flowers.jpg', words: ['ivy', 'oak', 'vines', 'vine'], why: 'leaves', at: [0.23, 0.82] },
+    { truth: 'landbird', title: 'A warbler, by a harbour', img: 'hero/warbler-harbour.jpg', words: ['hms', 'dolphins', 'uss', 'drowning'], why: 'harbour', at: [0.73, 0.2] },
+    { truth: 'waterbird', title: 'A guillemot, in an autumn forest', img: 'hero/guillemot-leaves.jpg', words: ['hedge', 'ivy', 'trees', 'tree'], why: 'forest', at: [0.29, 0.79] },
+    { truth: 'landbird', title: 'A thrush, by a ship', img: 'hero/thrush-ship.jpg', words: ['swimming', 'swim', 'flooded', 'drowning'], why: 'water', at: [0.69, 0.23] },
   ];
+  const LAYERS = 8, ROWS = 7, K = 4;
+  const IN = [4, 7, 5, 6]; // the layer that holds the component of each word
+  const L0 = LAYERS - 4; // WεFix searches the heads of the last four layers
+  const SWEEP = 2200; // ms for the search to cross them
 
   let ex = $state(0);
-  let cut = $state([false, false, false, false, false]);
+  let cut = $state([false, false, false, false]);
+  let hover = $state(null);
   let busy = $state(false);
-  let pointer = $state(null);
-  let hover = $state(null); // index into HOT
-  let narrow = $state(false);
-  let flash = $state(false);
-  let timers = [];
-  let reduce = false;
-
-  onMount(() => {
-    reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const mq = matchMedia('(max-width: 640px)');
-    const set = () => (narrow = mq.matches);
-    set();
-    mq.addEventListener('change', set);
-    return () => { mq.removeEventListener('change', set); clear(); };
-  });
+  let scanning = $state(false);
+  const scan = new Tween(0, { duration: SWEEP, easing: linear });
+  let w = $state(0);
+  let timers = [], reduce = false;
+  onMount(() => { reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; return clear; });
 
   const E = $derived(EXAMPLES[ex]);
-  const wrongClass = $derived(E.truth === 'landbird' ? 'waterbird' : 'landbird');
+  const wrong = $derived(E.truth === 'landbird' ? 'waterbird' : 'landbird');
   const nCut = $derived(cut.filter(Boolean).length);
-  const allCut = $derived(nCut === HOT.length);
-  // each live wire pulls the marker one fifth of the way toward the wrong pole
-  const target = $derived(E.pw[1] + (E.pw[0] - E.pw[1]) * (1 - nCut / HOT.length));
-  const pos = new Tween(EXAMPLES[0].pw[0], { duration: 420, easing: cubicOut });
-  let lastEx = 0;
-  $effect(() => {
-    const t = target, jump = ex !== lastEx;
-    lastEx = ex;
-    pos.set(t, jump || reduce ? { duration: 0 } : undefined);
-  });
-  // flash the axis blue when the marker crosses the midpoint
-  let side = null;
-  $effect(() => {
-    const s = pos.current > 0.5;
-    if (side !== null && s !== side && !reduce) {
-      flash = true;
-      setTimeout(() => (flash = false), 320);
-    }
-    side = s;
-  });
-  const pw = $derived(pos.current);
-  const guess = $derived(pw > 0.5 ? 'waterbird' : 'landbird');
-  const right = $derived(guess === E.truth);
+  const all = $derived(nCut === K);
+  // every component left pulls the image a quarter of the way to the wrong side
+  const target = $derived(E.at[1] + (E.at[0] - E.at[1]) * (1 - nCut / K));
+  const pos = new Tween(EXAMPLES[0].at[0], { duration: 650, easing: cubicInOut });
+  $effect(() => { pos.set(target, reduce ? { duration: 0 } : undefined); });
+  const says = $derived(pos.current > 0.5 ? 'waterbird' : 'landbird');
+  const right = $derived(says === E.truth);
 
-  // ---- geometry (SVG units) ----
-  const G = $derived(narrow
-    ? { W: 300, GY: 46, RS: 19, layers: [8, 9, 10, 11], x: (l) => 34 + (l - 8) * 50, LX: 212, A0: 26, A1: 274 }
-    : { W: 440, GY: 40, RS: 15, layers: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], x: (l) => (l < 8 ? 14 + l * 18.5 : 184 + (l - 8) * 40), LX: 340, A0: 40, A1: 400 });
-  const hy = (h) => G.GY + h * G.RS;
-  const AY = $derived(G.GY + 11 * G.RS + 74);
-  const H = $derived(AY + 34);
-  const ax = (v) => G.A0 + v * (G.A1 - G.A0);
-  const mx = $derived(ax(pw));
-  const wire = (l, h) => {
-    const x = G.x(l), y = hy(h);
-    return `M${x},${y + 7} C${x},${y + 56} ${mx},${AY - 64} ${mx},${AY - 9}`;
-  };
-  // word labels in a column right of the grid, with leader lines; keep 15 units apart
-  const labels = $derived.by(() => {
-    const order = HOT.map(([l, h], i) => ({ i, l, h, y: hy(h) })).sort((a, b) => a.y - b.y);
-    let prev = -Infinity;
-    for (const o of order) { o.ly = Math.max(o.y, prev + 15); prev = o.ly; }
-    return order;
-  });
-  const dots = $derived.by(() => {
-    const out = [];
-    for (const l of G.layers) for (let h = 0; h < 12; h++) {
-      if (HOT.some(([a, b]) => a === l && b === h)) continue;
-      let k = 1;
-      if (pointer) {
-        const dx = G.x(l) - pointer.x, dy = hy(h) - pointer.y;
-        k = 1 + 1.2 * Math.exp(-(dx * dx + dy * dy) / 1200);
-      }
-      out.push({ l, h, k, faded: l < 8 });
-    }
-    return out;
-  });
-
-  function clear() { timers.forEach(clearTimeout); timers = []; busy = false; }
+  function clear() { timers.forEach(clearTimeout); timers = []; busy = false; scanning = false; }
   function toggle(i) { clear(); cut[i] = !cut[i]; }
-  function editAll() {
+  function edit() {
     clear();
-    if (allCut) { cut = cut.map(() => false); return; }
-    const todo = cut.map((c, i) => (c ? -1 : i)).filter((i) => i >= 0);
+    if (all) { cut = cut.map(() => false); return; }
     if (reduce) { cut = cut.map(() => true); return; }
-    busy = true;
-    todo.forEach((i, k) => timers.push(setTimeout(() => { cut[i] = true; if (k === todo.length - 1) busy = false; }, 120 + k * 480)));
+    // the search sweeps the last four layers, and each component is reset as it is found
+    busy = scanning = true;
+    scan.set(0, { duration: 0 }).then(() => scan.set(1));
+    untrack(() => [0, 1, 2, 3].filter((i) => !cut[i])).forEach((i) =>
+      timers.push(setTimeout(() => (cut[i] = true), ((cx(i) - bx0) / (bx1 - bx0)) * SWEEP)));
+    timers.push(setTimeout(() => (scanning = busy = false), SWEEP + 150));
   }
-  function next() {
-    clear();
-    cut = cut.map(() => false);
-    hover = null;
-    ex = (ex + 1) % EXAMPLES.length;
-  }
-  function move(e) {
-    if (e.pointerType !== 'mouse') return;
-    const r = e.currentTarget.getBoundingClientRect();
-    pointer = { x: ((e.clientX - r.left) / r.width) * G.W, y: ((e.clientY - r.top) / r.height) * H };
-  }
-  function key(e, i) {
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(i); }
-  }
-  const pct = (v) => Math.round(v * 100) + '%';
+  function next() { clear(); cut = cut.map(() => false); hover = null; ex = (ex + 1) % EXAMPLES.length; }
+
+  // ---- geometry, in CSS pixels
+  const small = $derived(w < 360);
+  const P = $derived(small ? 98 : 136); // the photo
+  const LX = $derived(w - (small ? 72 : 86)); // the words
+  const S0 = $derived(P + (small ? 18 : 30)), S1 = $derived(LX - (small ? 14 : 24));
+  const pitch = $derived((S1 - S0) / LAYERS), sw = $derived(small ? 6 : 7.5);
+  const sx = (l) => S0 + (l + 0.5) * pitch;
+  const row = (k) => P / 2 + (k - (ROWS - 1) / 2) * (small ? 13.5 : 18.5); // the components of a layer
+  const wy = (i) => row(2 * i);
+  const AY = $derived(P + (small ? 84 : 98)), H = $derived(AY + 32);
+  const ax = (v) => 8 + v * (w - 16);
+  const mx = $derived(ax(pos.current)), bird = $derived(ax(E.at[1]));
+  const cx = (i) => sx(IN[i]);
+  const bx0 = $derived(sx(L0) - pitch * 0.42), bx1 = $derived(sx(LAYERS - 1) + pitch * 0.42); // the searched band
+  const wire = (i) => `M${cx(i)} ${wy(i)} V${P + 4} C${cx(i)} ${P + 48} ${mx} ${AY - 56} ${mx} ${AY - 11}`;
 </script>
 
 <figure class="hs">
   <div class="card">
-    <div class="input">
-      <div class="ph">
-        {#key ex}
-          <div class="imgs">
-            {#if E.paper}
-              <img src={BASE + E.base} alt="Gradient map of unedited CLIP for {E.caption.toLowerCase()}" class="photo" />
-              <img src={BASE + E.fix} alt="" class="photo over" class:on={allCut} aria-hidden={!allCut} />
-            {:else}
-              <img src={BASE + E.photo} alt={E.caption} class="photo" />
-            {/if}
-          </div>
-        {/key}
-        {#if E.paper}
-          <span class="maptag">gradient · <b class:fixed={allCut}>{allCut ? 'edited' : 'unedited'}</b></span>
-        {/if}
-      </div>
-      <div class="meta">
-        <span class="lbl">Input · a {E.truth}</span>
-        <span class="cap">{E.caption}</span>
-        <span class="lbl sub">The heads below read the {E.why}:</span>
-        <span class="chips">
-          {#each E.words as w, i}
-            <span class="chip" class:off={cut[i]} class:hl={hover === i}>{w}</span>
-          {/each}
-        </span>
-      </div>
+    <div class="hd">
+      <span class="h">{E.title}</span>
+      <span class="sub" aria-live="polite">
+        {#if hover !== null}It reads <i>{E.words[hover]}</i> and writes toward {wrong}. Click to {cut[hover] ? 'restore' : 'reset'}.
+        {:else if all && E.paper}CLIP now calls it a <b class="ok">{E.truth}</b>. Same image, no retraining.
+        {:else if all}Only the bird is left to decide: <b class="ok">{E.truth}</b>.
+        {:else if nCut}{nCut} of {K} components reset{#if right}: the bird now outweighs the {E.why}{/if}.
+        {:else if E.paper}CLIP calls it a <b>{wrong}</b>. It is reading the {E.why}, not the bird.
+        {:else}CLIP is pulled toward <b>{wrong}</b> by the {E.why}.{/if}
+      </span>
     </div>
 
-    <svg viewBox="0 0 {G.W} {H}" role="group" aria-label="Attention heads of CLIP's vision encoder. Five coral heads carry the shortcut to a decision axis; click one to cut its wire."
-      onpointermove={move} onpointerleave={() => { pointer = null; }}>
-      <!-- which layers WεFix searches -->
-      {#if narrow}
-        <text x={G.x(8) - 8} y="12" class="lbl dim">layers 9–12 of 12 · 1–8 not shown</text>
-        <path d="M{G.x(8) - 8} 26 V21 H{G.x(11) + 8} V26" class="brk" />
-        <text x={(G.x(8) + G.x(11)) / 2} y="36" text-anchor="middle" class="lbl blue">searched by <tspan class="nocase">WεFix</tspan></text>
-      {:else}
-        <text x={(G.x(0) + G.x(7)) / 2} y="20" text-anchor="middle" class="lbl dim">layers 1–8</text>
-        <path d="M{G.x(8) - 9} 26 V20 H{G.x(11) + 9} V26" class="brk" />
-        <text x={(G.x(8) + G.x(11)) / 2} y="13" text-anchor="middle" class="lbl blue">searched by <tspan class="nocase">WεFix</tspan></text>
+    <div class="draw" bind:clientWidth={w} style:height="{H}px">
+      {#if w}
+        <div class="photo" style:width="{P}px" style:height="{P}px">
+          {#key ex}
+            <div class="im" in:fade={{ duration: reduce ? 0 : 350 }}>
+              <img src={BASE + E.img} alt={E.paper ? `Gradient map of unedited CLIP: ${E.title}` : E.title} />
+              {#if E.fix}<img src={BASE + E.fix} alt="" class="fix" class:on={all} />{/if}
+            </div>
+          {/key}
+        </div>
+        <svg width={w} height={H} role="group" aria-label="The image enters CLIP's layers; WεFix searches the last ones and finds four components that read the background and push the decision. Press a word to reset its component.">
+          <!-- the encoder: the image in, a few layers, and the many components that are left alone -->
+          <rect x={bx0} y="-6" width={bx1 - bx0} height={P + 12} rx="8" class="band" />
+          <path d="M{bx0} -12 V-17 H{bx1} V-12" class="brace" />
+          <text x={(bx0 + bx1) / 2} y="-24" text-anchor="middle" class="cap blue">searched by WεFix</text>
+          {#each [1, 3, 5] as k}<line x1={P + 8} x2={sx(LAYERS - 1)} y1={row(k)} y2={row(k)} class="lane" />{/each}
+          {#each E.words as _, i}<line x1={cx(i)} x2={LX - 8} y1={wy(i)} y2={wy(i)} class="lead" class:off={cut[i]} class:hl={hover === i} />{/each}
+          {#each { length: LAYERS } as _, l}<rect x={sx(l) - sw / 2} y="0" width={sw} height={P} rx={sw / 2} class="slab" />{/each}
+          {#each { length: LAYERS } as _, l}{#each { length: ROWS } as _, k}<circle cx={sx(l)} cy={row(k)} r={small ? 1.1 : 1.4} class="other" />{/each}{/each}
+          {#if E.paper}<text x="0" y={P + 17} class="cap">gradient map</text>{/if}
+          <line x1={bx0 + scan.current * (bx1 - bx0)} x2={bx0 + scan.current * (bx1 - bx0)} y1="-6" y2={P + 6} class="scan" class:on={scanning} />
+
+          <!-- what the shortcut writes into the decision -->
+          {#each E.words as _, i}
+            <path d={wire(i)} pathLength="1" class="wire" class:off={cut[i]} class:hl={hover === i} />
+            <path d={wire(i)} class="flow" class:off={cut[i]} />
+          {/each}
+
+          {#each E.words as word, i (ex + word)}
+            <g class="comp" class:off={cut[i]} class:hl={hover === i} role="button" tabindex="0" aria-pressed={cut[i]} aria-label="Component reading {word}: {cut[i] ? 'reset, press to restore' : 'press to reset'}"
+              onclick={() => toggle(i)} onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(i); } }}
+              onpointerenter={(e) => { if (e.pointerType === 'mouse') hover = i; }} onpointerleave={() => (hover = null)}>
+              <rect x={cx(i) - 12} y={wy(i) - (small ? 13.5 : 18.5)} width={w - cx(i) + 12} height={small ? 27 : 37} class="hit" />
+              <circle cx={cx(i)} cy={wy(i)} r={small ? 4.6 : 5.6} class="core" />
+              <text x={LX} y={wy(i) + 5} class="word" in:fade={{ duration: reduce ? 0 : 300, delay: reduce ? 0 : 60 * i }}>{word}</text>
+            </g>
+          {/each}
+
+          <!-- the decision: what the bird alone gives, and how far the background pulls it -->
+          <line x1="3" x2={w - 3} y1={AY} y2={AY} class="axis" />
+          <line x1={w / 2} x2={w / 2} y1={AY - 5} y2={AY + 5} class="mid" />
+          <line x1={bird} x2={mx} y1={AY} y2={AY} class="pull" />
+          <line x1={bird} x2={bird} y1={AY - 7} y2={AY + 7} class="bird" />
+          <text x={bird} y={AY - 15} text-anchor="middle" class="cap blue" style:opacity={all ? 0 : 1}>the bird alone</text>
+          <text x="0" y={AY + 25} class="pole" class:truth={E.truth === 'landbird'}>← landbird</text>
+          <text x={w} y={AY + 25} text-anchor="end" class="pole" class:truth={E.truth === 'waterbird'}>waterbird →</text>
+          <circle cx={mx} cy={AY} r="8.5" class="marker" class:ok={right} />
+        </svg>
       {/if}
-
-      <!-- the decision axis -->
-      <g class="axis" class:flash>
-        <line x1={G.A0} y1={AY} x2={G.A1} y2={AY} class="ax" />
-        <line x1={ax(0.5)} y1={AY - 6} x2={ax(0.5)} y2={AY + 6} class="mid" />
-        <text x={G.A0} y={AY + 20} class="pole" class:truth={E.truth === 'landbird'}>← landbird</text>
-        <text x={G.A1} y={AY + 20} text-anchor="end" class="pole" class:truth={E.truth === 'waterbird'}>waterbird →</text>
-        <!-- what the bird alone would give, and the push the shortcut adds on top -->
-        <line x1={ax(E.pw[1])} y1={AY - 5} x2={ax(E.pw[1])} y2={AY + 5} class="birdtick" />
-        {#if Math.abs(pw - E.pw[1]) > 0.01}
-          <line x1={ax(E.pw[1])} y1={AY} x2={mx} y2={AY} class="push" />
-        {/if}
-      </g>
-
-      <!-- wires from the shortcut heads to the marker -->
-      {#each HOT as [l, h], i}
-        <path d={wire(l, h)} class="wire" class:cut={cut[i]} class:live={!cut[i]} class:hl={hover === i} />
-      {/each}
-
-      <!-- heads -->
-      {#each dots as d (d.l * 12 + d.h)}
-        <circle cx={G.x(d.l)} cy={hy(d.h)} r={(narrow ? 4.2 : 3.2) * d.k} class="dot" class:faded={d.faded} class:near={d.k > 1.4 && !d.faded} />
-      {/each}
-
-      <!-- leader lines and word labels -->
-      {#each labels as o}
-        <path d="M{G.x(o.l) + 9},{o.y} L{G.LX - 22},{o.y} L{G.LX - 6},{o.ly}" class="lead" class:hl={hover === o.i} class:off={cut[o.i]} />
-        <text x={G.LX} y={o.ly} dominant-baseline="central" class="word" class:gone={cut[o.i]} class:hl={hover === o.i}>{E.words[o.i]}</text>
-        {#if cut[o.i]}<line x1={G.LX - 2} x2={G.LX + 2 + E.words[o.i].length * 6.3} y1={o.ly} y2={o.ly} class="strike" />{/if}
-      {/each}
-
-      {#each HOT as [l, h], i}
-        <g class="hot" class:cutd={cut[i]} class:hl={hover === i} role="button" tabindex="0" aria-pressed={cut[i]}
-          aria-label="Layer {l + 1}, head {h + 1}: reads {E.words[i]}, pushes toward {wrongClass}. {cut[i] ? 'Wire cut; press to restore.' : 'Press to cut its wire.'}"
-          onclick={() => toggle(i)} onkeydown={(e) => key(e, i)}
-          onpointerenter={() => (hover = i)} onpointerleave={() => (hover = null)} onfocus={() => (hover = i)} onblur={() => (hover = null)}>
-          <circle cx={G.x(l)} cy={hy(h)} r="13" class="hit" />
-          <circle cx={G.x(l)} cy={hy(h)} r={cut[i] ? 5 : 6.5} class="core" />
-          {#if !cut[i]}<circle cx={G.x(l)} cy={hy(h)} r="6.5" class="halo" style:animation-delay="{i * 0.3}s" />
-          {:else}<path d="M{G.x(l) - 3.6} {hy(h) - 3.6} L{G.x(l) + 3.6} {hy(h) + 3.6} M{G.x(l) - 3.6} {hy(h) + 3.6} L{G.x(l) + 3.6} {hy(h) - 3.6}" class="snip" />{/if}
-        </g>
-      {/each}
-
-      <!-- marker -->
-      <g transform="translate({mx} {AY})" class="marker" class:ok={right}>
-        <circle r="8" />
-        <text y="-14" x={Math.min(0, G.A1 - 40 - mx) + Math.max(0, G.A0 + 40 - mx)} text-anchor="middle" class="mv">{pct(Math.max(pw, 1 - pw))} {guess}</text>
-      </g>
-    </svg>
-
-    <div class="pred" aria-live="polite">
-      <p class="verdict" class:bad={!right} class:good={right}>
-        {#if hover !== null}
-          <b>Layer {HOT[hover][0] + 1}, head {HOT[hover][1] + 1}</b> reads “{E.words[hover]}”. {cut[hover] ? 'Cut. Click to restore.' : 'Click to cut it.'}
-        {:else if nCut === 0}
-          {#if E.paper}
-            <b>Wrong.</b> CLIP is looking at the {E.why}, not the bird. Click a coral head to cut it.
-          {:else}
-            <b>A shortcut cue.</b> The {E.why} pulls this toward {wrongClass}. Click a coral head to cut it.
-          {/if}
-        {:else if allCut}
-          {#if E.paper}
-            <b>Right.</b> Same image, edited weights, no retraining.
-          {:else}
-            <b>Right, in this sketch.</b> Only the bird is left to decide.
-          {/if}
-        {:else}
-          <b>{nCut} of 5 cut.</b>{right ? ` It has crossed to ${E.truth}.` : ''}
-        {/if}
-      </p>
     </div>
   </div>
 
   <div class="row">
-    <button class="toggle" aria-pressed={allCut} onclick={editAll} disabled={busy}>{allCut ? 'Restore' : nCut ? 'Cut the rest' : 'Edit the shortcut out'}</button>
-    <button class="ghost" onclick={next}>Another image ↻</button>
+    <button class="go" aria-pressed={all} onclick={edit} disabled={busy}>{all ? 'Restore' : 'Edit the shortcut out'}</button>
+    <button class="ghost" onclick={next}>Another image</button>
   </div>
-  <p class="real" class:on={allCut}>
-    In the paper: worst‑group accuracy <b>53.2% → 66.7%</b>, averaged over nine CLIP backbones.
-  </p>
 
   <figcaption>
-    <span class="fig">FIG. 0</span>
-    <i>A shortcut, and the edit that removes it.</i> Dots are attention heads of CLIP's vision encoder. Images and words are from the paper, as are the outcomes for the first two images; the grid and the five‑wire edit are schematic. <a class="u" href="{BASE}research/wefix/">How it really works →</a>
+    <span class="fig">FIG. 0</span><i>A shortcut, and the edit that removes it.</i> In the paper, worst‑group accuracy rises from <b>53.2%</b> to <b>66.7%</b> on average. Images, words and the first two outcomes are the paper’s; the rest is a sketch. <a class="u" href="{BASE}research/wefix/">How it works →</a>
   </figcaption>
 </figure>
 
 <style>
   .hs { margin: 0; }
-  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 16px 18px 18px; }
-  .input { display: grid; grid-template-columns: 150px 1fr; gap: 16px; align-items: start; }
-  .ph { position: relative; }
-  .imgs { position: relative; width: 150px; height: 150px; border-radius: 10px; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(26, 25, 22, 0.08); }
-  .photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: photo 0.45s ease both; }
-  .photo.over { opacity: 0; transition: opacity 0.6s ease; animation: none; }
-  .photo.over.on { opacity: 1; }
-  @keyframes photo { from { opacity: 0; } }
-  .maptag { display: block; margin-top: 6px; font-family: var(--mono); font-size: 10px; letter-spacing: 0.02em; color: var(--faint); line-height: 1.35; }
-  .maptag b { font-weight: 500; color: var(--coral-ink); transition: color 0.4s; }
-  .maptag b.fixed { color: var(--blue); }
-  .meta { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
-  .lbl { font-family: var(--mono); font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); fill: var(--muted); }
-  .lbl.sub { margin-top: 6px; text-transform: none; letter-spacing: 0.02em; }
-  .lbl.dim { fill: var(--faint); }
-  .lbl.blue { fill: var(--blue); }
-  .cap { font-family: var(--display); font-size: 21px; line-height: 1.1; color: var(--ink); }
-  .chips { display: flex; flex-wrap: wrap; gap: 4px; }
-  .chip { font-family: var(--mono); font-size: 11px; padding: 2px 7px; border-radius: 999px; background: var(--coral-wash); color: var(--coral-ink); transition: background 0.3s, color 0.3s, opacity 0.3s; }
-  .chip.hl { background: var(--coral); color: #fff; }
-  .chip.off { background: var(--line-soft); color: var(--faint); text-decoration: line-through; opacity: 0.8; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 26px 28px 20px; }
+  .hd { display: flex; flex-direction: column; gap: 6px; min-height: 58px; }
+  .h { font-family: var(--display); font-size: 26px; line-height: 1.1; color: var(--ink); }
+  .sub { font-size: 15px; line-height: 1.4; color: var(--muted); }
+  .sub b { font-weight: 500; color: var(--coral-ink); } .sub b.ok { color: var(--blue); }
+  .draw { position: relative; margin-top: 46px; }
+  .photo { position: absolute; left: 0; border-radius: 10px; overflow: hidden; background: var(--line-soft); }
+  .im { position: absolute; inset: 0; }
+  .photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .photo .fix { opacity: 0; transition: opacity 0.7s ease; } .photo .fix.on { opacity: 1; }
+  svg { position: absolute; inset: 0; display: block; overflow: visible; touch-action: manipulation; }
+  .cap { font-family: var(--mono); font-size: 10.5px; fill: var(--muted); letter-spacing: 0.02em; transition: opacity 0.3s; }
+  .cap.blue { fill: var(--blue); }
+  .lane { stroke: #ddd6c9; stroke-width: 1; }
+  .band { fill: var(--blue-wash); opacity: 0.35; }
+  .brace { fill: none; stroke: var(--blue-soft); stroke-width: 1; }
+  .scan { stroke: var(--blue); stroke-width: 2; stroke-linecap: round; opacity: 0; transition: opacity 0.25s; } .scan.on { opacity: 0.85; }
+  .slab { fill: var(--surface); stroke: #cfc8bb; stroke-width: 1; }
+  .other { fill: #c3bcae; }
+  .wire { fill: none; stroke: var(--coral); stroke-width: 1.5; opacity: 0.55; stroke-dasharray: 1; stroke-dashoffset: 0; transition: stroke-dashoffset 0.5s cubic-bezier(0.5, 0, 0.3, 1), opacity 0.2s; }
+  .wire.hl { opacity: 1; stroke-width: 2; }
+  .wire.off { stroke-dashoffset: -1; }
+  .flow { fill: none; stroke: var(--coral); stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 0.1 34; animation: flow 2.6s linear infinite; transition: opacity 0.2s; }
+  .flow.off { opacity: 0; }
+  @keyframes flow { to { stroke-dashoffset: -34.1; } }
+  .comp { cursor: pointer; outline: none; }
+  .hit { fill: transparent; }
+  .lead { stroke: var(--coral); stroke-width: 1; opacity: 0.45; transition: opacity 0.3s, stroke 0.3s; }
+  .core { fill: var(--coral); transition: fill 0.3s; }
+  .word { font-family: var(--serif); font-style: italic; font-size: 19px; fill: var(--coral-ink); transition: fill 0.3s; }
+  .comp.off .core { fill: #b8b2a7; } .comp.off .word { fill: var(--faint); text-decoration: line-through; } .lead.off { stroke: var(--faint); }
+  .lead.hl { opacity: 1; } .comp.hl .core { stroke: var(--coral-wash); stroke-width: 3; }
+  .comp:focus-visible .core { stroke: var(--ink); stroke-width: 1.6; }
+  .comp:focus-visible .word { text-decoration: underline; text-underline-offset: 3px; }
+  .axis { stroke: var(--line); stroke-width: 3; stroke-linecap: round; }
+  .mid { stroke: var(--faint); }
+  .pull { stroke: var(--coral); stroke-width: 3; }
+  .bird { stroke: var(--blue); stroke-width: 1.8; }
+  .pole { font-family: var(--serif); font-size: 15px; fill: var(--muted); } .pole.truth { fill: var(--blue); }
+  .marker { fill: var(--coral); stroke: var(--surface); stroke-width: 2.5; transition: fill 0.3s; } .marker.ok { fill: var(--blue); }
 
-  svg { width: 100%; display: block; overflow: visible; margin-top: 14px; touch-action: manipulation; }
-  .brk { fill: none; stroke: var(--blue-soft); stroke-width: 1.2; }
-  .dot { fill: var(--blue-soft); transition: r 0.15s ease; }
-  .dot.faded { opacity: 0.35; }
-  .dot.near { fill: var(--blue); }
-  .wire { fill: none; stroke-width: 1.6; stroke-linecap: round; transition: opacity 0.4s ease, stroke 0.3s; }
-  .wire.live { stroke: var(--coral); stroke-dasharray: 3 6; animation: flow 1.1s linear infinite; opacity: 0.85; }
-  .wire.hl { stroke-width: 2.6; opacity: 1; }
-  .wire.cut { stroke: var(--line); stroke-dasharray: 2 5; opacity: 0.7; }
-  @keyframes flow { to { stroke-dashoffset: -18; } }
-  .snip { stroke: var(--coral-ink); stroke-width: 1.6; stroke-linecap: round; animation: pop 0.35s ease both; transform-box: fill-box; transform-origin: center; pointer-events: none; }
-  .strike { stroke: var(--faint); stroke-width: 1; animation: grow 0.3s ease both; transform-box: fill-box; transform-origin: left center; }
-  @keyframes grow { from { transform: scaleX(0); } }
-  @keyframes pop { from { opacity: 0; transform: scale(2.2); } }
-  .lead { fill: none; stroke: var(--coral); stroke-width: 0.8; opacity: 0.45; transition: opacity 0.3s, stroke 0.3s; }
-  .lead.hl { opacity: 1; stroke-width: 1.2; }
-  .lead.off { stroke: var(--line); opacity: 1; }
-  .word { font-family: var(--mono); font-size: 10.5px; fill: var(--coral-ink); transition: opacity 0.3s; }
-  .word.hl { font-weight: 600; }
-  .word.gone { opacity: 0.6; fill: var(--faint); }
-  .hot { cursor: pointer; outline: none; }
-  .hot .hit { fill: transparent; }
-  .hot .core { fill: var(--coral); transition: r 0.3s ease, fill 0.3s ease, stroke 0.3s; }
-  .hot.cutd .core { fill: var(--surface); stroke: var(--coral); stroke-width: 1.8; }
-  .hot .halo { fill: none; stroke: var(--coral); stroke-width: 1.2; animation: halo 2.2s ease-out infinite; transform-box: fill-box; transform-origin: center; }
-  @keyframes halo { 0% { opacity: 0.7; transform: scale(1); } 80%, 100% { opacity: 0; transform: scale(2.6); } }
-  .hot.hl .core, .hot:focus-visible .core { stroke: var(--ink); stroke-width: 2; }
-  .ax { stroke: var(--line); stroke-width: 3; stroke-linecap: round; transition: stroke 0.3s; }
-  .axis.flash .ax { stroke: var(--blue); }
-  .mid { stroke: var(--faint); stroke-width: 1; }
-  .pole { font-family: var(--serif); font-size: 14px; fill: var(--muted); }
-  .pole.truth { fill: var(--blue); }
-  .birdtick { stroke: var(--blue); stroke-width: 1.6; }
-  .push { stroke: var(--coral); stroke-width: 3; stroke-linecap: round; opacity: 0.8; }
-  .marker circle { fill: var(--coral); stroke: var(--surface); stroke-width: 2.5; transition: fill 0.3s; }
-  .marker.ok circle { fill: var(--blue); }
-  .mv { font-family: var(--mono); font-size: 10.5px; fill: var(--coral-ink); transition: fill 0.3s; }
-  .marker.ok .mv { fill: var(--blue); }
-
-  .pred { margin-top: 4px; }
-  .verdict { margin: 6px 0 0; font-size: 15px; line-height: 1.45; color: var(--ink-2); min-height: 2.9em; }
-  .verdict.bad b { color: var(--coral-ink); }
-  .verdict.good b { color: var(--blue); }
-  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; }
-  .toggle { border: 1px solid var(--ink); border-radius: 999px; padding: 12px 22px; min-height: 46px; font-family: var(--mono); font-size: 12px; letter-spacing: 0.05em; text-transform: uppercase; background: var(--ink); color: #fff; }
-  .toggle[aria-pressed='true'] { background: transparent; color: var(--ink); }
-  .toggle:disabled { opacity: 0.6; cursor: default; }
-  .ghost { border: 1px solid var(--line); border-radius: 999px; padding: 12px 18px; min-height: 46px; background: transparent; font-family: var(--mono); font-size: 12px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink); }
-  .ghost:hover { border-color: var(--ink); }
-  .real { margin: 12px 0 0; font-size: 15px; color: var(--muted); opacity: 0.55; transition: opacity 0.5s, color 0.5s; }
-  .real b { font-family: var(--mono); font-size: 13px; font-weight: 500; color: var(--ink-2); }
-  .real.on { opacity: 1; color: var(--ink-2); }
-  .real.on b { color: var(--blue); }
-  figcaption { font-size: 15px; line-height: 1.5; color: var(--muted); margin-top: 14px; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+  .row button { border-radius: 999px; padding: 11px 20px; min-height: 44px; font-family: var(--mono); font-size: 12px; letter-spacing: 0.05em; text-transform: uppercase; }
+  .go { border: 1px solid var(--ink); background: var(--ink); color: #fff; } .go[aria-pressed='true'] { background: transparent; color: var(--ink); } .go:disabled { opacity: 0.6; cursor: default; }
+  .ghost { border: 1px solid var(--line); background: transparent; color: var(--ink); } .ghost:hover { border-color: var(--ink); }
+  figcaption { margin-top: 18px; font-size: 15px; line-height: 1.5; color: var(--muted); }
+  figcaption b { font-weight: 500; color: var(--ink-2); }
   figcaption a { color: var(--ink); white-space: nowrap; }
-  .fig { font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; color: var(--ink); margin-right: 6px; }
+  .fig { font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; color: var(--ink); margin-right: 8px; }
   @media (max-width: 640px) {
-    .card { padding: 14px 14px 16px; }
-    .input { grid-template-columns: 120px 1fr; gap: 12px; }
-    .imgs { width: 120px; height: 120px; }
-    .cap { font-size: 18px; }
+    .card { padding: 20px 18px 16px; }
+    .h { font-size: 23px; }
+    .hd { min-height: 70px; }
+    .word { font-size: 16.5px; }
+    .row button { padding: 11px 14px; letter-spacing: 0.02em; }
   }
-  @media (prefers-reduced-motion: reduce) {
-    .wire.live, .hot .halo, .snip, .strike { animation: none; }
-    .hot .halo { display: none; }
-  }
+  @media (prefers-reduced-motion: reduce) { .flow { animation: none; opacity: 0; } .wire, .photo .fix { transition: none; } }
 </style>
