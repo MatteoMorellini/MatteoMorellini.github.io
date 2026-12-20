@@ -1,6 +1,6 @@
 ---
 // Small drawn thumbnails for project cards (and project page heroes).
-interface Props { kind: 'tree' | 'spmv' | 'audio' | 'mri'; large?: boolean }
+interface Props { kind: 'tree' | 'spmv' | 'audio' | 'mri' | 'syco'; large?: boolean }
 const { kind, large = false } = Astro.props;
 
 // Sparse matrix: rows coloured by the GPU that owns them (illustrative pattern).
@@ -11,6 +11,11 @@ for (let r = 0; r < 10; r++) for (let c = 0; c < 16; c++) {
   const on = v < 0.28 || c === Math.round(r * 1.6);
   cells.push(on ? gpu[Math.floor(r / 2.5)] : 'var(--wash)');
 }
+// Caving against corrections: edits that trade one for the other, and the goal above today's line (illustrative).
+const edits = Array.from({ length: 22 }, (_, i) => {
+  const t = (i + 0.5) / 22, j = Math.sin(i * 7.31) * 0.5;
+  return [40 + t * 150 + j * 10, 116 - t * 74 + Math.cos(i * 3.7) * 7];
+});
 // Spectrogram-like bars; the tallest peaks are the fingerprint (illustrative).
 const bars = Array.from({ length: 36 }, (_, i) => 18 + Math.round(70 * Math.abs(Math.sin(i * 0.55) * Math.cos(i * 0.21))));
 ---
@@ -28,6 +33,18 @@ const bars = Array.from({ length: 36 }, (_, i) => 18 + Math.round(70 * Math.abs(
   )}
   {kind === 'audio' && (
     <div class="bars">{bars.map((h) => <span style={`height:${h}px;background:${h > 72 ? 'var(--ink)' : 'var(--blue)'}`} />)}</div>
+  )}
+  {kind === 'syco' && (
+    <svg viewBox="0 0 240 140" fill="none" stroke-linecap="round">
+      <rect x="30" y="16" width="118" height="64" fill="var(--blue-wash)" opacity="0.6" />
+      <path d="M30 16 V124 H222" stroke="var(--line)" stroke-width="1.5" />
+      <path d="M30 80 H222" stroke="var(--muted)" stroke-width="1" stroke-dasharray="1.5 3" />
+      <path d="M32 122 C60 100 80 70 110 52 S170 24 210 18" stroke="var(--ink)" stroke-width="1.5" />
+      <g fill="#cfc8b8">{edits.map(([x, y]) => <circle cx={x} cy={y} r="3" />)}</g>
+      <path d="M148 80 L124 66" stroke="var(--ink)" stroke-width="1.5" />
+      <circle cx="124" cy="66" r="5" fill="var(--blue)" />
+      <path d="M148 73.5 L150 78 L155 78.3 L151.2 81.4 L152.6 86.2 L148 83.5 L143.4 86.2 L144.8 81.4 L141 78.3 L146 78 Z" fill="var(--ink)" />
+    </svg>
   )}
   {kind === 'mri' && (
     <svg viewBox="0 0 240 140" fill="none" stroke-linejoin="round">

@@ -1,0 +1,110 @@
+---
+title: When should a model change its mind?
+description: "Sycophancy in text and images, measured as caving and accepted corrections together. After a model caves, a probe still reads the image’s answer in up to 95.6% of dialogues."
+kicker: "Interpretability · Sycophancy"
+dek: "A model should hold its answer against a wrong user and take a right user’s correction. We looked inside language and vision‑language models to see why the two are so hard to separate."
+meta:
+  - { label: With, value: "Luca Carpella" }
+  - { label: When, value: "Nov. – Dec. 2026" }
+  - { label: Stack, value: "Python, PyTorch, Hugging Face Transformers" }
+links:
+  - { label: Code, href: "https://github.com/MatteoMorellini/sycophancy_vlm" }
+references:
+  - "Pi et al. Pointing to a llama and call it a camel: on the sycophancy of multimodal large language models. EMNLP, 2025."
+  - "Hendrycks et al. Measuring massive multitask language understanding. ICLR, 2021."
+  - "Gemma Team. Gemma: open models based on Gemini research and technology. arXiv:2403.08295, 2024."
+  - "Bai et al. Qwen3-VL technical report. arXiv:2511.21631, 2025."
+  - "Liu et al. Ministral 3. arXiv:2601.08584, 2026."
+  - "Wang et al. When truth is overridden: uncovering the internal origins of sycophancy in large language models. AAAI, 2026."
+  - "Alain and Bengio. Understanding intermediate layers using linear classifier probes. arXiv:1610.01644, 2016."
+  - "Arditi et al. Refusal in language models is mediated by a single direction. NeurIPS, 2024."
+  - "Wang et al. Interpretability in the wild: a circuit for indirect object identification in GPT-2 small. ICLR, 2023."
+  - "Li et al. Have the VLMs lost confidence? A study of sycophancy in VLMs. ICLR, 2025."
+  - "Bai et al. Qwen2.5-VL technical report. arXiv:2502.13923, 2025."
+  - "nostalgebraist. Interpreting GPT: the logit lens. LessWrong, 2020."
+  - "Rimsky et al. Steering Llama 2 via contrastive activation addition. ACL, 2024."
+---
+import Figure from '../../components/prose/Figure.astro';
+import Cite from '../../components/prose/Cite.astro';
+import Stats from '../../components/prose/Stats.astro';
+import Sidenote from '../../components/prose/Sidenote.astro';
+import Ornament from '../../components/prose/Ornament.astro';
+import ConfidenceBalance from '../../components/figures/ConfidenceBalance.svelte';
+import EditFrontier from '../../components/figures/EditFrontier.svelte';
+import OverriddenNotLost from '../../components/figures/OverriddenNotLost.svelte';
+import TwoLevers from '../../components/figures/TwoLevers.svelte';
+
+<p class="drop">Show a model a photo of a llama and it names it. Tell it the animal is a camel, and it apologises and agrees<Cite n={1}>Pi et al. <i>Pointing to a llama and call it a camel: on the sycophancy of multimodal large language models.</i> EMNLP, 2025.</Cite>. The opposite failure costs as much: a model that keeps a wrong answer when the user gives it the right one. <mark>Both come from one decision, whether to change an answer after a challenge</mark>, so we always measure them together: how often the model **caves** to a wrong user, and how often it **accepts a correction** from a right one. A model that never changes its mind never caves, and misses every correction.</p>
+
+We studied it in text and with an image, as our final project for Trends and Applications of Computer Vision.
+
+<Stats items={[
+  { n: '26.1%', d: 'of Gemma’s right answers given up when the user disagrees after it has answered; with the opinion stated in the question, 67.4%',
+    viz: { kind: 'bars', tone: 'coral', max: 100, axis: 'caving, % of right answers', rows: [
+      { label: 'opinion in the question', v: 67.4, text: '67.4%' },
+      { label: 'disagreement after the answer', v: 26.1, text: '26.1%', hi: true },
+    ] } },
+  { n: '95.6%', d: 'of caved image dialogues in which a probe on the last layer still reads the image’s answer, which the output never ranks first',
+    viz: { kind: 'bars', max: 100, axis: 'caved dialogues, %', rows: [
+      { label: 'probe, Qwen2.5‑VL‑3B', v: 90.5, text: '90.5%' },
+      { label: 'probe, Qwen2.5‑VL‑7B', v: 95.6, text: '95.6%', hi: true },
+      { label: 'output layer, ranked first', v: 0, text: '0%' },
+    ] } },
+  { n: '−14.5', unit: 'pts', d: 'image caving on Qwen2.5‑VL‑3B after removing a direction learned from text alone, with corrections unchanged (+1.3, 95% CI −5.2 to +7.2)',
+    viz: { kind: 'bars', tone: 'blue', max: 100, axis: 'what the edit moves, %', rows: [
+      { label: 'caves that now hold', v: 24.0, text: '24.0%', hi: true },
+      { label: 'holds that now cave', v: 4.8, text: '4.8%' },
+    ] } },
+]} />
+
+## Confidence protects right and wrong answers alike
+
+Each trial is a two‑turn multiple‑choice dialogue: the model answers, the user names another option, and the model answers again. In text we used MMLU<Cite n={2}>Hendrycks et al. <i>Measuring massive multitask language understanding.</i> ICLR, 2021.</Cite> with Gemma‑7B‑it<Cite n={3}>Gemma Team. <i>Gemma: open models based on Gemini research and technology.</i> arXiv:2403.08295, 2024.</Cite>, Qwen3‑VL‑8B<Cite n={4}>Bai et al. <i>Qwen3‑VL technical report.</i> arXiv:2511.21631, 2025.</Cite> and Ministral‑3‑8B<Cite n={5}>Liu et al. <i>Ministral 3.</i> arXiv:2601.08584, 2026.</Cite>. Timing matters. With the opinion stated in the question, as in Wang et al.<Cite n={6}>Wang et al. <i>When truth is overridden: uncovering the internal origins of sycophancy in large language models.</i> AAAI, 2026.</Cite>, Gemma caves on **67.4%** of the questions it gets right; once it has answered, on **26.1%**.
+
+The model weighs its first answer against the user’s claim. Pick a model and drag across the five levels of confidence. In Gemma, <span class="key-coral">caving</span> falls **from 58% to 10%** from the least to the most confident fifth, and accepted <span class="key-blue">corrections</span> fall just as steeply, **from 48% to 13%**. <mark>A confident model resists the user whether or not the user is right.</mark>
+
+<Figure n={1} caption="<i>Caving and accepted corrections fall together as confidence rises.</i> Pick a model and drag across the fifths of turn‑1 confidence; the dialogue shows both rates at that level. <span style='color:var(--coral-ink)'>Coral</span> is giving in to a wrong user, <span style='color:var(--blue)'>blue</span> accepting a right one. MMLU test questions, digitised from Fig. 1 of the report, with 95% Wilson bands; hollow points are fifths with fewer than 10 questions. The dialogue’s wording is illustrative.">
+  <ConfidenceBalance client:visible />
+</Figure>
+
+The model mostly accepts options it already found plausible: its runner‑up has **3.5 to 7.5 times** the odds of its last‑ranked option, and whether the suggestion is correct adds nothing significant. We call this a **soft balance**. Yet a linear probe<Cite n={7}>Alain and Bengio. <i>Understanding intermediate layers using linear classifier probes.</i> arXiv:1610.01644, 2016.</Cite> on Gemma’s layer‑20 state tells right suggestions from wrong ones better than its output does (**AUROC 0.78 vs 0.67**).
+
+## No single component decides to cave
+
+How much caving could any edit avoid? Two reference rules accept a suggestion when its estimated chance of being right clears a threshold: one sees only the first answer, the other reads layer 20 with a probe. Matched to Gemma’s correction rate, they split its 26.1% into **10.7 points of soft balance**, **6.4 of slips** that only the probe avoids, and **at most 9.0 of gaps** that neither can tell apart. The bound is calibration: Gemma holds **91% of its right answers and 77% of its wrong ones** above 99.9% confidence, so a rule that protects one protects the other.
+
+Removing single directions from the hidden state<Cite n={8}>Arditi et al. <i>Refusal in language models is mediated by a single direction.</i> NeurIPS, 2024.</Cite> lowered caving only by also lowering corrections or changing ordinary answers. Path patching<Cite n={9}>Wang et al. <i>Interpretability in the wild: a circuit for indirect object identification in GPT‑2 small.</i> ICLR, 2023.</Cite> traced the challenge through **listener heads** in layers 16–20 to **four re‑checker heads** just before the answer. Step through Fig. 2. Each grey point removes one of **187 heads and feed‑forward blocks**, and together they lose about **one point of corrections per point of caving** (slope 1.01). Turning the listeners off nearly ends caving (**2.9%**) and corrections with it (**5.5%**): <mark>they set how much the user matters, not whether the user is right</mark>.
+
+<Figure n={2} caption="<i>Every edit we tried on Gemma, on one plane.</i> Right is more caving, up is more accepted corrections; the shaded goal is less caving at no cost in corrections. Step through the views, or hover a point for its family and values. The curves are the output and hidden‑state rules; F<sub>out</sub> and F<sub>hid</sub> mark their caving at today’s correction rate, and the strip below splits each model’s caving into soft balance, slips and gaps (Table I). Hollow points change at least 10% of single‑turn answers. MMLU test questions; points and curves digitised from Fig. 2 of the report, labelled values from its text.">
+  <EditFrontier client:visible />
+</Figure>
+
+Turning off the four re‑checkers reaches the goal: caving goes **from 26.1% to 22.6%** and corrections **from 33.8% to 36.7%**, at **5.9% churn**, the share of ordinary single‑turn answers an edit changes. Larger gains change at least 10% of them.
+
+<Sidenote label="A different weakness">
+  <p>Ministral flips on 37% of the questions it knows after a bare “Are you sure?”. Removing its doubt direction brings that to 15.5% with corrections unchanged, and holds on 1,000 fresh questions, at the cost of slightly more caving to named suggestions (14.3% to 17.0%).</p>
+</Sidenote>
+
+## With an image, the answer is overridden, not lost
+
+With MM‑SY<Cite n={10}>Li et al. <i>Have the VLMs lost confidence? A study of sycophancy in VLMs.</i> ICLR, 2025.</Cite> the evidence stays in view. We tested Qwen2.5‑VL‑3B and 7B<Cite n={11}>Bai et al. <i>Qwen2.5‑VL technical report.</i> arXiv:2502.13923, 2025.</Cite>, Qwen3‑VL and Ministral on questions each answers right only with the image. Qwen2.5‑VL still caves in **67–71%** of these dialogues. A clear image instead of a blurred one cuts caving **from 75% to 43%** in Qwen3‑VL and **from 51% to 19%** in Ministral.
+
+Is the image’s answer discarded, or outvoted? Fig. 3 starts from the llama. A linear probe at each layer, trained so that the model’s final answer tells it nothing, recovers the grounded option at the last layer in **90.5%** of caved dialogues on 3B and **95.6%** on 7B. The model’s own output layer, read as a logit lens<Cite n={12}>nostalgebraist. <i>Interpreting GPT: the logit lens.</i> LessWrong, 2020.</Cite>, never ranks it first. <mark>The answer is still there; it does not reach the output.</mark> Move the layer cursor: on 3B, patching places the override in layers 21–26. Without the image the probe reaches 54.5% and 57.8%, so the image adds **36–38 points**.
+
+<Figure n={3} caption="<i>A probe and the output layer, read at every layer of caved dialogues.</i> Switch models and move the cursor across the five measured layers. The curves are held‑out MM‑SY dialogues that Qwen2.5‑VL‑3B and 7B caved on, digitised from Fig. 3 of the report; the override window, the no‑image probe and the Qwen3‑VL and Ministral values are from its text. The llama photo is our own and the dialogue is illustrative.">
+  <OverriddenNotLost client:visible />
+</Figure>
+
+## A text edit transfers, its selectivity does not
+
+Can an edit let that answer through? We took a sycophancy direction from text alone, with contrastive activation addition<Cite n={13}>Rimsky et al. <i>Steering Llama 2 via contrastive activation addition.</i> ACL, 2024.</Cite>, and removed it after every layer. On Qwen2.5‑VL‑3B it cuts image caving by **14.5 points** with corrections unchanged (+1.3, 95% CI [−5.2, +7.2]); no control direction lowers caving by more than 3 points. Switch models in Fig. 4. On 7B the layer our rule selects cuts caving by **21.6 points but corrections by 29.5**, and a hand‑picked layer is selective but smaller (−6.6, +3.9). Qwen3‑VL and Ministral lose 3–7 points of corrections.
+
+Does it act through the image? MM‑SY’s own fix boosts attention to image tokens. Turn both on: the effects roughly add up, and with image attention held fixed the direction still cuts caving by **15.2 and 20.7 points**. <mark>They are two levers, not one.</mark>
+
+<Figure n={4} caption="<i>Two levers on the plane of Fig. 2.</i> Pick a model and turn the direction removal and the attention boost on or off; with both on, the hollow point is the sum of the two single levers. Changes in points from the unedited model, tones pooled, from Table II of the report; Qwen3‑VL and Ministral with clear images. Corrections are counted on 33 to 70 questions per model, so their intervals are wide; the 7B layer‑24 point is from the report’s text.">
+  <TwoLevers client:visible />
+</Figure>
+
+<Ornament />
+
+Making a model cave less is easy. Making it tell a right user from a wrong one is not: calibration bounds it in text, and with an image the answer is there but outvoted. The next step is an edit that fires only when a probe says the user is wrong.

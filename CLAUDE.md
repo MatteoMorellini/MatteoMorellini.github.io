@@ -14,7 +14,7 @@ file records the decisions and preferences behind it, so new work stays consiste
 - **No personal email or phone number.** The only public contact is the university address in
   `EMAIL` (`src/data/site.js`).
 - **Teammates are credited in a project's byline**, as a `With` row in the frontmatter `meta`
-  (Riccardo Benevelli on audio search, Riccardo Miolato on delivery agents). Prose stays about the
+  (Riccardo Benevelli on audio search, Riccardo Miolato on delivery agents, Luca Carpella on sycophancy). Prose stays about the
   work, not who did which part.
 - **Don't commit or push unless asked.** When asked, follow Conventional Commits.
 
@@ -80,6 +80,9 @@ file records the decisions and preferences behind it, so new work stays consiste
   SpMV reports) and `spmv3.js` (per-GPU work, traffic and communication share, generated from the
   multi-GPU repository's result CSVs), `src/data/songfinder.js` (Tables 3 and 6 of the SongFinder report,
   plus per-step timings and real misidentifications from its `results/benchmark_*_500songs.json`),
+  `src/data/sycophancy.js` (the sycophancy course report's Figs. 1–3, digitised from its vector paths and checked against
+  its text, and Tables I–II; the report is the source of every number, the knowledge base only for details it lacks; the
+  llama in Fig. 3, `public/sycophancy/llama.webp`, is the owner's own photo, in an illustrative dialogue),
   `src/data/mri.js` (AUROC curves digitised from Fig. 4.3 of the bachelor’s thesis) and `public/mri/*.webp` (six
   384 px tiles per slice: scan, expert mask, then the predictions for 1, 8, 16 and 91 patients, recovered from the
   colours of thesis Figs. 4.4 to 4.7; Fig. 3 of that page computes Dice and AUROC from them). The weight counts on the
@@ -106,7 +109,7 @@ file records the decisions and preferences behind it, so new work stays consiste
 - `/`: hero with FIG. 0, the contact pill (`ContactCta.svelte`) and live flights behind it, then
   Research and Projects lists.
 - `/research/wefix/`: the flagship explorable (Figs. 1 to 5).
-- `/projects/*`: delivery agents, multi-GPU SpMV, audio search, brain MRI.
+- `/projects/*`: sycophancy, delivery agents, multi-GPU SpMV, audio search, brain MRI.
 - `/about/`: a road walked by scrolling (`AboutRoad.svelte`), deliberately unlike the lists:
   stops on the road, "Off the road" asides with tilted prints and colored-pencil notes, and a
   marker that shows the place and year being read. It stacks into one column below 900 px.

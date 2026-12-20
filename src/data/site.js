@@ -37,6 +37,13 @@ export const research = [
 
 export const projects = [
   {
+    slug: 'sycophancy',
+    title: 'When should a model change its mind?',
+    blurb: 'Why language and vision-language models give in to a wrong user, measured together with the corrections they accept.',
+    metric: 'Answer still readable in 95.6% of caves',
+    thumb: 'syco',
+  },
+  {
     slug: 'delivery-agents',
     title: 'Autonomous delivery agents',
     blurb: 'Planning agents that turn free-text missions into actions, with the LLM outside the control loop.',
