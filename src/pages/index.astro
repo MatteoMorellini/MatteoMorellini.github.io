@@ -22,7 +22,7 @@ const href = (h: string) => (h.startsWith('http') ? h : base + h);
     <div class="intro">
       <h1 class="in" style="animation-delay: .08s">Models take <i>shortcuts.</i><br />I trace them to the source, and edit them out.</h1>
       <p class="lede in" style="animation-delay: .16s">I’m an MSc student in Artificial Intelligence Systems at the University of Trento. I use mechanistic interpretability to <a class="ev" href="#fig0" data-ev="components">find the components</a> behind what vision-language models get wrong, then <a class="ev" href="#fig0" data-ev="result">fix those components directly</a>.</p>
-      <p class="avail in" style="animation-delay: .24s">I’m looking for a PhD position or a research engineer role from autumn 2027.</p>
+      <p class="avail in" style="animation-delay: .24s">I’m looking for <mark class="keep">a PhD position or a research engineer role</mark> from autumn 2027.</p>
       <div class="ctaslot in" style="animation-delay: .3s"><ContactCta client:visible /></div>
     </div>
     <div class="figure-slot in" id="fig0" style="animation-delay: .32s">
@@ -277,6 +277,10 @@ const href = (h: string) => (h.startsWith('http') ? h : base + h);
   .lede { font-size: 20px; line-height: 1.55; color: var(--ink-2); margin: 32px 0 0; max-width: 540px; }
   /* the same voice as the lede, one breath later: the intro has three layers (headline, text, contact) */
   .avail { font-size: 20px; line-height: 1.55; color: var(--ink-2); margin: 14px 0 0; max-width: 540px; }
+  /* the phrase a committee scans for, in the site's highlighter: drawn once, left to right, after the line appears */
+  .avail mark { color: var(--ink); background-size: 0% 100%; background-repeat: no-repeat; animation: hl 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.9s forwards; }
+  @keyframes hl { to { background-size: 100% 100%; } }
+  @media (prefers-reduced-motion: reduce) { .avail mark { animation: none; background-size: 100% 100%; } }
   .ctaslot { margin-top: 28px; }
   /* a term with evidence in Fig. 0: a dotted underline until it is pointed at, then the sand highlighter
      it shares with its evidence */
