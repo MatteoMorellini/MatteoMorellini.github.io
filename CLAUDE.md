@@ -129,7 +129,10 @@ file records the decisions and preferences behind it, so new work stays consiste
 ## Pages
 
 - `/`: hero with FIG. 0, the contact pill (`ContactCta.svelte`) and live flights behind it, then
-  Research and Projects lists. On a phone the whole intro, Get in touch and the address included, fits
+  Research and Projects lists. The intro has three layers only: the headline, the text (the lede and the
+  availability line, in the same voice) and the contact. The topic tags above the headline ("Interpretability ·
+  Vision-language models · AI safety") and the italic availability line were removed: on a phone they made five
+  differently formatted layers. On a phone the whole intro, Get in touch and the address included, fits
   the first screen down to an iPhone SE: type and gaps scale with `svh`, and in dev the console warns
   when a copy change breaks that.
 - Homepage motion: the surprise belongs to Fig. 0's lens and the lede's links to it, so the rest stays still. The one other effect:
@@ -139,7 +142,7 @@ file records the decisions and preferences behind it, so new work stays consiste
   generic or forcing: scroll snapping (it pulled readers back from the footer and caught them mid-list),
   a sticky "01 — Research" label, the hero fading as it scrolls out, and list items rising into view.
 - The residual stream (homepage, from 900 px wide): a hairline down the left margin (34 px from the text, or halfway
-  to the window's edge when the margin is narrow) from the hero's first line to the footer's name. Each research entry and each row of cards writes into it
+  to the window's edge when the margin is narrow) from the headline to the footer's name. Each research entry and each row of cards writes into it
   through a ⊕ with a faint branch from its title; a ⊕, and the stream above it, darken once the entry has been read.
   Warm greys only, never undone by scrolling back.
 - `/research/wefix/`: the flagship explorable (Figs. 1 to 5).
