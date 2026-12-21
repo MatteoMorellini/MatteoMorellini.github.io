@@ -23,7 +23,7 @@
   // ---- wide geometry: a band for the stream at the bottom, two panels above it
   const G = $derived.by(() => {
     const P = 16;
-    const ys = SH - 62, bt = ys - 17, bb = ys + 17; // stream band
+    const ys = SH - 64, bt = ys - 20, bb = ys + 20; // stream band: five lanes, 7.5 px apart
     const T = 4, PB = bt - 46; // panels
     const A0 = 86, A1 = Math.round(w * 0.62), M0 = A1 + 74, M1 = w - P;
     // attention: 2 rows of 8 cards, the second row offset by half a pitch so the first row's wires pass between cards
@@ -98,14 +98,15 @@
   <g data-m="band">
   {#if !vertical}
     <rect x={x0} y={y0} width={x1 - x0} height={y1 - y0} rx="5" class="band" />
-    {#each Array(9) as _, i}
-      <path d="M{x0 + 6} {y0 + 5 + i * ((y1 - y0 - 10) / 8)} H{x1 - 6}" class="row" class:cls={i === 0} />
+    <!-- five lanes stand for the 257 tokens: the class token on top, then patches -->
+    {#each Array(5) as _, i}
+      <path d="M{x0 + 6} {y0 + 5 + i * ((y1 - y0 - 10) / 4)} H{x1 - 6}" class="row" class:cls={i === 0} />
     {/each}
     <path d="M{x0 + 6} {y0 + 5} H{x1 - 6}" class="row cls flow" />
   {:else}
     <rect x={x0} y={y0} width={x1 - x0} height={y1 - y0} rx="5" class="band" />
-    {#each Array(7) as _, i}
-      <path d="M{x0 + 4 + i * ((x1 - x0 - 8) / 6)} {y0 + 6} V{y1 - 6}" class="row" class:cls={i === 0} />
+    {#each Array(5) as _, i}
+      <path d="M{x0 + 4 + i * ((x1 - x0 - 8) / 4)} {y0 + 6} V{y1 - 6}" class="row" class:cls={i === 0} />
     {/each}
     <path d="M{x0 + 4} {y0 + 6} V{y1 - 6}" class="row cls flow" />
   {/if}
@@ -159,11 +160,12 @@
     <svg width={w} height={SH} role="img" aria-label="Layer 21: the residual stream of 257 token vectors feeds, through ln_1, 16 attention heads whose outputs are summed and added back; then, through ln_2, an MLP from 1024 to 4096 to 1024 dimensions whose output is also added back.">
       <!-- the residual stream -->
       {@render band(-8, w + 8, G.bt, G.bb, false)}
-      <text x={G.P} y={G.bb + 22} class="cap" data-m="stream">residual stream: 257 tokens × 1024, from layer 20 to layer 22</text>
+      <text x={G.P} y={G.bb + 22} class="cap" data-m="stream">residual stream · 257 tokens × 1024 · layer 20 → layer 22</text>
 
       <!-- attention branch: read through ln_1, 16 heads, sum, add -->
       <g data-in="0.5" data-fx="up">
       <path d="M{G.A0 - 36} {G.bt} V{portA} H{G.A0 - 3}" class="wire in" />
+      <circle cx={G.A0 - 36} cy={G.bt} r="2.6" class="tap" />
       <path d="M{G.A0 - 12} {portA} H{G.A0 - 2}" class="arrow" />
       {@render ln(G.A0 - 36, (G.bt + portA) / 2 + 30, 'ln_1')}
       </g>
@@ -206,7 +208,7 @@
       <text x={cx(0)} y={G.sy + 20} class="cap">every head’s OV output, summed</text>
       </g>
       <g data-in="0.79" data-fx="down">
-      <path d="M{xw1} {G.sy + 3} V{G.bt - 1}" class="arrow" />
+      <path d="M{xw1} {G.sy + 3} V{G.ys - 12}" class="arrow" />
       {@render plus(xw1, G.ys)}
       </g>
       <text x={Math.min(xw1, G.A1 - 40)} y={G.bb + 22} class="m sm" text-anchor="middle" data-in="0.8">x ← x + Σ<tspan class="sb" dy="3">h</tspan><tspan dy="-3">&nbsp;head</tspan><tspan class="sb" dy="3">h</tspan><tspan dy="-3">(ln</tspan><tspan class="sb" dy="3">1</tspan><tspan dy="-3">(x))</tspan></text>
@@ -214,6 +216,7 @@
       <!-- MLP branch: read through ln_2, W_in, GELU, W_out, add -->
       <g data-in="0.68" data-fx="up">
       <path d="M{G.M0 - 36} {G.bt} V{G.yc} H{G.M0}" class="wire in" />
+      <circle cx={G.M0 - 36} cy={G.bt} r="2.6" class="tap" />
       {@render ln(G.M0 - 36, (G.bt + G.yc) / 2 + 30, 'ln_2')}
       </g>
       <g data-in="0.7" data-fx="right">
@@ -226,7 +229,7 @@
       {@render mlp(G.X, G.yc, G.u, G.vw, true)}
       </g>
       <g data-in="0.86" data-fx="down">
-      <path d="M{xw2} {G.yc + G.u / 2 + 2} V{G.bt - 1}" class="arrow" />
+      <path d="M{xw2} {G.yc + G.u / 2 + 2} V{G.ys - 12}" class="arrow" />
       {@render plus(xw2, G.ys)}
       </g>
       <text x={G.M1} y={G.bb + 22} class="m sm" text-anchor="end" data-in="0.86">x ← x + MLP(ln<tspan class="sb" dy="3">2</tspan><tspan dy="-3">(x))</tspan></text>
@@ -325,9 +328,10 @@
   .wire.on { stroke: var(--ink-2); }
   .wire.hot { stroke: var(--coral); stroke-width: 1.4; }
   .sum { fill: var(--wash); stroke: #bdb5a7; }
-  .band { fill: var(--wash); stroke: #cfc8bb; stroke-width: 1; }
+  .band { fill: var(--wash); stroke: none; } /* a soft wash carrying its lanes: an outline made it read as ruled paper */
   .row { stroke: #d9d2c5; stroke-width: 1; }
   .row.cls { stroke: var(--ink-2); stroke-width: 1.4; }
+  .tap { fill: var(--ink-2); }
   .plusx { stroke: var(--ink); stroke-width: 1.4; }
   .mframe { fill: none; stroke: var(--ink-2); stroke-width: 1; }
   .halo { paint-order: stroke; stroke: rgba(255, 255, 255, 0.9); stroke-width: 3.5px; stroke-linejoin: round; }
