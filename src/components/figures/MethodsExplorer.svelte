@@ -156,12 +156,12 @@
   const f3 = (v) => v.toFixed(3).replace(/^0/, '');
   const sg = (v, d = 1) => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(d);
   const HEAD = [
-    ['Worst-group and overall accuracy', 'Each point averages 27 settings. Right means higher worst-group accuracy. Up means higher overall accuracy.'],
-    ['By benchmark and architecture', 'Each row averages three pre-training sources. The tick marks unedited CLIP. The blue line shows the change after editing.'],
-    ['Face retrieval', 'Further right means less gender skew in the selected pool. Higher points mean better precision on CelebA hair-colour queries.'],
+    ['Worst-group and overall accuracy', 'Each point averages 27 settings.'],
+    ['By benchmark and architecture', 'Each row averages three pre-training sources; the tick is unedited CLIP.'],
+    ['Face retrieval', 'CelebA faces retrieved by hair colour: the top 500, and their gender skew.'],
   ];
   const say = (m, v) => {
-    if (v === 0) return `${m.wg.toFixed(1)}% worst‑group, ${m.acc.toFixed(1)}% average accuracy`;
+    if (v === 0) return `${m.wg.toFixed(1)}% worst‑group, ${m.acc.toFixed(1)}% overall accuracy`;
     const q = rv(m), b = rv(BASE);
     const d = (q.kl[pool] / b.kl[pool] - 1) * 100;
     return `gender skew ${Math.abs(d) < 0.5 ? `unchanged at ${f3(q.kl[pool])}` : `${f3(b.kl[pool])} → ${f3(q.kl[pool])} (${sg(d, 0)}%)`}, CelebA precision ${b.p.toFixed(1)} → ${q.p.toFixed(1)}`;
@@ -247,9 +247,9 @@
               {:else}
                 <text x={baseTag.x} y={baseTag.y} class="nm base">unedited CLIP</text>
                 {#if box.r - at.x[0] > 84}<text x={box.r - (narrow ? 4 : 8)} y={box.t + 15} text-anchor="end" class="cap blue">{box.r - at.x[0] > 108 ? 'better on both' : 'better'}</text>{/if}
-                <text x={narrow ? 0 : 24} y={box.t - 12} class="cap">↑ {view === 0 ? 'average accuracy, %' : 'CelebA precision@500 (%)'}</text>
+                <text x={narrow ? 0 : 24} y={box.t - 12} class="cap">↑ {view === 0 ? 'overall accuracy, %' : 'CelebA precision@500 (%)'}</text>
               {/if}
-              <text x={box.r} y={H - 8} text-anchor="end" class="cap">{view === 2 ? 'Lower KL@500 →' : 'worst‑group accuracy, % →'}</text>
+              <text x={box.r} y={H - 8} text-anchor="end" class="cap">{view === 2 ? 'less gender skew (KL@500) →' : 'worst‑group accuracy, % →'}</text>
             </g>
           {/if}
         </svg>
@@ -258,7 +258,7 @@
 
     <div class="ft">
       <p class="note" aria-live="polite">
-        {#if fm && view === 1}{@const { k, a, b } = ROWS[focus.r]}<b>{fm.name}</b> on {BENCHMARKS[b]}, {BACKBONES[a]}: {fm[k][a][0].toFixed(1)}% worst‑group, {fm[k][a][1].toFixed(1)}% average.
+        {#if fm && view === 1}{@const { k, a, b } = ROWS[focus.r]}<b>{fm.name}</b> on {BENCHMARKS[b]}, {BACKBONES[a]}: {fm[k][a][0].toFixed(1)}% worst‑group, {fm[k][a][1].toFixed(1)}% overall.
         {:else if fm}<b>{fm.name}</b>: {say(fm, view)}.
         {:else if view === 0}WεFix gains 13.5 points in mean worst-group accuracy over unedited CLIP. Overall accuracy rises too.
         {:else if view === 1}WεFix beat all four baselines not given the bias in eight of nine averages. TTR led on Waterbirds with ViT-L/14.
@@ -268,11 +268,6 @@
     </div>
   </div>
 
-  <div class="foot">
-    <button class="nav" disabled={view === 0} onclick={() => go(view - 1)}>← Back</button>
-    <span class="dots" aria-hidden="true">{#each VIEWS as _, i}<span class:on={i === view}></span>{/each}</span>
-    <button class="nav" disabled={view === 2} onclick={() => go(view + 1)}>{['By setting →', 'Retrieval →', 'Next →'][view]}</button>
-  </div>
 </div>
 
 <style>
@@ -284,7 +279,7 @@
   .crumbs button.on { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
   .sep { color: var(--faint); font-size: 12px; }
   .stage { border-radius: 14px; background: var(--bg); padding: 18px 0 16px; }
-  .hd { display: flex; justify-content: space-between; gap: 24px; padding: 0 24px; min-height: 84px; }
+  .hd { display: flex; justify-content: space-between; gap: 24px; padding: 0 24px; min-height: 68px; }
   .tt { display: flex; flex-direction: column; gap: 3px; max-width: 640px; }
   .h { font-family: var(--display); font-size: 26px; line-height: 1.1; color: var(--ink); }
   .sub { font-size: 15px; line-height: 1.4; color: var(--muted); }
@@ -325,17 +320,11 @@
   .key { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; flex: none; font-family: var(--mono); font-size: 10.5px; color: var(--muted); }
   .mk { display: inline-block; width: 9px; height: 9px; box-sizing: border-box; border-radius: 50%; margin-right: 6px; vertical-align: -0.5px; background: #8a857c; }
   .mk.ours { background: var(--blue); } .mk.plus { background: var(--blue-soft); border: 2px solid var(--blue); } .mk.given { background: none; border: 1.5px solid #67625a; }
-  .foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
-  .nav { border: 1px solid var(--ink); border-radius: 999px; background: transparent; padding: 9px 16px; min-height: 40px; font-family: var(--mono); font-size: 12px; }
-  .nav:disabled { border-color: var(--line); color: var(--faint); cursor: default; }
-  .dots { display: flex; gap: 6px; }
-  .dots span { width: 6px; height: 6px; border-radius: 50%; background: var(--line); transition: background 0.2s, transform 0.2s; }
-  .dots span.on { background: var(--ink); transform: scale(1.3); }
 
   @container (max-width: 699px) {
     .plot { min-height: 430px; }
     .stage { padding: 14px 12px; }
-    .hd { padding: 0; flex-direction: column; gap: 12px; min-height: 108px; margin-bottom: 12px; }
+    .hd { padding: 0; flex-direction: column; gap: 12px; min-height: 0; margin-bottom: 4px; }
     .h { font-size: 22px; } .sub { font-size: 14px; }
     .pick { align-items: flex-start; }
     .pick .seg button { min-height: 36px; padding: 6px 11px; }
