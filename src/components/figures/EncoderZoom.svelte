@@ -204,6 +204,7 @@
   .ez :global(.optx) { font-family: var(--mono); font-size: 10px; fill: var(--ink-2); letter-spacing: 0.03em; }
   .ez :global(.lane) { stroke: #cfc8bb; stroke-width: 1.4; fill: none; }
   .ez :global(.lane.cls) { stroke: var(--ink-2); stroke-width: 1.8; }
+  .ez :global(.fade) { stroke-width: 1.4; fill: none; }
   .ez :global(.flow) { stroke-dasharray: 2 10; stroke-linecap: round; animation: ez-flow 1.6s linear infinite; }
   .ez :global(.plus) { fill: var(--surface); stroke: var(--ink-2); stroke-width: 1.2; }
   .ez :global(.plustx) { font-family: var(--mono); font-size: 13px; fill: var(--ink); }

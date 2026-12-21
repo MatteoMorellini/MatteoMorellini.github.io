@@ -157,8 +157,13 @@
 
       <!-- the residual stream: 257 token vectors of width 1024 (nine lanes drawn) -->
       {#each Array(NL) as _, i}
-        <path d="M{G.cx0 + 22} {laneY(i)} H{i === 0 ? G.xb1 + G.bw + 26 : G.xb1 + G.bw + 6}" class="lane" class:cls={i === 0} data-m="lane" />
+        <path d="M{G.cx0 + 22} {laneY(i)} H{i === 0 ? G.xb1 + G.bw + 26 : G.xb1 + G.bw}" class="lane" class:cls={i === 0} data-m="lane" />
       {/each}
+      <!-- the patch tokens are not read out: past the last layer they fade, and only CLS goes on -->
+      <linearGradient id="ez-fade-h" gradientUnits="userSpaceOnUse" x1={G.xb1 + G.bw} x2={G.xb1 + G.bw + 28} y1="0" y2="0">
+        <stop offset="0" stop-color="#cfc8bb" /><stop offset="1" stop-color="#cfc8bb" stop-opacity="0" />
+      </linearGradient>
+      {#each Array(NL - 1) as _, i}<path d="M{G.xb1 + G.bw} {laneY(i + 1)} h28" class="fade" stroke="url(#ez-fade-h)" data-x />{/each}
       <path d="M{G.cx0 + 22} {laneY(0)} H{G.xb1 + G.bw + 26}" class="lane cls flow" />
       <rect x={G.xs + 36} y={laneY(0) - 9} width="14" height={(NL - 1) * LS + 18} rx="4" class="op" />
       <text x={G.xs + 43} y={laneY(NL - 1) + 22} class="cap" text-anchor="middle">ln_pre</text>
@@ -247,8 +252,13 @@
       <text x={laneX(NNL - 1) + 14} y={N.ty + 19} class="cap">CLS + 256, × 1024</text>
 
       {#each Array(NNL) as _, i}
-        <path d="M{laneX(i)} {N.ty + 16} V{i === 0 ? N.y1 + 26 : N.y1 + 4}" class="lane" class:cls={i === 0} data-m="lane" />
+        <path d="M{laneX(i)} {N.ty + 16} V{i === 0 ? N.y1 + 26 : N.y1}" class="lane" class:cls={i === 0} data-m="lane" />
       {/each}
+      <!-- the patch tokens are not read out: past the last layer they fade, and only CLS goes on -->
+      <linearGradient id="ez-fade-v" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1={N.y1} y2={N.y1 + 24}>
+        <stop offset="0" stop-color="#cfc8bb" /><stop offset="1" stop-color="#cfc8bb" stop-opacity="0" />
+      </linearGradient>
+      {#each Array(NNL - 1) as _, i}<path d="M{laneX(i + 1)} {N.y1} v24" class="fade" stroke="url(#ez-fade-v)" data-x />{/each}
       <path d="M{laneX(0)} {N.ty + 16} V{N.y1 + 26}" class="lane cls flow" />
       <rect x={laneX(0) - 9} y={N.y0 - 20} width={(NNL - 1) * NLS + 18} height="10" rx="3" class="op" />
       <text x={laneX(0) - 14} y={N.y0 - 12} class="cap" text-anchor="end">ln_pre</text>
