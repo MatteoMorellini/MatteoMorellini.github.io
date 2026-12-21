@@ -232,9 +232,12 @@
       <text x={G.M1} y={G.bb + 22} class="m sm" text-anchor="end" data-in="0.86">x ← x + MLP(ln<tspan class="sb" dy="3">2</tspan><tspan dy="-3">(x))</tspan></text>
 
       {#if hover !== null}
-        <g transform="translate({cx(hover)} {cardY(hover) - 9})" pointer-events="none">
-          <rect x="-46" y="-13" width="92" height="18" rx="4" class="tipbox" />
-          <text y="0" class="tiptx" text-anchor="middle">head {hover + 1}{hover === TARGET ? ' · zoom in' : ''}</text>
+        {@const tip = `head ${hover + 1}${hover === TARGET ? ' · zoom in' : ''}`}
+        {@const half = (tip.length * 6.3 + 18) / 2}
+        <!-- sized to its text (Geist Mono at 10.5 px: 6.3 px a character) and kept inside the figure -->
+        <g transform="translate({Math.min(Math.max(cx(hover), half + 4), w - half - 4)} {cardY(hover) - 9})" pointer-events="none">
+          <rect x={-half} y="-13" width={2 * half} height="18" rx="4" class="tipbox" />
+          <text y="0" class="tiptx" text-anchor="middle">{tip}</text>
         </g>
       {/if}
     </svg>
