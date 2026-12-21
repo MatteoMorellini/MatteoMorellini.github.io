@@ -17,8 +17,8 @@
   function rng(s) { return () => ((s = (s * 1664525 + 1013904223) % 4294967296) / 4294967296); }
   const r = rng(21);
   const CELLS = Array.from({ length: 64 }, () => r() * 2 - 1);
-  const tone = (v) => (v >= 0 ? `rgba(52,48,42,${0.06 + 0.42 * v})` : `rgba(168,128,78,${0.06 + 0.42 * -v})`);
-  const pat = (v, hot) => (hot ? `rgba(224,85,47,${0.08 + v * 0.8})` : `rgba(52,48,42,${0.06 + v * 0.7})`);
+  const tone = (v) => (v >= 0 ? `rgba(46,49,52,${0.06 + 0.42 * v})` : `rgba(168,128,78,${0.06 + 0.42 * -v})`);
+  const pat = (v, hot) => (hot ? `rgba(214,114,111,${0.08 + v * 0.8})` : `rgba(46,49,52,${0.06 + v * 0.7})`);
 
   // ---- wide geometry: a band for the stream at the bottom, two panels above it
   const G = $derived.by(() => {
@@ -316,20 +316,20 @@
 <style>
   .cardbg { fill: var(--surface); stroke: var(--line); stroke-width: 1; transition: fill 0.2s; }
   .hcard:hover .cardbg { fill: var(--wash); }
-  .zt .cardbg { fill: #fff6f2; stroke: var(--coral); }
-  .ovg { fill: #b8b0a2; }
-  .ovw { stroke: #b8b0a2; stroke-width: 1; }
-  .zt .ovg { fill: var(--coral); }
-  .zt .ovw { stroke: var(--coral); }
+  .zt .cardbg { fill: #f5f9fd; stroke: var(--rose); }
+  .ovg { fill: #abb2b9; }
+  .ovw { stroke: #abb2b9; stroke-width: 1; }
+  .zt .ovg { fill: var(--rose); }
+  .zt .ovw { stroke: var(--rose); }
   .hn { font-family: var(--mono); font-size: 10px; fill: var(--faint); }
-  .zt .hn { fill: var(--coral-ink); }
-  .wire { fill: none; stroke: #d3ccbf; stroke-width: 1; transition: stroke 0.2s; }
+  .zt .hn { fill: var(--rose-ink); }
+  .wire { fill: none; stroke: #c7ced4; stroke-width: 1; transition: stroke 0.2s; }
   .wire.in { stroke: var(--ink-2); stroke-width: 1.3; }
   .wire.on { stroke: var(--ink-2); }
-  .wire.hot { stroke: var(--coral); stroke-width: 1.4; }
-  .sum { fill: var(--wash); stroke: #bdb5a7; }
+  .wire.hot { stroke: var(--rose); stroke-width: 1.4; }
+  .sum { fill: var(--wash); stroke: #b0b7be; }
   .band { fill: var(--wash); stroke: none; } /* a soft wash carrying its lanes: an outline made it read as ruled paper */
-  .row { stroke: #d9d2c5; stroke-width: 1; }
+  .row { stroke: #cdd4da; stroke-width: 1; }
   .row.cls { stroke: var(--ink-2); stroke-width: 1.4; }
   .tap { fill: var(--ink-2); }
   .plusx { stroke: var(--ink); stroke-width: 1.4; }

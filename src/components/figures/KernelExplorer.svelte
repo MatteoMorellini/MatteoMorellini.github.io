@@ -127,11 +127,11 @@
   .lr { font-family: var(--mono); font-size: 11px; fill: var(--faint); }
   .lr.big { fill: var(--ink); font-weight: 500; }
   .base { stroke: var(--line); }
-  .m-other { fill: #c9c2b4; transition: opacity 0.15s; }
+  .m-other { fill: #bdc4cb; transition: opacity 0.15s; }
   .m-ref { fill: var(--ink-2); transition: opacity 0.15s; }
   .m-base { fill: var(--surface); stroke: var(--faint); stroke-width: 1.5; transition: opacity 0.15s; }
   .m-ours { fill: var(--blue); stroke: var(--surface); stroke-width: 1.5; transition: opacity 0.15s; }
-  .bad { fill: var(--surface); stroke: #b3ac9e; stroke-width: 1.2; stroke-dasharray: 2 1.5; }
+  .bad { fill: var(--surface); stroke: #a7aeb5; stroke-width: 1.2; stroke-dasharray: 2 1.5; }
   .m-ref.bad { stroke: var(--ink-2); }
   .link { stroke: var(--faint); stroke-width: 1.5; transition: opacity 0.15s; }
   .link.up { stroke: var(--blue); stroke-width: 2.5; }

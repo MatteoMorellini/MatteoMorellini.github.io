@@ -172,7 +172,7 @@
 </div>
 
 <style>
-  .kc { color: var(--coral-ink); }
+  .kc { color: var(--rose-ink); }
   .kb { color: var(--blue); }
   .body { flex: 1; min-height: 0; display: grid; grid-template-columns: 372px 1fr; gap: 28px; padding: 12px 24px 14px; }
   .anat { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
@@ -183,7 +183,7 @@
   .eq { font-size: 14px; color: var(--ink-2); }
   .eq sub, .form sub { font-size: 70%; }
   .words { margin: -2px 0 4px 60px; font-size: 13.5px; line-height: 1.4; color: var(--muted); }
-  .wc { color: var(--coral-ink); font-style: italic; }
+  .wc { color: var(--rose-ink); font-style: italic; }
   .wg { font-style: italic; color: var(--ink-2); }
   .form { margin: 4px 0 6px; font-size: 14.5px; line-height: 1.45; color: var(--ink-2); }
   .fix { align-self: flex-start; margin-top: 4px; }
@@ -192,7 +192,7 @@
   .note { margin: 4px 0 0; font-size: 14.5px; line-height: 1.45; font-style: italic; color: var(--ink-2); min-height: 6em; }
   .chart { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
   .chart svg { display: block; overflow: visible; touch-action: none; cursor: ew-resize; }
-  .half.wb { fill: #f4f1ea; }
+  .half.wb { fill: #eef2f5; }
   .half.lb { fill: var(--bg); }
   .zero { stroke: var(--ink-2); stroke-width: 1; }
   .meanl { stroke: var(--faint); stroke-dasharray: 2 3; }
@@ -201,19 +201,19 @@
   .ghost { stroke: var(--faint); stroke-width: 1; stroke-dasharray: 1 3; fill: none; }
   .end { stroke-width: 2; }
   .end.ok { fill: var(--blue); stroke: var(--surface); }
-  .end.bad { fill: var(--surface); stroke: var(--coral); stroke-width: 2.5; }
+  .end.bad { fill: var(--surface); stroke: var(--rose); stroke-width: 2.5; }
   .thumb { pointer-events: none; }
   .probe { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 3 3; }
   .pdot { fill: var(--ink); }
   .knob { fill: var(--ink); stroke: var(--surface); stroke-width: 2; }
   .handle { cursor: ew-resize; outline: none; }
   .handle:focus-visible .knob { stroke: var(--blue); stroke-width: 3; }
-  .halo { paint-order: stroke; stroke: rgba(250, 248, 243, 0.85); stroke-width: 3px; stroke-linejoin: round; }
-  .halo.wide { stroke: #f3f0e9; stroke-width: 7px; }
+  .halo { paint-order: stroke; stroke: rgba(247, 249, 250, 0.85); stroke-width: 3px; stroke-linejoin: round; }
+  .halo.wide { stroke: #edf1f4; stroke-width: 7px; }
   .groups { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-family: var(--mono); font-size: 11px; color: var(--ink-2); padding-left: 54px; }
   .grp b { color: var(--blue); font-weight: 500; }
-  .grp.bad { color: var(--coral-ink); }
-  .grp.bad b { color: var(--coral-ink); }
+  .grp.bad { color: var(--rose-ink); }
+  .grp.bad b { color: var(--rose-ink); }
   .tally { margin-left: auto; color: var(--ink); }
   :global(.ez.narrow) .body { grid-template-columns: 1fr; gap: 8px; padding: 8px 8px 10px; }
   :global(.ez.narrow) .note { min-height: 0; font-size: 13px; }

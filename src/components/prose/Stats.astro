@@ -1,11 +1,11 @@
 ---
 // The key numbers of a write-up, each drawn from its own data: a number only appears with what it is
 // counted out of or compared against. Colour follows the site's rule: `tone` 'blue' marks our method,
-// 'coral' a quantity that measures the shortcut or bias, and the default ink anything else.
+// 'rose' a quantity that measures the shortcut or bias, and the default ink anything else.
 type Row = { label: string; v: number; text?: string; hi?: boolean };
 type Viz =
-  | { kind: 'bars'; rows: Row[]; max?: number; axis?: string; tone?: 'ink' | 'blue' | 'coral' }
-  | { kind: 'stack'; segs: Row[]; axis?: string; tone?: 'ink' | 'blue' | 'coral' }
+  | { kind: 'bars'; rows: Row[]; max?: number; axis?: string; tone?: 'ink' | 'blue' | 'rose' }
+  | { kind: 'stack'; segs: Row[]; axis?: string; tone?: 'ink' | 'blue' | 'rose' }
   | { kind: 'dots'; k: number; n: number; axis?: string };
 interface Props { items: { n: string; unit?: string; d: string; viz?: Viz }[] }
 const { items } = Astro.props;
@@ -83,12 +83,12 @@ const pct = (v: number, max: number) => `${Math.max((v / max) * 100, 0.6).toFixe
   .rl { grid-column: 1 / -1; margin-bottom: 3px; }
   .row.hi .rl, .row.hi .rv { color: var(--ink); }
   .track { position: relative; display: flex; height: 8px; background: var(--line-soft); border-radius: 1px; overflow: hidden; }
-  .track i { display: block; height: 100%; background: #d6cfbf; transform-origin: left; }
+  .track i { display: block; height: 100%; background: #c9d0d9; transform-origin: left; }
   .rv { min-width: 0; }
 
   .ink .hi i, .ink .track i.hi { background: var(--ink); }
   .blue .hi i, .blue .track i.hi { background: var(--blue); }
-  .coral .track i { background: var(--coral); }
+  .rose .track i { background: var(--rose); }
 
   .keys { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 6px; }
   .key b { font-weight: 500; color: var(--muted); }

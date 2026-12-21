@@ -44,17 +44,17 @@
   .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; }
   .pill {
     display: inline-flex; align-items: center; gap: 14px; padding: 8px 8px 8px 24px; min-height: 56px;
-    border-radius: 999px; background: var(--ink); color: #fff; text-decoration: none;
+    border-radius: 999px; background: var(--ink); color: #ffffff; text-decoration: none;
     transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1), background 0.3s, box-shadow 0.3s;
-    box-shadow: 0 1px 0 rgba(26, 25, 22, 0.08), 0 8px 24px -12px rgba(26, 25, 22, 0.45);
+    box-shadow: 0 1px 0 rgba(21, 26, 31, 0.08), 0 8px 24px -12px rgba(21, 26, 31, 0.45);
   }
-  .pill:hover { color: #fff; background: #000; box-shadow: 0 1px 0 rgba(26, 25, 22, 0.08), 0 14px 30px -12px rgba(26, 25, 22, 0.55); }
+  .pill:hover { color: #ffffff; background: #000000; box-shadow: 0 1px 0 rgba(21, 26, 31, 0.08), 0 14px 30px -12px rgba(21, 26, 31, 0.55); }
   .roll { position: relative; display: inline-block; overflow: hidden; height: 1.3em; line-height: 1.3em; font-family: var(--mono); font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; }
   .roll span { display: block; transition: transform 0.45s cubic-bezier(0.7, 0, 0.2, 1); }
   .roll span + span { position: absolute; left: 0; top: 100%; }
   .pill:hover .roll span, .pill:focus-visible .roll span { transform: translateY(-100%); }
   .ball { position: relative; width: 40px; height: 40px; border-radius: 50%; background: var(--surface); overflow: hidden; flex: 0 0 auto; transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), background 0.3s; }
-  .pill:hover .ball { transform: scale(1.08); background: var(--coral-wash); }
+  .pill:hover .ball { transform: scale(1.08); background: var(--rose-wash); }
   .a { position: absolute; inset: 12px; width: 16px; height: 16px; fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.45s cubic-bezier(0.7, 0, 0.2, 1); }
   .a2 { transform: translate(-28px, 28px); }
   .pill:hover .a1, .pill:focus-visible .a1 { transform: translate(28px, -28px); }

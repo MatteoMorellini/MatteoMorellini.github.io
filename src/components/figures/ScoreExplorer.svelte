@@ -183,8 +183,8 @@
 <div class="se" bind:clientWidth={w}>
   <svg width="0" height="0" class="defs" aria-hidden="true">
     <defs>
-      <marker id="se-ah-c" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#e0552f" /></marker>
-      <marker id="se-ah-b" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#1f4e8c" /></marker>
+      <marker id="se-ah-c" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#d6726f" /></marker>
+      <marker id="se-ah-b" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#2d4e7b" /></marker>
     </defs>
   </svg>
 
@@ -261,7 +261,7 @@
   .chips .label { font-size: 10.5px; margin-right: 4px; }
   .chips button { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 8px 14px; min-height: 38px; font-family: var(--serif); font-size: 14.5px; color: var(--ink-2); }
   .chips button:hover { border-color: var(--ink-2); }
-  .chips button[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .chips button[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: #ffffff; }
   .gt { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-2); cursor: pointer; min-height: 40px; }
   .gt input { accent-color: var(--ink); width: 16px; height: 16px; }
   .main { display: flex; gap: 28px; align-items: flex-start; }
@@ -272,21 +272,21 @@
   .eqn sub { font-size: 70%; }
   .cmp svg { display: block; overflow: visible; touch-action: none; cursor: crosshair; }
   .ring { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
-  .axis { stroke: var(--coral); stroke-dasharray: 2 4; stroke-opacity: 0.6; }
+  .axis { stroke: var(--rose); stroke-dasharray: 2 4; stroke-opacity: 0.6; }
   .axis.cls { stroke: var(--blue); }
-  .ref { stroke: var(--coral); stroke-width: 1.4; stroke-opacity: 0.7; }
+  .ref { stroke: var(--rose); stroke-width: 1.4; stroke-opacity: 0.7; }
   .ref.cls { stroke: var(--blue); }
-  .rl { font-family: var(--serif); font-style: italic; font-size: 15px; fill: var(--coral-ink); }
+  .rl { font-family: var(--serif); font-style: italic; font-size: 15px; fill: var(--rose-ink); }
   .rl.cls { fill: var(--blue); }
   .rl .sb { font-family: var(--mono); font-style: normal; font-size: 10px; }
-  .floor { stroke: #cfc8bb; stroke-width: 9; stroke-linecap: round; }
+  .floor { stroke: #c3cad0; stroke-width: 9; stroke-linecap: round; }
   .fll { font-family: var(--mono); font-size: 12.5px; fill: var(--ink-2); }
   .alg { stroke: var(--ink); stroke-width: 4; stroke-linecap: round; opacity: 0.8; }
   .drop { stroke: var(--ink-2); stroke-dasharray: 2 2.5; stroke-width: 1; }
   .atom circle { transition: r 0.15s; }
   .atom text { font-family: var(--mono); font-size: 10.5px; }
-  .atom.attr circle { fill: var(--coral); }
-  .atom.attr text { fill: var(--coral-ink); }
+  .atom.attr circle { fill: var(--rose); }
+  .atom.attr text { fill: var(--rose-ink); }
   .atom.cls circle { fill: var(--blue); }
   .atom.cls text { fill: var(--blue); }
   .atom.dim { opacity: 0.35 !important; }
@@ -306,7 +306,7 @@
   .wk { font-family: var(--mono); font-size: 10px; color: var(--muted); white-space: nowrap; }
   .wk.hid { visibility: hidden; }
   .rv { font-family: var(--mono); font-size: 13.5px; color: var(--ink); text-align: right; justify-self: end; padding: 0 2px; }
-  .rv.low { font-weight: 600; background: linear-gradient(transparent 50%, #efe3c8 50%, #efe3c8 95%, transparent 95%); }
+  .rv.low { font-weight: 600; background: linear-gradient(transparent 50%, #f8edc0 50%, #f8edc0 95%, transparent 95%); }
   .rv.off { color: var(--muted); }
   .rule { grid-column: 1 / -1; height: 1px; background: var(--line); margin: 5px 0 1px; }
   .rn.tot { color: var(--ink); }
@@ -320,12 +320,12 @@
   .keyl { margin: 0; font-family: var(--mono); font-size: 10px; line-height: 1.6; color: var(--muted); }
   .keyl .sw { vertical-align: -1px; margin: 0 4px 0 2px; }
   .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; }
-  .sw.a { background: var(--coral); }
+  .sw.a { background: var(--rose); }
   .sw.c { background: var(--blue-soft); }
   .rank { margin-top: 4px; }
   .rank svg { display: block; overflow: visible; }
-  .hb { fill: #d6d0c4; }
-  .hb.top { fill: #9f998e; }
+  .hb { fill: #ccd1d7; }
+  .hb.top { fill: #959aa0; }
   .hax { stroke: var(--line); }
   .cutl { stroke: var(--ink-2); stroke-dasharray: 2 2; }
   .mk { transition: transform 0.3s cubic-bezier(0.3, 0.7, 0.2, 1); }

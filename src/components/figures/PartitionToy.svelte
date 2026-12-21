@@ -70,7 +70,7 @@
   function toggleShuffle() { shuffle = !shuffle; edits = {}; }
   function cycle(i) { edits = { ...edits, [i]: (own[i] + 1) % G }; }
 
-  const TINT = ['#f1ece1', '#e0d7c4', '#c9bda5', '#ab9f87'];
+  const TINT = ['#e8edf3', '#d1d9e1', '#b8bfc7', '#9aa1a9'];
 </script>
 
 <div class="pt" bind:clientWidth={w}>
@@ -115,7 +115,7 @@
 
     <div class="view">
       <span class="vl label">The matrix · row by row</span>
-      <svg width={S} height={S} viewBox="0 0 {S} {S}" role="img" aria-label="Sparsity pattern of the 64 by 64 matrix; remote references in coral">
+      <svg width={S} height={S} viewBox="0 0 {S} {S}" role="img" aria-label="Sparsity pattern of the 64 by 64 matrix; remote references in rose">
         <rect x="0" y="0" width={S} height={S} class="frame" />
         {#each nodes as n}
           <rect x="0" y={rowOf[n.i] * px} width={S} height={px} fill={TINT[own[n.i]]} opacity="0.45" />
@@ -165,10 +165,10 @@
   .view { display: flex; flex-direction: column; gap: 8px; }
   .vl { font-size: 10px; }
   svg { display: block; overflow: visible; }
-  .edge { stroke: #d9d2c4; stroke-width: 1.5; transition: stroke 0.3s; }
-  .edge.cut { stroke: var(--coral); stroke-width: 2.5; }
+  .edge { stroke: #cdd4db; stroke-width: 1.5; transition: stroke 0.3s; }
+  .edge.cut { stroke: var(--rose); stroke-width: 2.5; }
   .edge.lit { stroke: var(--ink); }
-  .edge.cut.lit { stroke: var(--coral-ink); }
+  .edge.cut.lit { stroke: var(--rose-ink); }
   .node { cursor: pointer; outline: none; }
   .nb { stroke: var(--surface); stroke-width: 1; transition: fill 0.3s; }
   .node.hl .nb, .node:focus-visible .nb { stroke: var(--ink); stroke-width: 1.5; }
@@ -176,18 +176,18 @@
   .frame { fill: var(--surface); stroke: var(--line); }
   .rowhl { fill: none; stroke: var(--ink); stroke-width: 1; }
   .nz { fill: var(--ink-2); transition: fill 0.3s; }
-  .nz.remote { fill: var(--coral); }
+  .nz.remote { fill: var(--rose); }
   .side { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
   .nums { display: grid; gap: 12px; }
   .views.narrow .nums { grid-template-columns: repeat(3, 1fr); }
   .n { display: block; font-family: var(--display); font-size: 38px; line-height: 1; color: var(--ink); }
-  .n.bad { color: var(--coral-ink); }
+  .n.bad { color: var(--rose-ink); }
   .d { display: block; font-size: 14px; line-height: 1.35; color: var(--muted); margin-top: 3px; }
   .cmp { display: flex; flex-direction: column; gap: 6px; }
   .cr { display: grid; grid-template-columns: 54px 1fr 32px; gap: 10px; align-items: center; border: 0; background: none; padding: 2px 0; text-align: left; }
   .cl { font-size: 10px; }
   .ct { height: 9px; background: var(--line-soft); border-radius: 0 5px 5px 0; }
-  .cb { display: block; height: 100%; background: #c9c2b4; border-radius: 0 5px 5px 0; transition: width 0.35s ease; }
+  .cb { display: block; height: 100%; background: #bdc4cb; border-radius: 0 5px 5px 0; transition: width 0.35s ease; }
   .cr.on .cb { background: var(--ink); }
   .cr.on .cl { color: var(--ink); }
   .cv { font-family: var(--mono); font-size: 12px; text-align: right; }

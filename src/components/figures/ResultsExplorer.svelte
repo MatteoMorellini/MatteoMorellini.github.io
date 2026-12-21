@@ -136,9 +136,9 @@
   .ours .stem { background: var(--blue-soft); }
   .dot {
     position: absolute; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%;
-    background: #8a857c; box-shadow: 0 0 0 2px var(--surface); transition: left 0.45s cubic-bezier(0.3, 0.7, 0.2, 1);
+    background: #7f858c; box-shadow: 0 0 0 2px var(--surface); transition: left 0.45s cubic-bezier(0.3, 0.7, 0.2, 1);
   }
-  .given .dot { background: var(--surface); box-shadow: inset 0 0 0 2px #8a857c, 0 0 0 2px var(--surface); }
+  .given .dot { background: var(--surface); box-shadow: inset 0 0 0 2px #7f858c, 0 0 0 2px var(--surface); }
   .ours .dot { width: 14px; height: 14px; margin: -7px 0 0 -7px; background: var(--blue); }
   .stem { transition: left 0.45s cubic-bezier(0.3, 0.7, 0.2, 1), width 0.45s cubic-bezier(0.3, 0.7, 0.2, 1); }
   .base { transition: left 0.45s cubic-bezier(0.3, 0.7, 0.2, 1); }
@@ -150,9 +150,9 @@
   .ours .val { color: var(--ink); }
   .legend { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 18px 0 0 120px; font-size: 11px; }
   .legend span { display: inline-flex; align-items: center; gap: 7px; }
-  .k { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #8a857c; }
+  .k { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #7f858c; }
   .k-ours { background: var(--blue); }
-  .k-given { background: transparent; box-shadow: inset 0 0 0 2px #8a857c; }
+  .k-given { background: transparent; box-shadow: inset 0 0 0 2px #7f858c; }
   .k-base { width: 0; height: 12px; border-radius: 0; background: none; border-left: 1.5px dashed var(--faint); }
   .table { margin-top: 20px; }
   .table summary { cursor: pointer; font-size: 11px; }

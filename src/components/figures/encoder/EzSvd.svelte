@@ -34,7 +34,7 @@
 <div class="lvl">
   <div class="hd" bind:clientHeight={hdH}>
     <span class="h">Head 11’s OV matrix, taken apart</span>
-    <span class="sub">The singular value decomposition splits W<sub>OV</sub> into 64 rank‑one components: each reads one direction, scales it, and writes another. Drag the slider; {narrow ? 'tap' : 'hover'} a bar; {narrow ? 'tap' : 'click'} the coral one.</span>
+    <span class="sub">The singular value decomposition splits W<sub>OV</sub> into 64 rank‑one components: each reads one direction, scales it, and writes another. Drag the slider; {narrow ? 'tap' : 'hover'} a bar; {narrow ? 'tap' : 'click'} the rose one.</span>
   </div>
 
   <svg width={w} height={SH} role="img" aria-label="W_OV equals the sum over 64 components of sigma times w times r transposed. Top: the singular values; bottom: how much each component writes for this photo.">
@@ -114,7 +114,7 @@
     {#each c.w as wv, i}{#each c.r as rv, j}<rect x={k + 6 + j * k} y={i * k} width={k + 0.1} height={k + 0.1} fill={div(wv * rv, 1)} />{/each}{/each}
     <text x={-4} y={8 * k + 4} class="cap faint" text-anchor="end">w</text>
     <text x={k + 6 + 8 * k} y={-k - 8} class="cap faint" text-anchor="middle">r<tspan class="up" dy="-4">⊤</tspan></text>
-    <text x={k + 6 + 8 * k} y={16 * k + 16} class="cap" class:coral={sel === TARGET} text-anchor="middle">component {sel + 1}</text>
+    <text x={k + 6 + 8 * k} y={16 * k + 16} class="cap" class:rose={sel === TARGET} text-anchor="middle">component {sel + 1}</text>
     {#if !narrow}
       <text x={k + 6 + 8 * k} y={16 * k + 30} class="cap faint" text-anchor="middle">σ = {c.s.toFixed(2)}</text>
     {/if}
@@ -125,16 +125,16 @@
   .frame { fill: none; stroke: var(--line); }
   .bar .hit { fill: transparent; }
   .lowhit { fill: transparent; cursor: pointer; }
-  .bar .b { fill: #b8b2a7; transition: fill 0.15s, opacity 0.2s; }
+  .bar .b { fill: #aeb3b9; transition: fill 0.15s, opacity 0.2s; }
   .bar.off .b { opacity: 0.28; }
   .bar.on .b { fill: var(--ink); }
-  .bar.target .b { fill: var(--coral); }
+  .bar.target .b { fill: var(--rose); }
   .axis { stroke: var(--line); }
   .kline { stroke: var(--ink-2); stroke-dasharray: 2 3; }
-  .cb { fill: #8a857c; transition: opacity 0.2s, fill 0.15s; pointer-events: none; }
+  .cb { fill: #7f858c; transition: opacity 0.2s, fill 0.15s; pointer-events: none; }
   .cb.neg { fill: #c9b48f; }
   .cb.on { fill: var(--ink); }
-  .cb.target { fill: var(--coral); }
+  .cb.target { fill: var(--rose); }
   .cb.off { opacity: 0.28; }
   .kk { display: flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 11px; color: var(--muted); height: 40px; }
   .kk b { color: var(--ink); font-weight: 500; display: inline-block; min-width: 2ch; }

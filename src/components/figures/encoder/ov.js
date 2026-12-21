@@ -31,5 +31,5 @@ export const mMax = Math.max(...OV.flat().map(Math.abs));
 // signed values: ink for positive, warm sand for negative
 export const div = (v, m) => {
   const t = Math.max(-1, Math.min(1, v / m));
-  return t >= 0 ? `rgba(52,48,42,${0.06 + 0.86 * t})` : `rgba(168,128,78,${0.06 + 0.86 * -t})`;
+  return t >= 0 ? `rgba(46,49,52,${0.06 + 0.86 * t})` : `rgba(168,128,78,${0.06 + 0.86 * -t})`;
 };

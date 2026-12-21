@@ -293,14 +293,14 @@
   .row { stroke: var(--line); }
   .axis { stroke: var(--line); }
   .both { fill: var(--blue-wash); fill-opacity: 0.4; }
-  .base { stroke: #a39d93; stroke-width: 1.2; }
+  .base { stroke: #999ea4; stroke-width: 1.2; }
   .gain { stroke: var(--ink-2); stroke-width: 1.4; }
   .gain.ours { stroke: var(--blue); stroke-width: 1.8; }
   .gain.quiet { stroke-opacity: 0.12; }
   .pt { outline: none; transition: opacity 0.2s; }
   .pt circle { stroke: var(--bg); stroke-width: 1.5; transition: r 0.2s; }
-  .pt.free circle { fill: #8a857c; }
-  .pt.given circle { fill: var(--bg); stroke: #67625a; stroke-width: 1.5; }
+  .pt.free circle { fill: #7f858c; }
+  .pt.given circle { fill: var(--bg); stroke: #5e646b; stroke-width: 1.5; }
   .pt.ours circle { fill: var(--blue); }
   .pt.plus circle { fill: var(--blue-soft); stroke: var(--blue); stroke-width: 2; }
   .pt.dim { opacity: 0.3; }
@@ -318,8 +318,8 @@
   .note { margin: 0; font-size: 15px; line-height: 1.4; font-style: italic; color: var(--ink-2); }
   .note b { font-weight: 600; font-style: normal; }
   .key { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; flex: none; font-family: var(--mono); font-size: 10.5px; color: var(--muted); }
-  .mk { display: inline-block; width: 9px; height: 9px; box-sizing: border-box; border-radius: 50%; margin-right: 6px; vertical-align: -0.5px; background: #8a857c; }
-  .mk.ours { background: var(--blue); } .mk.plus { background: var(--blue-soft); border: 2px solid var(--blue); } .mk.given { background: none; border: 1.5px solid #67625a; }
+  .mk { display: inline-block; width: 9px; height: 9px; box-sizing: border-box; border-radius: 50%; margin-right: 6px; vertical-align: -0.5px; background: #7f858c; }
+  .mk.ours { background: var(--blue); } .mk.plus { background: var(--blue-soft); border: 2px solid var(--blue); } .mk.given { background: none; border: 1.5px solid #5e646b; }
 
   @container (max-width: 699px) {
     .plot { min-height: 430px; }

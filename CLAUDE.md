@@ -42,11 +42,16 @@ file records the decisions and preferences behind it, so new work stays consiste
 - **Light mode only. Subtle motion**, always with a `prefers-reduced-motion` fallback.
 - **Small designer-portfolio details, never dashboard widgets.** A status pill and a live nav clock
   were rejected for looking "like an update from a weather forecast".
-- Tokens live in `src/styles/global.css`. **Colour carries meaning everywhere: coral = the
-  shortcut, bias or problem; blue = the model as intended, or our method**; warm greys for context.
-  Never use coral or blue decoratively (kickers, thumbnail highlights), and never as the two ends of a
+- The palette is the Catinaccio at sunset (*enrosadira*), sampled from photos of it: the pink of the lit rock (`--rose`),
+  slate blue from its shadows, a pale sky blue and a cool stone white. It replaced cream, terracotta and warm greys, which
+  read as Claude's own look. Keep the pink dusty: a more saturated rose was rejected for not being the pink of the
+  Dolomites. `--rose` is for marks and large type (3:1); small text needs `--rose-ink`. The paper's gradient maps keep
+  their own orange. Some colours are written in code, not as tokens (canvas and SVG fills, the two grey ramps).
+- Tokens live in `src/styles/global.css`. **Colour carries meaning everywhere: rose = the
+  shortcut, bias or problem; blue = the model as intended, or our method**; cool greys for context.
+  Never use rose or blue decoratively (kickers, thumbnail highlights), and never as the two ends of a
   neutral scale: signed values use ink and warm sand, as in `InflationToy.svelte`.
-  No new hues: on the delivery-agents page, Fig. 2 uses coral for the language model (the only
+  No new hues: on the delivery-agents page, Fig. 2 uses rose for the language model (the only
   part that can get a mission wrong) and blue for the agent's own code. Violet and teal were tried and
   rejected as foreign to the site; avoid coloured text inside a `<mark>`.
 - Type: Instrument Serif (display), Newsreader (body), Geist Mono (labels, uppercase). Caveat appears
@@ -55,7 +60,7 @@ file records the decisions and preferences behind it, so new work stays consiste
   Keep uppercase mono labels short; a full sentence goes in normal case.
   Instrument Serif lacks U+2011, so use `keepHyphens()` (`src/lib/text.ts`) for titles with hyphens.
 - Scannable prose: **bold** for the few key words and numbers of a paragraph, and one `<mark>`
-  (a warm-sand highlighter stroke) for the sentence per section worth keeping. Started on the
+  (a pale-yellow highlighter stroke) for the sentence per section worth keeping. Started on the
   multi-GPU page.
 
 ## Figures
@@ -82,7 +87,7 @@ file records the decisions and preferences behind it, so new work stays consiste
   glides after the mouse, its ring replaces the cursor, and the rest of the photo mutes slightly while it is open.
 - Two terms in the homepage lede point at their evidence in Fig. 0 (`.ev` with `data-ev`; targets carry
   `data-ev-target`): "find the components" rings the four components, "fix those components directly" rings
-  "Edit the shortcut out" and highlights 53.2% → 66.7% in sand. A single light hairline (`--faint`) leaves the lede's
+  "Edit the shortcut out" and highlights 53.2% → 66.7% in pale yellow. A single light hairline (`--faint`) leaves the lede's
   right margin (never crossing text). To the components it comes in level below the photo, rises in the gap
   beside it and ends in a thin bracket with a tick per component, like "searched by WεFix"; it never enters the
   layers (four lines through them read as a mesh, and the owner found it horrible). The turn point comes from
@@ -117,12 +122,12 @@ file records the decisions and preferences behind it, so new work stays consiste
   layer (only CLS is read out); ending them abruptly looked unfinished. In layer 21 the stream is a soft wash with five lanes (CLS on top), no
   outline (it read as ruled paper); each branch reads from a marked point and each ⊕ sits on the stream where its
   arrow lands. In head 11 the softmax is two short steps (s_j = q · k_j / √64, then a = softmax(s)), and a has one
-  path: from the QK box onto the photo, then along the coral arrows, labelled Σ_j a_j LN(x_j), into z̄. Below 940 px of figure width it stacks into one
+  path: from the QK box onto the photo, then along the rose arrows, labelled Σ_j a_j LN(x_j), into z̄. Below 940 px of figure width it stacks into one
   column of at most 460 px.
 - Figures of the WεFix page share one shape, set by Figs. 1 and 2: a single calm stage, a serif title with one sentence,
   labels on the marks rather than beside them, one italic line of takeaway, and objects that travel between views.
   Captions stay compact: what to do, where the numbers come from, what is illustrative.
-- Fig. 1 (`WordExplorer.svelte`): the result (two classes, the ranked coral words, the photos) leads, so the chrome
+- Fig. 1 (`WordExplorer.svelte`): the result (two classes, the ranked rose words, the photos) leads, so the chrome
   stays quiet: the three controls sit on one line without labels (the buttons name themselves). There is no step rail:
   the prose just above walks the same steps, so a chain of eight named steps (and later numbered dots) repeated it.
   The caption says where the board sits (the word lists, before the split), and WεFix+ says in the middle column
@@ -139,7 +144,7 @@ file records the decisions and preferences behind it, so new work stays consiste
   direction ends in an arrowhead that is itself the drag handle (a dot plus an arrowhead read as two marks). The right
   column is one product read downwards, like a receipt: strength with its slider, × the four factors the circles set,
   a rule, = score as the one large number in the figure (blue once removed), every number on one right edge; the
-  weakest factor, when below .50, is marked in sand with "weakest" beside it (unexplained, the sand read as a warning;
+  weakest factor, when below .50, is marked in pale yellow with "weakest" beside it (unexplained, the highlight read as a warning;
   on the slider's row the note's space is always kept, so the track never jumps mid-drag); the rank comes last. Tried and dropped: five
   symbol-labelled bars with each value printed twice (daunting), separate Strength and Score blocks with the factors
   in a row beneath (no coherence: three layouts in one column), an italic takeaway line (the marked factor says it).
@@ -149,7 +154,7 @@ file records the decisions and preferences behind it, so new work stays consiste
   repeated them); subtitles say only what the axes don't; it says "overall accuracy", as the text does, never
   "average accuracy". Fig. 5 (`PieceByPiece.svelte`) is the ablations. Each column has a small schematic drawing; they give the figure
   character (removing them was a loss), so they stay, as one vocabulary: words are pills, a component is a grey bar
-  (coral when it carries the shortcut), reading is a coral arrow in, writing a blue arrow out; one stroke weight, one
+  (rose when it carries the shortcut), reading is a rose arrow in, writing a blue arrow out; one stroke weight, one
   arrowhead, no math or text (α, γ and "gull, wren" glyphs were dropped). Hidden on a phone. The per-benchmark numbers
   below are in mono, so the chart stays the largest thing. Phone layouts use container queries, so that the
   page is right before the figures load.
@@ -168,8 +173,8 @@ file records the decisions and preferences behind it, so new work stays consiste
   availability line, in the same voice) and the contact. The topic tags above the headline ("Interpretability ·
   Vision-language models · AI safety") and the italic availability line were removed: on a phone they made five
   differently formatted layers. The role in the availability line ("a PhD position or a research engineer role") carries the
-  site's sand highlighter (`mark.keep`), drawn once left to right after the line appears: the phrase a committee
-  scans for. It is the only highlight in the intro; coral and blue stay with the shortcut and the fix. On a phone the whole intro, Get in touch and the address included, fits
+  site's pale-yellow highlighter (`mark.keep`), drawn once left to right after the line appears: the phrase a committee
+  scans for. It is the only highlight in the intro; rose and blue stay with the shortcut and the fix. On a phone the whole intro, Get in touch and the address included, fits
   the first screen down to an iPhone SE: type and gaps scale with `svh`, and in dev the console warns
   when a copy change breaks that.
 - Homepage motion: the surprise belongs to Fig. 0's lens and the lede's links to it, so the rest stays still. The one other effect:
@@ -184,7 +189,7 @@ file records the decisions and preferences behind it, so new work stays consiste
 - The residual stream (homepage, from 900 px wide): a hairline down the left margin (34 px from the text, or halfway
   to the window's edge when the margin is narrow) from the headline to the footer's name. Each research entry and each row of cards writes into it
   through a ⊕ with a faint branch from its title; a ⊕, and the stream above it, darken once the entry has been read.
-  Warm greys only, never undone by scrolling back.
+  Cool greys only, never undone by scrolling back.
 - `/research/wefix/`: the flagship explorable (Figs. 1 to 5).
 - `/projects/*`: sycophancy, delivery agents, multi-GPU SpMV, audio search, brain MRI.
 - `/about/`: a road walked by scrolling (`AboutRoad.svelte`), deliberately unlike the lists:

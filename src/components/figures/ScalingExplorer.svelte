@@ -56,8 +56,8 @@
           {#if s && m !== sel}<path d={line(s, yc)} class="other" role="presentation" onpointerenter={() => (sel = m)} />{/if}
         {/each}
         {#if sh}
-          <path d={line(sh, yc)} class="cur coral" />
-          {#each sh as v, i}<circle cx={x(i + 1)} cy={yc(v)} r="4" class="dot coral" />{/each}
+          <path d={line(sh, yc)} class="cur rose" />
+          {#each sh as v, i}<circle cx={x(i + 1)} cy={yc(v)} r="4" class="dot rose" />{/each}
           <text x={x(4) + 8} y={yc(sh[3]) + 4} class="lbl on">{(sh[3] * 100).toFixed(0)}%</text>
         {:else}
           <text x={(PL + PW - PR) / 2} y={yc(0.5) - 10} class="lbl" text-anchor="middle">No complete breakdown for {sel}</text>
@@ -88,15 +88,15 @@
   .tick { font-family: var(--mono); font-size: 10px; fill: var(--faint); }
   .lbl { font-family: var(--mono); font-size: 10px; fill: var(--muted); }
   .lbl.on { fill: var(--ink); font-weight: 500; font-size: 11px; }
-  .other { fill: none; stroke: #d6d0c4; stroke-width: 1.5; cursor: pointer; }
+  .other { fill: none; stroke: #ccd1d7; stroke-width: 1.5; cursor: pointer; }
   .other:hover { stroke: var(--muted); }
   .cur { fill: none; stroke: var(--blue); stroke-width: 2.5; }
-  .cur.coral { stroke: var(--coral); }
+  .cur.rose { stroke: var(--rose); }
   .dot { fill: var(--blue); stroke: var(--surface); stroke-width: 2; }
-  .dot.coral { fill: var(--coral); }
+  .dot.rose { fill: var(--rose); }
   .gpus { margin: 4px 0 0; text-align: center; font-size: 9.5px; }
   .readout { margin: 12px 0 0; font-size: 16px; line-height: 1.5; color: var(--ink-2); }
   .readout b { font-weight: 600; color: var(--ink); }
   .readout .num { font-family: var(--mono); font-size: 13px; }
-  .c { color: var(--coral-ink); }
+  .c { color: var(--rose-ink); }
 </style>

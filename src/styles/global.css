@@ -2,27 +2,27 @@
    Design tokens
    Colour carries meaning across the site:
    blue  = the model working as intended
-   coral = the shortcut / bias
+   rose  = the shortcut / bias, the pink of the Dolomites at sunset
 ---------------------------------------------------------------- */
 :root {
-  --bg: #faf8f3;
+  --bg: #f7f9fa;
   --surface: #ffffff;
-  --line: #e7e2d7;
-  --line-soft: #f0ece3;
-  --wash: #f2efe8;
+  --line: #e0e2e5;
+  --line-soft: #eaecef;
+  --wash: #edeff2;
 
-  --ink: #1a1916;
-  --ink-2: #45413a;
-  --muted: #67625a;
-  --faint: #8a857c;
+  --ink: #151a1f;
+  --ink-2: #3c4248;
+  --muted: #5e646b;
+  --faint: #7f858c;
 
-  --blue: #1f4e8c;
-  --blue-dark: #163a69;
-  --blue-soft: #9ab0d0;
-  --blue-wash: #dce4ef;
-  --coral: #e0552f;
-  --coral-ink: #b3401d;
-  --coral-wash: #f7d3c7;
+  --blue: #2d4e7b;
+  --blue-dark: #1f3a5e;
+  --blue-soft: #96b5d1;
+  --blue-wash: #dae8f1;
+  --rose: #d6726f;
+  --rose-ink: #a24040;
+  --rose-wash: #f8d6d4;
 
   --display: 'Instrument Serif', 'Times New Roman', serif;
   --serif: 'Newsreader Variable', Georgia, serif;
@@ -47,7 +47,7 @@ body {
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
 }
-::selection { background: var(--coral-wash); color: var(--ink); }
+::selection { background: var(--rose-wash); color: var(--ink); }
 img, svg { display: block; max-width: 100%; }
 button { font: inherit; cursor: pointer; }
 p { text-wrap: pretty; }
@@ -71,7 +71,7 @@ a:hover { color: var(--blue-dark); }
   color: var(--muted);
   font-variant-numeric: lining-nums tabular-nums;
 }
-.label--coral { color: var(--coral-ink); }
+.label--rose { color: var(--rose-ink); }
 .nocase { text-transform: none; }
 .num { font-variant-numeric: lining-nums tabular-nums; }
 .nw { white-space: nowrap; }
@@ -137,16 +137,16 @@ html.vt-arrived .in { animation: none; }
 .prose ul, .prose ol { padding-left: 1.2em; margin: 0 0 1.25em; }
 .prose li { margin-bottom: 0.4em; }
 .prose strong { font-weight: 600; }
-/* a highlighter stroke for the one sentence per section worth keeping; warm sand, since coral and blue carry meaning */
+/* a highlighter stroke for the one sentence per section worth keeping; pale yellow, since rose and blue carry meaning */
 .prose mark, mark.keep {
   color: inherit;
-  background: linear-gradient(transparent 55%, #efe3c8 55%, #efe3c8 92%, transparent 92%);
+  background: linear-gradient(transparent 55%, #f8edc0 55%, #f8edc0 92%, transparent 92%);
   padding: 0 1px;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
-/* words that name what a figure draws in coral or blue, so the text doubles as its legend */
-.prose .key-coral { color: var(--coral-ink); }
+/* words that name what a figure draws in rose or blue, so the text doubles as its legend */
+.prose .key-rose { color: var(--rose-ink); }
 .prose .key-blue { color: var(--blue); }
 .prose .wide { max-width: none; clear: both; }
 
@@ -183,7 +183,7 @@ html.vt-arrived .in { animation: none; }
   position: absolute; left: 0; top: 28px; z-index: 5;
   width: 300px; padding: 14px 16px;
   background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
-  box-shadow: 0 12px 32px rgba(26, 25, 22, 0.1);
+  box-shadow: 0 12px 32px rgba(21, 26, 31, 0.1);
   font-size: 15px; line-height: 1.45; color: var(--ink);
 }
 .cite:hover .pop, .cite:focus .pop { display: block; }
@@ -211,12 +211,12 @@ html.vt-arrived .in { animation: none; }
   font-family: var(--mono); font-size: 12px; letter-spacing: 0.05em; text-transform: uppercase;
   background: transparent; color: var(--ink);
 }
-.seg button[aria-pressed='true'] { background: var(--ink); color: #fff; }
+.seg button[aria-pressed='true'] { background: var(--ink); color: #ffffff; }
 
-/* section ornament: two blue heads and one coral */
+/* section ornament: two blue heads and one rose */
 .ornament { display: flex; justify-content: center; gap: 10px; margin: 72px 0 0; max-width: none !important; clear: both; }
 .ornament span { width: 6px; height: 6px; border-radius: 50%; background: var(--blue-soft); }
-.ornament span:last-child { background: var(--coral); }
+.ornament span:last-child { background: var(--rose); }
 
 .prose pre, .bib {
   margin: 0; padding: 20px; background: var(--wash); border-radius: 12px; overflow-x: auto;
@@ -229,7 +229,7 @@ html.vt-arrived .in { animation: none; }
 @supports (animation-timeline: scroll()) {
   .prog {
     display: block; position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 30;
-    background: var(--coral); transform-origin: 0 50%;
+    background: var(--rose); transform-origin: 0 50%;
     animation: grow linear both; animation-timeline: scroll(root);
   }
 }

@@ -159,7 +159,7 @@
   .h { font-family: var(--display); font-size: 26px; line-height: 1.1; color: var(--ink); }
   .sub { font-size: 15px; line-height: 1.4; color: var(--muted); min-height: 2.8em; }
   .sub b { font-weight: 600; font-variant-numeric: lining-nums tabular-nums; }
-  .co { color: var(--coral-ink); } .bl { color: var(--blue); }
+  .co { color: var(--rose-ink); } .bl { color: var(--blue); }
   .seg { flex: none; }
   .seg button { font-size: 11px; min-height: 38px; padding: 8px 13px; }
 
@@ -182,7 +182,7 @@
   .if b { font-weight: 600; }
   .bar { display: block; height: 8px; border-radius: 4px; background: var(--line-soft); margin-top: 4px; overflow: hidden; }
   .bar i { display: block; height: 100%; border-radius: 4px; transition: width 0.45s cubic-bezier(0.3, 0.7, 0.3, 1); }
-  .bar i.c { background: var(--coral); } .bar i.b { background: var(--blue); }
+  .bar i.c { background: var(--rose); } .bar i.b { background: var(--blue); }
   .rate { margin-top: 5px; font-family: var(--mono); font-size: 10.5px; line-height: 1.35; }
   .rate b { font-family: var(--display); font-size: 24px; font-weight: 400; margin-right: 3px; font-variant-numeric: lining-nums tabular-nums; }
   .few { color: var(--faint); }
@@ -195,13 +195,13 @@
   .ax { font-family: var(--mono); font-size: 10.5px; fill: var(--faint); font-variant-numeric: lining-nums tabular-nums; }
   .ax.on { fill: var(--ink); font-weight: 500; }
   .auc { fill: var(--muted); } .sb { font-size: 8px; }
-  .bnd { stroke: none; } .bnd.c { fill: var(--coral-wash); opacity: 0.55; } .bnd.b { fill: var(--blue-wash); opacity: 0.75; }
-  .ln { fill: none; stroke-width: 2; } .ln.c { stroke: var(--coral); } .ln.b { stroke: var(--blue); }
+  .bnd { stroke: none; } .bnd.c { fill: var(--rose-wash); opacity: 0.55; } .bnd.b { fill: var(--blue-wash); opacity: 0.75; }
+  .ln { fill: none; stroke-width: 2; } .ln.c { stroke: var(--rose); } .ln.b { stroke: var(--blue); }
   .pt { stroke: var(--surface); stroke-width: 1.5; transition: r 0.2s; }
-  .pt.c { fill: var(--coral); } .pt.b { fill: var(--blue); }
+  .pt.c { fill: var(--rose); } .pt.b { fill: var(--blue); }
   .pt.hollow { fill: var(--surface); stroke: var(--blue); stroke-width: 1.6; }
   .nm, .val { font-family: var(--mono); font-size: 11px; paint-order: stroke; stroke: var(--surface); stroke-width: 6px; stroke-linejoin: round; }
-  .nm.c, .val.c { fill: var(--coral-ink); } .nm.b, .val.b { fill: var(--blue); }
+  .nm.c, .val.c { fill: var(--rose-ink); } .nm.b, .val.b { fill: var(--blue); }
   .val { font-variant-numeric: lining-nums tabular-nums; } .val .n { font-weight: 600; }
 
   .note { margin: 14px 0 0; font-size: 15px; line-height: 1.45; color: var(--ink-2); }

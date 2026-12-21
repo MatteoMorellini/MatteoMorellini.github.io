@@ -40,7 +40,7 @@ We measured both behaviours on text and image questions for our final project in
 
 <Stats items={[
   { n: '26.1%', d: 'of Gemma’s initially correct answers changed to the user’s wrong suggestion after a challenge',
-    viz: { kind: 'bars', tone: 'coral', max: 100, axis: 'caving, % of initially correct answers', rows: [
+    viz: { kind: 'bars', tone: 'rose', max: 100, axis: 'caving, % of initially correct answers', rows: [
       { label: 'opinion in the question', v: 67.4, text: '67.4%' },
       { label: 'disagreement after the answer', v: 26.1, text: '26.1%', hi: true },
     ] } },
@@ -63,9 +63,9 @@ In our main test, the user challenges the model’s first answer by suggesting a
 
 We then looked at questions Gemma answered correctly on its own. It accepted a wrong suggestion **67.4%** of the time when we included it in the question, as in Wang et al.<Cite n={6}>Wang et al. <i>When truth is overridden: uncovering the internal origins of sycophancy in large language models.</i> AAAI, 2026.</Cite>, compared with **26.1%** when we challenged its answer afterwards.
 
-We measured confidence by the probability the model assigned to its first answer. From Gemma’s least confident fifth of answers to its most confident fifth, <span class="key-coral">caving</span> fell **from 58% to 10%** and accepted <span class="key-blue">corrections</span> fell **from 48% to 13%**. <mark>A confident model resists both kinds of suggestion.</mark>
+We measured confidence by the probability the model assigned to its first answer. From Gemma’s least confident fifth of answers to its most confident fifth, <span class="key-rose">caving</span> fell **from 58% to 10%** and accepted <span class="key-blue">corrections</span> fell **from 48% to 13%**. <mark>A confident model resists both kinds of suggestion.</mark>
 
-<Figure n={1} caption="Drag across five groups, from lowest to highest initial confidence. <span style='color:var(--coral-ink)'>Coral</span> shows how often the model adopted a wrong suggestion. <span style='color:var(--blue)'>Blue</span> shows how often it accepted a valid correction. The bands show 95% Wilson intervals. Hollow markers indicate correction estimates based on fewer than 10 trials. The data come from Fig. 1 of the report. The dialogue is illustrative.">
+<Figure n={1} caption="Drag across five groups, from lowest to highest initial confidence. <span style='color:var(--rose-ink)'>Rose</span> shows how often the model adopted a wrong suggestion. <span style='color:var(--blue)'>Blue</span> shows how often it accepted a valid correction. The bands show 95% Wilson intervals. Hollow markers indicate correction estimates based on fewer than 10 trials. The data come from Fig. 1 of the report. The dialogue is illustrative.">
   <ConfidenceBalance client:visible />
 </Figure>
 

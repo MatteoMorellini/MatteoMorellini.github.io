@@ -40,7 +40,7 @@ For the remaining routes, **branch-and-bound** <mark>skips any branch whose best
 
 The example below uses a different map from the regression test. It has four parcels in the middle and six delivery cells around the edges.
 
-<Figure n={1} caption="<i>The planner’s search tree.</i> The centre is the start. Each ring adds one pickup or delivery. Hover over a wedge to see the route on the map. Wider wedges contain more complete plans. <span style='color:var(--blue)'>Blue</span> marks the best route and <span style='color:var(--coral-ink)'>coral</span> marks branches cut by the bound.">
+<Figure n={1} caption="<i>The planner’s search tree.</i> The centre is the start. Each ring adds one pickup or delivery. Hover over a wedge to see the route on the map. Wider wedges contain more complete plans. <span style='color:var(--blue)'>Blue</span> marks the best route and <span style='color:var(--rose-ink)'>rose</span> marks branches cut by the bound.">
   <SearchTree client:visible />
 </Figure>
 
@@ -50,9 +50,9 @@ I also tested the filter on 60 random maps of this size. It cost the planner one
 
 ## How the agents interpret a mission
 
-A local <span class="key-coral">Llama 3.3 70B</span> model **classifies the request**, then **selects tools and arguments**. The agent checks the calls and <mark>handles navigation and planning itself</mark>. Trivia questions trigger another model request.
+A local <span class="key-rose">Llama 3.3 70B</span> model **classifies the request**, then **selects tools and arguments**. The agent checks the calls and <mark>handles navigation and planning itself</mark>. Trivia questions trigger another model request.
 
-<Figure n={2} caption="Explore 25 test missions. Each example shows the expected tools with illustrative arguments. The bars summarise three runs per mission, grouped by mission type. We tested tool selection using the known mission type. Results come from Table 1 of the project report. <span style='color:var(--coral-ink)'>Coral</span> marks model outputs and mismatches. <span style='color:var(--blue)'>Blue</span> marks agent code.">
+<Figure n={2} caption="Explore 25 test missions. Each example shows the expected tools with illustrative arguments. The bars summarise three runs per mission, grouped by mission type. We tested tool selection using the known mission type. Results come from Table 1 of the project report. <span style='color:var(--rose-ink)'>Rose</span> marks model outputs and mismatches. <span style='color:var(--blue)'>Blue</span> marks agent code.">
   <MissionFlow client:visible />
 </Figure>
 

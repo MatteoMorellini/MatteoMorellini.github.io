@@ -120,14 +120,14 @@
   .wl { font-size: 10px; }
   .track { position: relative; height: 9px; background: var(--line-soft); border-radius: 4px; overflow: hidden; }
   .seg-b { position: absolute; top: 1px; bottom: 1px; background: var(--blue); border-radius: 2px; box-shadow: inset -1px 0 0 var(--surface); transition: left 0.35s ease, width 0.35s ease; }
-  .seg-b.long { background: var(--coral); }
+  .seg-b.long { background: var(--rose); }
   .end { position: absolute; top: 0; bottom: 0; border-left: 1.5px solid var(--ink); transition: left 0.35s ease; }
   .axis { display: flex; justify-content: space-between; margin-left: 74px; font-size: 10px; }
   .cmp { display: flex; flex-direction: column; gap: 6px; margin-top: 20px; }
   .cr { display: grid; grid-template-columns: 150px 1fr 64px; gap: 10px; align-items: center; border: 0; background: none; padding: 2px 0; text-align: left; }
   .cr .label { font-size: 10px; }
   .ct { height: 10px; background: var(--line-soft); border-radius: 0 5px 5px 0; }
-  .cb { display: block; height: 100%; background: #b8b2a7; border-radius: 0 5px 5px 0; transition: width 0.35s ease; }
+  .cb { display: block; height: 100%; background: #aeb3b9; border-radius: 0 5px 5px 0; transition: width 0.35s ease; }
   .cr.on .cb { background: var(--ink); }
   .cr.on .label { color: var(--ink); }
   .cv { font-family: var(--mono); font-size: 12px; text-align: right; }

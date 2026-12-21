@@ -268,7 +268,7 @@
   .hd { display: flex; flex-direction: column; gap: 6px; min-height: 58px; }
   .h { font-family: var(--display); font-size: 26px; line-height: 1.1; color: var(--ink); }
   .sub { font-size: 15px; line-height: 1.4; color: var(--muted); }
-  .sub b { font-weight: 500; color: var(--coral-ink); } .sub b.ok { color: var(--blue); }
+  .sub b { font-weight: 500; color: var(--rose-ink); } .sub b.ok { color: var(--blue); }
   .draw { position: relative; margin-top: 46px; }
   .photo { position: absolute; left: 0; border-radius: 10px; overflow: hidden; background: var(--line-soft); }
   .im { position: absolute; inset: 0; }
@@ -280,7 +280,7 @@
   .lens .map { transform-origin: var(--x) var(--y); transform: scale(1.35); transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.7s ease; }
   .lens.full .map { transform: none; }
   .ring { position: absolute; left: calc(var(--x) - var(--r)); top: calc(var(--y) - var(--r)); width: calc(var(--r) * 2); height: calc(var(--r) * 2); border-radius: 50%; pointer-events: none;
-    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.9), 0 0 0 1px rgba(26, 25, 22, 0.18), 0 6px 16px -6px rgba(26, 25, 22, 0.45); transition: --r 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.3s; }
+    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.9), 0 0 0 1px rgba(21, 26, 31, 0.18), 0 6px 16px -6px rgba(21, 26, 31, 0.45); transition: --r 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.3s; }
   .ring.hide { opacity: 0; }
   .lenshit { position: absolute; left: 0; top: 0; border-radius: 10px; cursor: pointer; touch-action: manipulation; outline-offset: 3px; }
   .lenshit.aiming { cursor: none; } /* the ring is the cursor */
@@ -290,43 +290,43 @@
   svg { position: absolute; inset: 0; display: block; overflow: visible; touch-action: manipulation; }
   .cap { font-family: var(--mono); font-size: 10.5px; fill: var(--muted); letter-spacing: 0.02em; transition: opacity 0.3s; }
   .cap.blue { fill: var(--blue); }
-  .lane { stroke: #ddd6c9; stroke-width: 1; }
+  .lane { stroke: #d1d8de; stroke-width: 1; }
   .band { fill: var(--blue-wash); opacity: 0.35; }
   .brace { fill: none; stroke: var(--blue-soft); stroke-width: 1; }
   .scan { stroke: var(--blue); stroke-width: 2; stroke-linecap: round; opacity: 0; transition: opacity 0.25s; } .scan.on { opacity: 0.85; }
-  .slab { fill: var(--surface); stroke: #cfc8bb; stroke-width: 1; }
-  .other { fill: #c3bcae; }
-  .wire { fill: none; stroke: var(--coral); stroke-width: 1.5; opacity: 0.55; stroke-dasharray: 1; stroke-dashoffset: 0; transition: stroke-dashoffset 0.5s cubic-bezier(0.5, 0, 0.3, 1), opacity 0.2s; }
+  .slab { fill: var(--surface); stroke: #c3cad0; stroke-width: 1; }
+  .other { fill: #b7bec5; }
+  .wire { fill: none; stroke: var(--rose); stroke-width: 1.5; opacity: 0.55; stroke-dasharray: 1; stroke-dashoffset: 0; transition: stroke-dashoffset 0.5s cubic-bezier(0.5, 0, 0.3, 1), opacity 0.2s; }
   .wire.hl { opacity: 1; stroke-width: 2; }
   .wire.off { stroke-dashoffset: -1; }
-  .flow { fill: none; stroke: var(--coral); stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 0.1 34; animation: flow 2.6s linear infinite; transition: opacity 0.2s; }
+  .flow { fill: none; stroke: var(--rose); stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 0.1 34; animation: flow 2.6s linear infinite; transition: opacity 0.2s; }
   .flow.off { opacity: 0; }
   @keyframes flow { to { stroke-dashoffset: -34.1; } }
   .comp { cursor: pointer; outline: none; }
   .hit { fill: transparent; }
-  .lead { stroke: var(--coral); stroke-width: 1; opacity: 0.45; transition: opacity 0.3s, stroke 0.3s; }
-  .core { fill: var(--coral); transition: fill 0.3s, stroke-width 0.3s; }
+  .lead { stroke: var(--rose); stroke-width: 1; opacity: 0.45; transition: opacity 0.3s, stroke 0.3s; }
+  .core { fill: var(--rose); transition: fill 0.3s, stroke-width 0.3s; }
   /* evidence for a term in the homepage lede (index.astro): the components get a halo, the result the
-     site's warm-sand highlighter */
-  .core:global(.ev-on) { stroke: var(--coral-wash); stroke-width: 7px; }
-  .ev-t { background: linear-gradient(transparent 55%, #efe3c8 55%, #efe3c8 92%, transparent 92%) 0 0 / 0% 100% no-repeat; transition: background-size 0.45s cubic-bezier(0.2, 0.7, 0.2, 1); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+     site's pale-yellow highlighter */
+  .core:global(.ev-on) { stroke: var(--rose-wash); stroke-width: 7px; }
+  .ev-t { background: linear-gradient(transparent 55%, #f8edc0 55%, #f8edc0 92%, transparent 92%) 0 0 / 0% 100% no-repeat; transition: background-size 0.45s cubic-bezier(0.2, 0.7, 0.2, 1); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
   .ev-t:global(.ev-on) { background-size: 100% 100%; }
-  .go { transition: box-shadow 0.3s, transform 0.2s; } .go:global(.ev-on), .go.cue { box-shadow: 0 0 0 5px #efe3c8; } .go.cue { transform: scale(0.96); }
-  .word { font-family: var(--serif); font-style: italic; font-size: 19px; fill: var(--coral-ink); transition: fill 0.3s; }
-  .comp.off .core { fill: #b8b2a7; } .comp.off .word { fill: var(--faint); text-decoration: line-through; } .lead.off { stroke: var(--faint); }
-  .lead.hl { opacity: 1; } .comp.hl .core { stroke: var(--coral-wash); stroke-width: 3; }
+  .go { transition: box-shadow 0.3s, transform 0.2s; } .go:global(.ev-on), .go.cue { box-shadow: 0 0 0 5px #f8edc0; } .go.cue { transform: scale(0.96); }
+  .word { font-family: var(--serif); font-style: italic; font-size: 19px; fill: var(--rose-ink); transition: fill 0.3s; }
+  .comp.off .core { fill: #aeb3b9; } .comp.off .word { fill: var(--faint); text-decoration: line-through; } .lead.off { stroke: var(--faint); }
+  .lead.hl { opacity: 1; } .comp.hl .core { stroke: var(--rose-wash); stroke-width: 3; }
   .comp:focus-visible .core { stroke: var(--ink); stroke-width: 1.6; }
   .comp:focus-visible .word { text-decoration: underline; text-underline-offset: 3px; }
   .axis { stroke: var(--line); stroke-width: 3; stroke-linecap: round; }
   .mid { stroke: var(--faint); }
-  .pull { stroke: var(--coral); stroke-width: 3; }
+  .pull { stroke: var(--rose); stroke-width: 3; }
   .bird { stroke: var(--blue); stroke-width: 1.8; }
   .pole { font-family: var(--serif); font-size: 15px; fill: var(--muted); } .pole.truth { fill: var(--blue); }
-  .marker { fill: var(--coral); stroke: var(--surface); stroke-width: 2.5; transition: fill 0.3s; } .marker.ok { fill: var(--blue); }
+  .marker { fill: var(--rose); stroke: var(--surface); stroke-width: 2.5; transition: fill 0.3s; } .marker.ok { fill: var(--blue); }
 
   .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
   .row button { border-radius: 999px; padding: 11px 20px; min-height: 44px; font-family: var(--mono); font-size: 12px; letter-spacing: 0.05em; text-transform: uppercase; }
-  .go { border: 1px solid var(--ink); background: var(--ink); color: #fff; } .go[aria-pressed='true'] { background: transparent; color: var(--ink); } .go:disabled { opacity: 0.6; cursor: default; }
+  .go { border: 1px solid var(--ink); background: var(--ink); color: #ffffff; } .go[aria-pressed='true'] { background: transparent; color: var(--ink); } .go:disabled { opacity: 0.6; cursor: default; }
   .ghost { border: 1px solid var(--line); background: transparent; color: var(--ink); } .ghost:hover { border-color: var(--ink); }
   figcaption { margin-top: 18px; font-size: 15px; line-height: 1.5; color: var(--muted); }
   figcaption b { font-weight: 500; color: var(--ink-2); }

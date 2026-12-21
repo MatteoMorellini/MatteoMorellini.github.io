@@ -5,7 +5,7 @@
   // only shows the result.
   //   tree   the delivery planner's real search tree on the write-up's map (delivery_bb.js): the bounded search
   //          grows in its own depth-first order over the faint tree an exhaustive search would visit; the cuts in
-  //          coral, then the best plan in blue
+  //          rose, then the best plan in blue
   //   spmv   nlpkkt240 on four GPUs (spmv3.js): work and traffic per GPU, cyclic → 1D block → 1D graph partitions
   //   audio  queries missed (one dot per 1%, rounded) by the hand-built and the learned fingerprint as the
   //          conditions get harder (songfinder.js, Table 3)
@@ -107,7 +107,7 @@
     const dpr = devicePixelRatio || 1, ghost = document.createElement('canvas');
     ghost.width = W * dpr; ghost.height = H * dpr;
     const g = ghost.getContext('2d');
-    g.scale(dpr, dpr); g.fillStyle = '#f1ede5';
+    g.scale(dpr, dpr); g.fillStyle = '#eaeef2';
     for (let i = 1; i < N; i++) g.fill(paths[i]);
     tree = { N, paths, shown, best, ghost, dpr };
   }
@@ -122,9 +122,9 @@
       if (i > reach) break;
       const st = T.earliest[i];
       c.globalAlpha = 1;
-      c.fillStyle = st === 2 ? '#e0552f' : '#cfc9be';
+      c.fillStyle = st === 2 ? '#d6726f' : '#c5cad0';
       c.fill(paths[i]);
-      if (st === 1 && best.has(i) && plan > 0) { c.globalAlpha = plan; c.fillStyle = '#1f4e8c'; c.fill(paths[i]); }
+      if (st === 1 && best.has(i) && plan > 0) { c.globalAlpha = plan; c.fillStyle = '#2d4e7b'; c.fill(paths[i]); }
     }
     c.globalAlpha = 1;
   }
@@ -150,12 +150,12 @@
     mri = { scan: tile(0), mask, edge, preds: [2, 3, 4, 5].map(tile) };
     img = new ImageData(M, M);
   }
-  const BLUE = [31, 78, 140], CORAL = [224, 85, 47];
+  const BLUE = [45, 78, 123], ROSE = [214, 114, 111];
   function drawMri(s) {
     const i = Math.floor(s), f = s - i, a = mri.preds[i], b = mri.preds[Math.min(3, i + 1)], D = img.data;
     for (let j = 0; j < M * M; j++) {
       const o = 4 * j, g = mri.scan[j] * 0.92, on = a[j] + (b[j] - a[j]) * f > CUT;
-      const c = on ? (mri.mask[j] ? BLUE : CORAL) : null;
+      const c = on ? (mri.mask[j] ? BLUE : ROSE) : null;
       for (let k = 0; k < 3; k++) D[o + k] = mri.edge[j] ? 255 : c ? g * 0.4 + c[k] * 0.75 : g;
       D[o + 3] = 255;
     }
@@ -187,7 +187,7 @@
   // ---- audio ----
   const CONDS = ['Clean, 10 s', 'Noise, 5 dB', 'Noise, 0 dB', 'Reverb + noise 5 dB'].map((c) => CONDITIONS.find((x) => x.c === c));
   const COND_LABEL = ['Clean', 'Noise 5 dB', 'Noise 0 dB', 'Reverb + noise'];
-  // a fixed shuffle, so a dot that turns coral stays coral as the misses grow
+  // a fixed shuffle, so a dot that turns rose stays rose as the misses grow
   const RANK = (() => { const r = Array.from({ length: 100 }, (_, i) => i); let s = 7; for (let i = 99; i > 0; i--) { s = (s * 1103515245 + 12345) % 2147483648; const j = s % (i + 1); [r[i], r[j]] = [r[j], r[i]]; } return r; })();
   const auS = $derived(kind === 'audio' ? stage(4) : 0);
   const miss = (m) => { const i = Math.floor(auS), f = auS - i; return lerp(100 - CONDS[i][m][0], 100 - CONDS[Math.min(3, i + 1)][m][0], f); };
@@ -252,7 +252,7 @@
   canvas.ready { opacity: 1; }
   canvas.tree { width: 240px; height: 124px; }
   /* the slice without most of its black margin */
-  .crop { position: relative; width: 116px; height: 116px; border-radius: 6px; overflow: hidden; background: #000; }
+  .crop { position: relative; width: 116px; height: 116px; border-radius: 6px; overflow: hidden; background: #000000; }
   canvas.mri { position: absolute; left: 50%; top: 50%; width: 158px; height: 158px; transform: translate(-50%, -50%); }
   .cap { font-family: var(--mono); font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; fill: var(--faint); color: var(--faint); }
   /* on the scan's black corner, so it never leaves a narrow card */
@@ -262,12 +262,12 @@
   .key text { font-family: var(--mono); font-size: 9.5px; fill: var(--faint); }
   .axis { fill: none; stroke: var(--line); stroke-width: 1; }
   .work { fill: var(--ink-2); }
-  .comm { fill: var(--coral); }
-  circle { fill: #ddd7cb; }
-  circle.x { fill: var(--coral); }
+  .comm { fill: var(--rose); }
+  circle { fill: #d3d8de; }
+  circle.x { fill: var(--rose); }
   .goal { fill: var(--blue-wash); opacity: 0.5; }
-  .pt { fill: #cfc8bb; }
-  .pt.hollow { fill: var(--surface); stroke: #c2bbad; stroke-width: 0.8; }
+  .pt { fill: #c3cad0; }
+  .pt.hollow { fill: var(--surface); stroke: #b6bdc4; stroke-width: 0.8; }
   .rule { fill: none; stroke: var(--ink); stroke-width: 1.4; stroke-dasharray: 1; }
   .today { fill: var(--ink); stroke: var(--surface); stroke-width: 1.5; }
 </style>

@@ -130,7 +130,7 @@
   .ax { font-family: var(--mono); font-size: 10px; fill: var(--muted); }
   .pt { cursor: pointer; outline: none; }
   .hit { fill: transparent; }
-  .dot { fill: #c2bbad; stroke: var(--surface); stroke-width: 2; }
+  .dot { fill: #b6bdc4; stroke: var(--surface); stroke-width: 2; }
   .ready .pt { transition: transform 0.45s ease; }
   .dot.best { fill: var(--blue); }
   .dot.cur { stroke: var(--ink); stroke-width: 2; }
@@ -149,7 +149,7 @@
   .tr { position: relative; height: 12px; background: var(--line-soft); border-radius: 0 6px 6px 0; }
   .wb, .vb { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 0 6px 6px 0; transition: width 0.45s ease; }
   .wb { background: var(--ink-2); }
-  .vb { background: var(--coral); }
+  .vb { background: var(--rose); }
   .even { position: absolute; top: -5px; bottom: -5px; border-left: 1.5px dashed var(--ink); z-index: 1; }
   .wv, .vv { position: absolute; right: 0; top: -15px; font-family: var(--mono); font-size: 10px; color: var(--muted); }
   .gnote { margin: 14px 0 0; font-size: 13px; line-height: 1.45; color: var(--faint); }

@@ -24,7 +24,7 @@ npm run build    # static site in dist/
 | `src/components/prose/` | Sidenote, Cite (hover card), Figure, Stats, Compare, Ornament. |
 | `src/styles/global.css` | Design tokens and article styles. |
 
-Colour carries meaning across the site: **coral** marks a shortcut or bias, **blue** marks the model working as intended.
+Colour carries meaning across the site: **rose** marks a shortcut or bias, **blue** marks the model working as intended.
 
 ## Deploy
 

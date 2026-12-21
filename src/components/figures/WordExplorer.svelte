@@ -145,7 +145,7 @@
   .col.right { padding-left: 18px; }
   .col li { display: flex; align-items: baseline; gap: 12px; opacity: calc(1 - var(--r) * 0.1); }
   .col.left li { justify-content: flex-end; }
-  .w { font-family: var(--serif); font-size: calc(30px - var(--r) * 3px); line-height: 1.2; color: var(--coral-ink); font-style: italic; transition: color 0.3s; }
+  .w { font-family: var(--serif); font-size: calc(30px - var(--r) * 3px); line-height: 1.2; color: var(--rose-ink); font-style: italic; transition: color 0.3s; }
   .leak .w { color: var(--blue); }
   .rk { font-family: var(--mono); font-size: 10px; color: var(--faint); width: 12px; }
   .mid-col { display: flex; justify-content: center; align-items: flex-start; position: relative; z-index: 1; }
@@ -154,7 +154,7 @@
   .bias { font-family: var(--display); font-size: 19px; line-height: 1.1; color: var(--ink); }
   .aside { font-size: 13px; line-height: 1.35; color: var(--muted); font-style: italic; }
   .mask { margin-top: 4px; border: 1px solid var(--ink); background: transparent; border-radius: 999px; padding: 6px 12px; min-height: 34px; font-family: var(--mono); font-size: 10px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink); }
-  .mask[aria-pressed='true'] { background: var(--ink); color: #fff; }
+  .mask[aria-pressed='true'] { background: var(--ink); color: #ffffff; }
   .nophoto { grid-column: 1 / -1; grid-row: 3; align-self: center; margin: 0 auto; max-width: 340px; padding: 6px 12px; background: var(--surface); position: relative; z-index: 1; text-align: center; font-size: 13.5px; font-style: italic; color: var(--faint); }
   .strip { position: relative; min-width: 0; border-radius: 8px; aspect-ratio: 5 / 2; background: var(--line-soft); margin-bottom: 20px; }
   .strip.ghost { visibility: hidden; }
@@ -164,7 +164,7 @@
   .sx { position: absolute; top: calc(100% + 6px); left: 0; font-size: 9.5px; color: var(--muted); }
   .strip.sr2 .sx { left: auto; right: 0; }
   /* the rows: the class on the left on top, as in the paper's figures */
-  .rw { position: absolute; left: 6px; font-size: 9px; color: #fff; background: rgba(26, 25, 22, 0.55); padding: 2px 5px; border-radius: 4px; text-transform: none; letter-spacing: 0.02em; }
+  .rw { position: absolute; left: 6px; font-size: 9px; color: #ffffff; background: rgba(21, 26, 31, 0.55); padding: 2px 5px; border-radius: 4px; text-transform: none; letter-spacing: 0.02em; }
   .rw.r1 { top: 6px; } .rw.r2 { top: calc(50% + 4px); }
   .strip.sr2 .rw { left: auto; right: 6px; }
 

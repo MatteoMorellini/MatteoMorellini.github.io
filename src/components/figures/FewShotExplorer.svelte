@@ -6,7 +6,7 @@
   import { onMount } from 'svelte';
   const N = 384, SIZES = [1, 8, 16, 91], BASE = import.meta.env.BASE_URL;
   const SLICES = [{ key: 'large', src: 'mri/large-lesion.webp', label: 'Large lesion' }, { key: 'small', src: 'mri/small-lesions.webp', label: 'Small lesions' }];
-  const BLUE = [31, 78, 140], CORAL = [224, 85, 47];
+  const BLUE = [45, 78, 123], ROSE = [214, 114, 111];
 
   let si = $state(0), k = $state(0);
   let cut = $state(0.32);
@@ -62,9 +62,9 @@
     for (let j = 0; j < N * N; j++) {
       const o = 4 * j, v = p[j] / 255, g = D.img[j] * 0.92;
       // the raw output: paper to ink
-      A[o] = 250 - 224 * v; A[o + 1] = 248 - 223 * v; A[o + 2] = 243 - 221 * v; A[o + 3] = 255;
+      A[o] = 247 - 221 * v; A[o + 1] = 249 - 224 * v; A[o + 2] = 250 - 228 * v; A[o + 3] = 255;
       const on = p[j] > t;
-      const c = on ? (D.mask[j] ? BLUE : CORAL) : null;
+      const c = on ? (D.mask[j] ? BLUE : ROSE) : null;
       for (let q = 0; q < 3; q++) B[o + q] = D.edge[j] ? 255 : c ? g * 0.4 + c[q] * 0.75 : g;
       B[o + 3] = 255;
     }
@@ -158,16 +158,16 @@
   canvas { display: block; width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--line-soft); box-sizing: border-box; }
   .views figcaption { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 8px 0 0; padding: 0; border: 0; font-family: var(--mono); font-size: 11px; line-height: 1.5; color: var(--muted); }
   .views i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
-  .hit { background: var(--blue); } .fa { background: var(--coral); } .ol { border: 1.5px solid var(--ink-2); box-sizing: border-box; }
+  .hit { background: var(--blue); } .fa { background: var(--rose); } .ol { border: 1.5px solid var(--ink-2); box-sizing: border-box; }
   .scores { display: grid; grid-template-columns: minmax(0, 1fr) 200px; gap: 12px 32px; align-items: center; margin-top: 14px; }
   .plot { min-width: 0; }
   .plot svg { display: block; touch-action: pan-y; cursor: ew-resize; }
   .plot text { font-family: var(--mono); font-size: 10.5px; fill: var(--muted); }
   .grid { stroke: var(--line-soft); }
-  .other { fill: none; stroke: #cfc8b8; stroke-width: 1.3; }
+  .other { fill: none; stroke: #c2c9d2; stroke-width: 1.3; }
   .cur { fill: none; stroke: var(--blue); stroke-width: 2.2; }
   .cut { stroke: var(--ink); stroke-width: 1.2; stroke-dasharray: 3 3; }
-  .dot { fill: var(--ink); stroke: #fff; stroke-width: 2; }
+  .dot { fill: var(--ink); stroke: #ffffff; stroke-width: 2; }
   dl { margin: 0; display: grid; gap: 8px; }
   dt { font-family: var(--mono); font-size: 11px; color: var(--muted); }
   dd { margin: 0; font-family: var(--display); font-size: 34px; line-height: 1.05; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }

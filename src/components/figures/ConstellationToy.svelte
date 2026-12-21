@@ -76,8 +76,8 @@
     for (let t = 0; t < T; t++) for (let f = 0; f < F; f++) {
       const v = Math.min(1, Math.sqrt(S[t][f] / mx));
       const i = ((F - 1 - f) * T + t) * 4;
-      // neutral ramp from the page background to warm grey, so blue (song) and coral (noise) peaks stand out
-      img.data[i] = 250 + (122 - 250) * v; img.data[i + 1] = 248 + (116 - 248) * v; img.data[i + 2] = 243 + (106 - 243) * v; img.data[i + 3] = 255;
+      // neutral ramp from the page background to cool grey, so blue (song) and rose (noise) peaks stand out
+      img.data[i] = 247 + (109 - 247) * v; img.data[i + 1] = 249 + (116 - 249) * v; img.data[i + 2] = 250 + (124 - 250) * v; img.data[i + 3] = 255;
     }
     ctx.putImageData(img, 0, 0);
   });
@@ -131,7 +131,7 @@
         {#each sel as h}<code class:bad={!cleanHashes.has(h.key)}>({h.f1}, {h.f2}, Δt={h.dt})</code>{/each}
       </span>
     {:else}
-      <span class="muted">Hover over a peak to see its hashes. <span class="b">Blue</span> hashes still match the clean signal. The <span class="c">coral</span> ones no longer do.</span>
+      <span class="muted">Hover over a peak to see its hashes. <span class="b">Blue</span> hashes still match the clean signal. The <span class="c">rose</span> ones no longer do.</span>
     {/if}
   </div>
 </div>
@@ -148,7 +148,7 @@
   .nums .hm { padding-left: 17px; }
   .key { flex: 0 0 auto; width: 9px; height: 9px; border-radius: 50%; }
   .key.song { background: var(--blue); }
-  .key.noise { background: var(--coral); }
+  .key.noise { background: var(--rose); }
   .key.ring { box-shadow: inset 0 0 0 1.5px var(--blue); }
   .plot { position: relative; aspect-ratio: 3 / 1; margin: 0 0 22px 18px; }
   @media (max-width: 760px) { .plot { aspect-ratio: 1.8 / 1; } .pk, .gone { width: 6px; height: 6px; margin: -3px 0 0 -3px; } .pk { box-shadow: 0 0 0 1px var(--surface); } }
@@ -156,10 +156,10 @@
   .ov { position: absolute; inset: 0; width: 100%; height: 100%; }
   .band { stroke: var(--surface); stroke-width: 0.4; vector-effect: non-scaling-stroke; stroke-dasharray: 2 2; }
   .link { stroke: var(--blue); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
-  .link.bad { stroke: var(--coral); }
+  .link.bad { stroke: var(--rose); }
   .dots { position: absolute; inset: 0; }
   .pk { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; padding: 0; border: 0; border-radius: 50%; background: var(--blue); box-shadow: 0 0 0 1.5px var(--surface); cursor: pointer; }
-  .pk.moved { background: var(--coral); }
+  .pk.moved { background: var(--rose); }
   .pk.on { width: 12px; height: 12px; margin: -6px 0 0 -6px; box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--ink); }
   .gone { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--blue), 0 0 0 1px rgba(255, 255, 255, 0.7); pointer-events: none; }
   .axl { position: absolute; right: 0; bottom: -20px; font-size: 10px; }
@@ -168,9 +168,9 @@
   .readout .label { font-size: 10px; }
   .hs { display: flex; flex-wrap: wrap; gap: 6px; }
   code { font-family: var(--mono); font-size: 12px; background: var(--wash); padding: 3px 7px; border-radius: 6px; }
-  code.bad { color: var(--coral-ink); background: var(--coral-wash); }
+  code.bad { color: var(--rose-ink); background: var(--rose-wash); }
   .muted { color: var(--muted); }
   .muted .b { color: var(--blue); }
-  .muted .c { color: var(--coral-ink); }
+  .muted .c { color: var(--rose-ink); }
   @media (max-width: 600px) { .nums { grid-template-columns: 1fr; } .nums .hm { padding-left: 17px; } }
 </style>

@@ -376,7 +376,7 @@
   .needle.on { color: var(--ink); }
   .needle.on circle { stroke: var(--ink); }
 
-  .card { position: absolute; pointer-events: auto; width: min(300px, calc(100% - 16px)); box-sizing: border-box; padding: 14px 18px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 18px 36px -20px rgba(26, 25, 22, 0.45); color: var(--ink-2); }
+  .card { position: absolute; pointer-events: auto; width: min(300px, calc(100% - 16px)); box-sizing: border-box; padding: 14px 18px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 18px 36px -20px rgba(21, 26, 31, 0.45); color: var(--ink-2); }
   .card { max-height: calc(100% - 16px); overflow: auto; }
   .card p { margin: 0; }
   .who { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }

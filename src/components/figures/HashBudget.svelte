@@ -79,7 +79,7 @@
   .share { flex: 1 1 220px; max-width: 300px; display: flex; flex-direction: column; gap: 7px; font-size: 14px; color: var(--muted); }
   .strip { display: block; height: 8px; border-radius: 4px; background: var(--wash); overflow: hidden; }
   .strip i { display: block; height: 100%; background: var(--blue); border-radius: 4px; transition: width 0.4s cubic-bezier(0.3, 0.7, 0.2, 1), background-color 0.2s; }
-  .strip i.all { background: var(--coral); }
+  .strip i.all { background: var(--rose); }
   .plot { width: 100%; }
   svg { display: block; overflow: visible; }
   .g { stroke: var(--line-soft); }
@@ -87,14 +87,14 @@
   .tk { font-family: var(--mono); font-size: 10.5px; fill: var(--faint); }
   .at { font-family: var(--mono); font-size: 10px; letter-spacing: 0.05em; text-transform: uppercase; fill: var(--faint); }
   .ln { fill: none; stroke: var(--blue); stroke-width: 2; stroke-linejoin: round; }
-  .jump { fill: none; stroke: var(--coral); stroke-width: 1.5; stroke-dasharray: 3 4; opacity: 0.7; }
+  .jump { fill: none; stroke: var(--rose); stroke-width: 1.5; stroke-dasharray: 3 4; opacity: 0.7; }
   .d { fill: var(--blue); stroke: var(--surface); stroke-width: 1.5; }
-  .d.all { fill: var(--coral); }
+  .d.all { fill: var(--rose); }
   .lab { font-family: var(--mono); font-size: 11px; fill: var(--muted); }
-  .lab.c { fill: var(--coral-ink); }
+  .lab.c { fill: var(--rose-ink); }
   .cur.ready { transition: transform 0.45s cubic-bezier(0.3, 0.7, 0.2, 1); }
   .halo { fill: none; stroke: var(--blue); stroke-width: 2; }
-  .halo.all { stroke: var(--coral); }
+  .halo.all { stroke: var(--rose); }
   .read { font-size: 16px; line-height: 1.5; color: var(--ink-2); margin: 8px 0 0; min-height: 3em; }
   .read b { font-weight: 500; color: var(--ink); }
   @media (prefers-reduced-motion: reduce) { .cur.ready, .strip i { transition: none; } }

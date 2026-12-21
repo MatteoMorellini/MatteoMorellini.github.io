@@ -1,5 +1,5 @@
 <script>
-  // Fig. 2: the 500 queries of one condition, one dot each, for both recognisers; misses in coral.
+  // Fig. 2: the 500 queries of one condition, one dot each, for both recognisers; misses in rose.
   // Counts come from Table 3 of the report; which dots are misses is only arranged for display.
   // Below: real misidentifications from the benchmark logs, and where each method spends its time.
   import { CONDITIONS, TIMING, MISHEARD } from '../../data/songfinder.js';
@@ -10,7 +10,7 @@
     { g: 'Room', items: [[6, 'Reverb'], [7, 'Reverb + noise (5 dB SNR)']] },
   ];
   const N = 500;
-  // a fixed shuffle per method: misses fill its slots in order, so a harder condition only adds coral dots
+  // a fixed shuffle per method: misses fill its slots in order, so a harder condition only adds rose dots
   function ranks(seed) {
     const a = [...Array(N).keys()];
     let s = seed;
@@ -109,19 +109,19 @@
   .score { display: flex; align-items: baseline; gap: 8px; }
   .score b { font-family: var(--display); font-weight: 400; font-size: 44px; line-height: 1; color: var(--ink); }
   .of { font-size: 15px; color: var(--muted); }
-  .miss { font-family: var(--mono); font-size: 13px; color: var(--coral-ink); }
+  .miss { font-family: var(--mono); font-size: 13px; color: var(--rose-ink); }
   .miss.zero { color: var(--faint); }
 
   .waffle { display: grid; grid-template-columns: repeat(50, 1fr); gap: 2px; }
   @media (max-width: 900px) { .waffle { grid-template-columns: repeat(25, 1fr); gap: 3px; } }
-  .waffle i { aspect-ratio: 1; border-radius: 50%; background: #ddd7cb; transition: background-color 0.35s ease var(--d), transform 0.35s ease var(--d); }
-  .waffle i.x { background: var(--coral); transform: scale(1.12); }
+  .waffle i { aspect-ratio: 1; border-radius: 50%; background: #d3d8de; transition: background-color 0.35s ease var(--d), transform 0.35s ease var(--d); }
+  .waffle i.x { background: var(--rose); transform: scale(1.12); }
 
   .mis { margin-top: 12px; min-height: 4.2em; font-size: 14.5px; line-height: 1.35; color: var(--ink-2); }
   .mis p { margin: 0 0 7px; }
   .mis i { font-style: italic; }
   .arr { font-family: var(--mono); font-size: 10px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--faint); margin: 0 2px; }
-  .heard { color: var(--coral-ink); }
+  .heard { color: var(--rose-ink); }
   .none { color: var(--muted); }
 
   .time { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
@@ -132,7 +132,7 @@
   .bar i { display: block; height: 100%; transition: width 0.45s cubic-bezier(0.3, 0.7, 0.2, 1); }
   .bar .fe { border-radius: 4px 0 0 4px; }
   .bar .be { border-radius: 0 4px 4px 0; }
-  .fe { background: #cfc8ba; }
+  .fe { background: #c3cad1; }
   .be { background: var(--ink-2); }
   .tv { position: absolute; top: 50%; transform: translateY(-50%); margin-left: 10px; font-family: var(--mono); font-size: 12px; color: var(--ink); white-space: nowrap; transition: left 0.45s cubic-bezier(0.3, 0.7, 0.2, 1); }
   .tkey { display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 10px 0 0; font-size: 14px; color: var(--muted); }

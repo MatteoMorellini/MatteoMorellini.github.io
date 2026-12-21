@@ -154,7 +154,7 @@
   <svg class="lines" width={W} height={H} viewBox="0 0 {W} {H}" aria-hidden="true">
     <defs>
       <linearGradient id="fade" gradientUnits="userSpaceOnUse" x1="0" y1={H - 220} x2="0" y2={H}>
-        <stop offset="0" stop-color="#fff" /><stop offset="1" stop-color="#000" />
+        <stop offset="0" stop-color="#ffffff" /><stop offset="1" stop-color="#000000" />
       </linearGradient>
       <mask id="roadmask" maskUnits="userSpaceOnUse" x="0" y="0" width={W} height={H}>
         <rect width={W} height={H} fill="url(#fade)" />
@@ -231,7 +231,7 @@
 <style>
   .road { position: relative; padding: 72px 0 160px; margin-top: 16px; }
   .lines { position: absolute; inset: 0; overflow: visible; pointer-events: none; z-index: 0; }
-  .band { fill: none; stroke: #ece6da; stroke-width: 16; stroke-linecap: round; }
+  .band { fill: none; stroke: #e2e7ed; stroke-width: 16; stroke-linecap: round; }
   .marks { fill: none; stroke: var(--bg); stroke-width: 1.4; stroke-dasharray: 6 11; }
   .trail { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; }
   .walker .halo { fill: var(--blue-wash); opacity: 0.9; }
@@ -247,7 +247,7 @@
   .right .body { grid-column: 3; grid-row: 1; }
   .body { max-width: 440px; }
 
-  .node { position: absolute; top: 30px; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; background: var(--bg); border: 2px solid #d9d2c4; transition: border-color 0.4s, background 0.4s, box-shadow 0.4s; }
+  .node { position: absolute; top: 30px; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; background: var(--bg); border: 2px solid #cdd4db; transition: border-color 0.4s, background 0.4s, box-shadow 0.4s; }
   .left .node { left: 24%; }
   .right .node { left: 76%; }
   .seen .node { border-color: var(--ink); background: var(--surface); box-shadow: inset 0 0 0 4px var(--surface), inset 0 0 0 10px var(--ink); }
@@ -274,16 +274,16 @@
 
   /* photo scrapbook: prints with notes in warm colored pencil */
   .defs { position: absolute; width: 0; height: 0; overflow: hidden; }
-  .road { --sketch: #b85a30; }
+  .road { --sketch: #b46b68; }
   .gallery { grid-row: 1; position: relative; z-index: 1; width: 100%; max-width: 460px; aspect-ratio: var(--ar); margin-top: 84px; }
   .left .gallery { grid-column: 3; }
   .right .gallery { grid-column: 1; }
   .snap { --k: 1; position: absolute; left: var(--x); top: var(--y); margin: 0; width: var(--w); transform: rotate(var(--r)); transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.6s; transition-delay: calc(var(--i) * 0.14s); z-index: calc(5 - var(--i)); }
-  .frame { position: relative; background: #fff; padding: 7px 7px 24px; box-shadow: 0 1px 2px rgba(60, 40, 20, 0.1), 0 16px 30px -18px rgba(60, 40, 20, 0.5); }
+  .frame { position: relative; background: #ffffff; padding: 7px 7px 24px; box-shadow: 0 1px 2px rgba(40, 45, 52, 0.1), 0 16px 30px -18px rgba(40, 45, 52, 0.5); }
   .frame img { display: block; width: 100%; height: auto; }
   .snap:hover { transform: rotate(0deg) translateY(-4px) scale(1.03); z-index: 6; transition-delay: 0s; }
   .ring { position: absolute; inset: 7px 7px 24px; width: calc(100% - 14px); height: calc(100% - 31px); overflow: visible; pointer-events: none; }
-  .ring path { fill: none; stroke: #f0b48c; stroke-width: 2.2; stroke-linecap: round; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 1px rgba(60, 25, 5, 0.85)); }
+  .ring path { fill: none; stroke: #f8c3bf; stroke-width: 2.2; stroke-linecap: round; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 1px rgba(59, 31, 30, 0.85)); }
   .note { position: absolute; left: var(--nx); width: calc(100% - var(--nx)); min-width: 120px; margin: 0; font-family: 'Caveat', var(--display); font-weight: 500; font-size: clamp(20px, 1.9vw, 25px); line-height: 0.95; color: var(--sketch); text-align: left; filter: url(#pencil); transform: rotate(calc(var(--r) * -0.6)); }
   .note.top { bottom: calc(100% + 34px); }
   .note.bottom { top: calc(100% + 36px); }

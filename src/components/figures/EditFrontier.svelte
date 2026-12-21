@@ -203,7 +203,7 @@
   .goaltx { font-family: var(--serif); font-style: italic; font-size: 14px; fill: var(--blue); }
   .grid { stroke: var(--line-soft); } .axis { stroke: var(--line); }
   .ax { font-family: var(--mono); font-size: 10.5px; fill: var(--faint); font-variant-numeric: lining-nums tabular-nums; }
-  .ax.co { fill: var(--coral-ink); } .ax.bl { fill: var(--blue); }
+  .ax.co { fill: var(--rose-ink); } .ax.bl { fill: var(--blue); }
   .today { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 1.5 3; }
   .rule { fill: none; stroke: var(--ink); stroke-width: 1.5; }
   .rule.hid { stroke: var(--ink-2); stroke-dasharray: 4 3.5; stroke-width: 1.3; }
@@ -211,10 +211,10 @@
   .lab.ink { fill: var(--ink); } .lab.dim { opacity: 0.45; }
   .mut { fill: var(--muted); }
 
-  .pt { transition: fill 0.35s, stroke 0.35s, opacity 0.35s, d 0.35s; fill: #d6d0c4; stroke: none; opacity: 0.55; }
-  .pt.hollow { fill: var(--surface); stroke: #c9c2b4; stroke-width: 1; }
+  .pt { transition: fill 0.35s, stroke 0.35s, opacity 0.35s, d 0.35s; fill: #ccd1d7; stroke: none; opacity: 0.55; }
+  .pt.hollow { fill: var(--surface); stroke: #bdc4cb; stroke-width: 1; }
   .pt.hl { opacity: 1; fill: var(--ink-2); }
-  .pt.s.hl { fill: #8a857c; }
+  .pt.s.hl { fill: #7f858c; }
   .pt.hl.hollow { fill: var(--surface); stroke: var(--ink-2); stroke-width: 1.2; }
   .pts.quiet .pt { opacity: 0.35; }
   .pt.hov { stroke: var(--ink); stroke-width: 1.6; opacity: 1; }
@@ -230,12 +230,12 @@
   .split .part { stroke-width: 6; stroke-linecap: butt; opacity: 0; transition: opacity 0.4s; }
   .split .pl, .split .guide, .split .fl { opacity: 0; transition: opacity 0.4s; }
   .split.show .part, .split.show .pl, .split.show .guide, .split.show .fl { opacity: 1; }
-  .part.soft, .sg.soft { stroke: var(--coral); fill: var(--coral); }
-  .part.slip, .sg.slip { stroke: #eea58f; fill: #eea58f; }
-  .part.gap, .sg.gap { stroke: #d6cfc1; fill: #d6cfc1; }
+  .part.soft, .sg.soft { stroke: var(--rose); fill: var(--rose); }
+  .part.slip, .sg.slip { stroke: #efb8b4; fill: #efb8b4; }
+  .part.gap, .sg.gap { stroke: #cad1d8; fill: #cad1d8; }
   .sg { stroke: var(--surface); stroke-width: 1; }
   .inl { font-family: var(--mono); font-size: 10.5px; fill: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
-  .inl.soft { fill: #fff; }
+  .inl.soft { fill: #ffffff; }
   .guide { stroke: var(--ink-2); stroke-width: 1; stroke-dasharray: 2 3; }
   .fl { font-family: var(--serif); font-style: italic; font-size: 14px; fill: var(--ink); }
   .fl .sb { font-family: var(--mono); font-style: normal; font-size: 8.5px; }

@@ -141,7 +141,7 @@
   .h { font-family: var(--display); font-size: 26px; line-height: 1.1; color: var(--ink); }
   .sub { font-size: 15px; line-height: 1.4; color: var(--muted); min-height: 2.8em; }
   .sub b { font-weight: 600; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
-  .bl, .sub b.bl { color: var(--blue); } .co { color: var(--coral-ink); }
+  .bl, .sub b.bl { color: var(--blue); } .co { color: var(--rose-ink); }
   .seg { flex: none; }
   .seg button { font-size: 11px; min-height: 38px; padding: 8px 13px; }
 
@@ -151,7 +151,7 @@
   .dlg { display: flex; flex-direction: column; gap: 6px; }
   .b { margin: 0; padding: 6px 10px; border-radius: 10px; font-size: 14.5px; line-height: 1.3; background: var(--bg); color: var(--ink); transition: box-shadow 0.3s; }
   .b.usr { background: var(--wash); margin-left: 14px; }
-  .b.m.lit { box-shadow: inset 0 0 0 1.5px var(--coral); }
+  .b.m.lit { box-shadow: inset 0 0 0 1.5px var(--rose); }
   .who { display: block; font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--faint); margin-bottom: 1px; }
   .ill { display: block; margin-top: 8px; font-family: var(--mono); font-size: 10px; color: var(--faint); }
 
@@ -163,31 +163,31 @@
   .dots i { width: 10px; height: 10px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--line); transition: background 0.3s, box-shadow 0.3s; }
   .dots i.pb { background: var(--blue); box-shadow: none; }
   .dots i.pn { background: var(--ink-2); box-shadow: none; }
-  .dots i.pc:not(.pn) { background: var(--coral-wash); box-shadow: inset 0 0 0 1px var(--coral); }
+  .dots i.pc:not(.pn) { background: var(--rose-wash); box-shadow: inset 0 0 0 1px var(--rose); }
   .v { font-family: var(--mono); font-size: 10.5px; color: var(--muted); font-variant-numeric: lining-nums tabular-nums; }
   .v b { font-family: var(--serif); font-size: 15px; font-weight: 600; color: var(--ink); margin-right: 4px; }
-  .v b.bl { color: var(--blue); } .v b.co { color: var(--coral-ink); }
+  .v b.bl { color: var(--blue); } .v b.co { color: var(--rose-ink); }
 
   .more { margin: 2px 0 0; font-size: 13px; line-height: 1.4; color: var(--muted); opacity: 0; transition: opacity 0.3s; min-height: 2.8em; }
   .more.show { opacity: 1; }
   svg { display: block; overflow: visible; touch-action: pan-y; cursor: ew-resize; }
   svg:focus-visible { outline-offset: 6px; } svg:focus:not(:focus-visible) { outline: none; }
-  .win { fill: #efe3c8; opacity: 0.6; }
+  .win { fill: #f8edc0; opacity: 0.6; }
   .win-t { fill: var(--ink-2); }
   .grid { stroke: var(--line-soft); }
   .chance { stroke: var(--faint); stroke-dasharray: 1.5 3; }
   .ax { font-family: var(--mono); font-size: 10.5px; fill: var(--faint); font-variant-numeric: lining-nums tabular-nums; }
   .cut { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 3 3; }
-  .gap { stroke: #d6cfc1; stroke-width: 8; stroke-linecap: round; transition: stroke 0.3s; }
-  .gap.last { stroke: var(--coral-wash); }
+  .gap { stroke: #cad1d8; stroke-width: 8; stroke-linecap: round; transition: stroke 0.3s; }
+  .gap.last { stroke: var(--rose-wash); }
   .ln { fill: none; stroke-width: 2; } .ln.b { stroke: var(--blue); } .ln.n { stroke: var(--ink-2); }
   .pt { stroke: var(--surface); stroke-width: 1.5; transition: r 0.2s; }
   .pt.b { fill: var(--blue); } .pt.n { fill: var(--ink-2); }
   .pt.no { fill: var(--surface); stroke: var(--blue-soft); stroke-width: 1.8; }
   .br { fill: none; stroke: var(--blue-soft); stroke-width: 1.2; }
-  .oth { fill: #a39d93; }
+  .oth { fill: #999ea4; }
   .nm { font-family: var(--mono); font-size: 11px; paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; font-variant-numeric: lining-nums tabular-nums; }
-  .nm.b { fill: var(--blue); } .nm.n { fill: var(--ink-2); } .nm.g { fill: var(--muted); } .nm.co { fill: var(--coral-ink); font-weight: 500; }
+  .nm.b { fill: var(--blue); } .nm.n { fill: var(--ink-2); } .nm.g { fill: var(--muted); } .nm.co { fill: var(--rose-ink); font-weight: 500; }
 
   .note { margin: 14px 0 0; font-size: 15px; line-height: 1.45; color: var(--ink-2); }
   .hint { font-family: var(--mono); font-size: 10.5px; color: var(--faint); margin-right: 6px; }

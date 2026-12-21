@@ -18,7 +18,7 @@
   const AMAX = Math.max(...A.flat());
   const TOP = A.flat().map((v, k) => [v, Math.floor(k / 16), k % 16]).sort((p, q) => q[0] - p[0]).slice(0, 14);
   const VEC = Array.from({ length: 24 }, () => r() * 2 - 1);
-  const tone = (v) => (v >= 0 ? `rgba(52,48,42,${0.08 + 0.8 * v})` : `rgba(168,128,78,${0.08 + 0.8 * -v})`);
+  const tone = (v) => (v >= 0 ? `rgba(46,49,52,${0.08 + 0.8 * v})` : `rgba(168,128,78,${0.08 + 0.8 * -v})`);
   const veil = (a) => 0.52 * Math.pow(1 - a / AMAX, 1.4); // light enough to keep the bird readable
 
   // ---- geometry: shared by both layouts, with a scale for the 1024 / 64 shapes
@@ -158,7 +158,7 @@
         <path d="M{G.ix + (j + 0.5) * cell} {G.iy + (i + 0.5) * cell} C{G.ix + G.img + 40} {G.iy + (i + 0.5) * cell} {zx - 60} {G.oy + G.L / 2} {zx - 12} {G.oy + G.L / 2}"
           class="mix" class:on={hover && hover[0] === i && hover[1] === j} style:stroke-width={0.4 + (a / AMAX) * 2.4} style:stroke-opacity={0.15 + (a / AMAX) * 0.55} />
       {/each}
-      <path d="M{zx - 14} {G.oy + G.L / 2} H{zx - 2}" class="arrow coral" />
+      <path d="M{zx - 14} {G.oy + G.L / 2} H{zx - 2}" class="arrow rose" />
       <!-- the mix, named once, where it happens: each token in proportion to its weight -->
       <text x={G.x0 - 26} y={G.oy + G.L / 2 + 24} class="m sm" text-anchor="end">Σ<tspan class="sb" dy="3">j</tspan><tspan dy="-3">&nbsp;a</tspan><tspan class="sb" dy="3">j</tspan><tspan dy="-3">&nbsp;LN(x</tspan><tspan class="sb" dy="3">j</tspan><tspan dy="-3">)</tspan></text>
       </g>
@@ -174,7 +174,7 @@
       <text x={G.x0} y={G.oy - 64} class="lbl" data-in="0.62">OV · what to write</text>
       <text x={G.x0} y={G.oy - 46} class="cap" data-in="0.64">z̄(x) = Σ<tspan class="sb" dy="2">j</tspan><tspan dy="-2">&nbsp;a</tspan><tspan class="sb" dy="2">j</tspan><tspan dy="-2">&nbsp;LN(x</tspan><tspan class="sb" dy="2">j</tspan><tspan dy="-2">), mixed tokens</tspan></text>
       <!-- the attended patches, down the left edge into z̄ -->
-      <path d="M{G.ix} {G.iy + G.img - 18} H22 Q10 {G.iy + G.img - 18} 10 {G.iy + G.img - 6} V{G.oy + G.L / 2 - 10} Q10 {G.oy + G.L / 2} 18 {G.oy + G.L / 2} H{zx - 2}" class="arrow coral" data-in="0.66" data-fx="down" data-d="0.16" />
+      <path d="M{G.ix} {G.iy + G.img - 18} H22 Q10 {G.iy + G.img - 18} 10 {G.iy + G.img - 6} V{G.oy + G.L / 2 - 10} Q10 {G.oy + G.L / 2} 18 {G.oy + G.L / 2} H{zx - 2}" class="arrow rose" data-in="0.66" data-fx="down" data-d="0.16" />
       {@render chain()}
     </svg>
   {/if}
@@ -218,10 +218,10 @@
 {/snippet}
 
 <style>
-  .veil { fill: #faf8f3; transition: fill-opacity 0.2s; }
+  .veil { fill: #f7f9fa; transition: fill-opacity 0.2s; }
   .hov { fill: none; stroke: var(--ink); stroke-width: 1.5; pointer-events: none; }
   .frame { fill: none; stroke: var(--line); }
-  .mix { fill: none; stroke: var(--coral); transition: stroke 0.15s; pointer-events: none; }
+  .mix { fill: none; stroke: var(--rose); transition: stroke 0.15s; pointer-events: none; }
   .mix.on { stroke: var(--ink); stroke-opacity: 1 !important; }
   .vec { fill: var(--surface); stroke: var(--ink-2); stroke-width: 1; }
   .matr { fill: var(--wash); stroke: var(--ink-2); stroke-width: 1.1; }

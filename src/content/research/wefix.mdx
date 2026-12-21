@@ -63,7 +63,7 @@ import MethodsExplorer from '../../components/figures/MethodsExplorer.svelte';
 import PieceByPiece from '../../components/figures/PieceByPiece.svelte';
 
 <Sidenote label="Reading the colours">
-  <p><span style="color: var(--coral-ink)">Coral</span> marks the shortcut. <span style="color: var(--blue)">Blue</span> highlights the edit or the evidence we want the model to use.</p>
+  <p><span style="color: var(--rose-ink)">Rose</span> marks the shortcut. <span style="color: var(--blue)">Blue</span> highlights the edit or the evidence we want the model to use.</p>
 </Sidenote>
 
 <p class="drop">Put a landbird on water and CLIP<Cite n={1}>Radford et al. <i>Learning transferable visual models from natural language supervision.</i> ICML, 2021.</Cite> may call it a waterbird. Ask a hair-colour classifier about a blond man and it may say dark-haired: in celebrity photos, blond hair mostly comes with women. In both cases the model answers from something that usually comes with the class, the water or the gender, rather than from the class itself. We call this a <strong>shortcut</strong>. It works while the association holds and can fail when it breaks.</p>
@@ -164,7 +164,7 @@ We compared methods on the same checkpoints, class prompts and test splits.
       { label: 'left', v: 6.6, text: '6.6' },
     ] } },
   { n: '82%', d: 'lower KL@500 on CelebA with WεFix+ on OpenAI ViT‑B/16',
-    viz: { kind: 'bars', tone: 'coral', axis: 'KL@500, lower is less skew', rows: [
+    viz: { kind: 'bars', tone: 'rose', axis: 'KL@500, lower is less skew', rows: [
       { label: 'unedited', v: 0.394, text: '.394' },
       { label: 'WεFix+', v: 0.070, text: '.070', hi: true },
     ] } },

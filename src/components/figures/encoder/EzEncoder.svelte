@@ -102,7 +102,7 @@
   <line x1={S.ax0[0]} y1={S.ax0[1]} x2={S.ax1[0]} y2={S.ax1[1]} class="arrow blue thin" />
   <line x1={S.f[0]} y1={S.f[1]} x2={S.foot[0]} y2={S.foot[1]} class="proj" />
   <line x1={ex} y1={ey} x2={S.foot[0]} y2={S.foot[1]} class="marg" />
-  <line x1={ex} y1={ey} x2={S.f[0]} y2={S.f[1]} class="arrow coral" />
+  <line x1={ex} y1={ey} x2={S.f[0]} y2={S.f[1]} class="arrow rose" />
   <circle cx={ex} cy={ey} r="2" class="origin" />
   <circle cx={S.tw[0]} cy={S.tw[1]} r="4" class="proto" />
   <circle cx={S.tl[0]} cy={S.tl[1]} r="4" class="proto" />
@@ -110,7 +110,7 @@
   <text x={S.tw[0] + 8} y={S.tw[1] - 4} class="word">“waterbird”</text>
   <text x={S.tl[0] + 9} y={S.tl[1] + 4} class="word">“landbird”</text>
   <text x={S.ax1[0] + 6} y={S.ax1[1] - 2} class="m sm blue">d<tspan class="sb" dy="3">cls</tspan></text>
-  <text x={S.f[0] - 6} y={S.f[1] - 9} class="m sm coral" text-anchor="end">f<tspan class="sb" dy="3">V</tspan><tspan dy="-3">(x)</tspan></text>
+  <text x={S.f[0] - 6} y={S.f[1] - 9} class="m sm rose" text-anchor="end">f<tspan class="sb" dy="3">V</tspan><tspan dy="-3">(x)</tspan></text>
   {#if full}
     <text x={ex - R - 6} y={ey + R * 0.62} class="cap faint" text-anchor="end">boundary</text>
     <text x={ex - R - 6} y={ey + R * 0.62 + 12} class="cap faint" text-anchor="end">m(x) = 0</text>
@@ -128,8 +128,8 @@
       <defs>
         <radialGradient id="ez-globe" cx="0.36" cy="0.3" r="0.8">
           <stop offset="0" stop-color="#ffffff" />
-          <stop offset="0.6" stop-color="#f4f1ea" />
-          <stop offset="1" stop-color="#e3ddd1" />
+          <stop offset="0.6" stop-color="#eef2f5" />
+          <stop offset="1" stop-color="#d9dee4" />
         </radialGradient>
       </defs>
       <!-- image and its 16 x 16 patch grid -->
@@ -161,7 +161,7 @@
       {/each}
       <!-- the patch tokens are not read out: past the last layer they fade, and only CLS goes on -->
       <linearGradient id="ez-fade-h" gradientUnits="userSpaceOnUse" x1={G.xb1 + G.bw} x2={G.xb1 + G.bw + 28} y1="0" y2="0">
-        <stop offset="0" stop-color="#cfc8bb" /><stop offset="1" stop-color="#cfc8bb" stop-opacity="0" />
+        <stop offset="0" stop-color="#c3cad0" /><stop offset="1" stop-color="#c3cad0" stop-opacity="0" />
       </linearGradient>
       {#each Array(NL - 1) as _, i}<path d="M{G.xb1 + G.bw} {laneY(i + 1)} h28" class="fade" stroke="url(#ez-fade-h)" data-x />{/each}
       <path d="M{G.cx0 + 22} {laneY(0)} H{G.xb1 + G.bw + 26}" class="lane cls flow" />
@@ -189,7 +189,7 @@
         {/if}
       {/each}
       {#each [0, 11, 20, 23] as i}
-        <text x={G.xb0 + i * G.p + G.bw / 2} y={laneY(NL - 1) + 30} class="cap" class:coral={i === TARGET} text-anchor="middle" data-x={i === TARGET ? "" : undefined}>{i + 1}</text>
+        <text x={G.xb0 + i * G.p + G.bw / 2} y={laneY(NL - 1) + 30} class="cap" class:rose={i === TARGET} text-anchor="middle" data-x={i === TARGET ? "" : undefined}>{i + 1}</text>
       {/each}
       <text x={G.xb0} y={laneY(NL - 1) + 50} class="cap" data-x>24 layers of attention + MLP, each adding to the stream</text>
       <path d="M{G.xb0} {laneY(NL - 1) + 66} h18" class="lane cls" />
@@ -218,7 +218,7 @@
       <path d="M{xp + 72} {laneY(0)} C{xp + 100} {laneY(0)} {S.f[0] - 60} {S.f[1]} {S.f[0] - 6} {S.f[1]}" class="arrow" />
       <text x={G.ecx} y={G.cy + G.R + 28} class="cap ink" text-anchor="middle">unit sphere in 768‑d</text>
       <text x={G.ecx} y={G.cy + G.R + 43} class="cap" text-anchor="middle">m(x) = d<tspan class="sb" dy="3">cls</tspan><tspan dy="-8" class="up">⊤</tspan><tspan dy="5">&nbsp;f</tspan><tspan class="sb" dy="3">V</tspan><tspan dy="-3">(x) &gt; 0</tspan></text>
-      <text x={G.ecx} y={G.cy + G.R + 60} class="cap coral" text-anchor="middle">this landbird is called a waterbird</text>
+      <text x={G.ecx} y={G.cy + G.R + 60} class="cap rose" text-anchor="middle">this landbird is called a waterbird</text>
 
       <text x="24" y={SH - 18} class="note" data-x>A shortcut is any route by which the background, not the bird, moves f<tspan class="sb" dy="3">V</tspan><tspan dy="-3">(x) along d</tspan><tspan class="sb" dy="3">cls</tspan><tspan dy="-3">.</tspan></text>
     </svg>
@@ -227,8 +227,8 @@
       <defs>
         <radialGradient id="ez-globe" cx="0.36" cy="0.3" r="0.8">
           <stop offset="0" stop-color="#ffffff" />
-          <stop offset="0.6" stop-color="#f4f1ea" />
-          <stop offset="1" stop-color="#e3ddd1" />
+          <stop offset="0.6" stop-color="#eef2f5" />
+          <stop offset="1" stop-color="#d9dee4" />
         </radialGradient>
       </defs>
       <image href={PHOTO} x={N.cx - N.img / 2} y="6" width={N.img} height={N.img} preserveAspectRatio="xMidYMid slice" />
@@ -256,7 +256,7 @@
       {/each}
       <!-- the patch tokens are not read out: past the last layer they fade, and only CLS goes on -->
       <linearGradient id="ez-fade-v" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1={N.y1} y2={N.y1 + 24}>
-        <stop offset="0" stop-color="#cfc8bb" /><stop offset="1" stop-color="#cfc8bb" stop-opacity="0" />
+        <stop offset="0" stop-color="#c3cad0" /><stop offset="1" stop-color="#c3cad0" stop-opacity="0" />
       </linearGradient>
       {#each Array(NNL - 1) as _, i}<path d="M{laneX(i + 1)} {N.y1} v24" class="fade" stroke="url(#ez-fade-v)" data-x />{/each}
       <path d="M{laneX(0)} {N.ty + 16} V{N.y1 + 26}" class="lane cls flow" />
@@ -275,7 +275,7 @@
         {/if}
       {/each}
       <text x={laneX(0) - 18} y={N.y0 + N.p * 0.5} class="cap" text-anchor="end">layer 1</text>
-      <text x={laneX(0) - 18} y={N.y0 + TARGET * N.p + N.p * 0.5} class="cap coral" text-anchor="end" data-x>21</text>
+      <text x={laneX(0) - 18} y={N.y0 + TARGET * N.p + N.p * 0.5} class="cap rose" text-anchor="end" data-x>21</text>
       <text x={laneX(0) - 18} y={N.y0 + 23 * N.p + N.p * 0.5} class="cap" text-anchor="end">24</text>
       <path d="M{laneX(NNL - 1) + 16} {N.y0 + TARGET * N.p} h4 V{N.y0 + 23 * N.p + N.p * 0.62} h-4" class="brk" data-x />
       <text x={laneX(NNL - 1) + 26} y={N.y0 + 21.2 * N.p} class="cap blue" data-x>analysed</text>
@@ -290,34 +290,34 @@
       {@render globe(N.ecx, N.ecy, N.R, false)}
       <path d="M{laneX(0)} {N.y1 + 72} C{laneX(0)} {N.y1 + 92} {S.f[0]} {S.f[1] - 34} {S.f[0]} {S.f[1] - 6}" class="arrow" />
       <text x={N.ecx} y={N.ecy + N.R + 24} class="cap ink" text-anchor="middle">unit sphere in 768‑d</text>
-      <text x={N.ecx} y={N.ecy + N.R + 39} class="cap coral" text-anchor="middle">m(x) &gt; 0: called a waterbird</text>
+      <text x={N.ecx} y={N.ecy + N.R + 39} class="cap rose" text-anchor="middle">m(x) &gt; 0: called a waterbird</text>
     </svg>
   {/if}
 </div>
 
 <style>
-  .grid { stroke: #fff; stroke-opacity: 0.55; stroke-width: 0.6; }
-  .onepatch { fill: none; stroke: #fff; stroke-width: 1.3; }
+  .grid { stroke: #ffffff; stroke-opacity: 0.55; stroke-width: 0.6; }
+  .onepatch { fill: none; stroke: #ffffff; stroke-width: 1.3; }
   .tok { fill: none; stroke: var(--faint); stroke-width: 0.9; stroke-opacity: 0.8; }
-  .chip { fill: var(--surface); stroke: #bdb5a7; stroke-width: 1; }
+  .chip { fill: var(--surface); stroke: #b0b7be; stroke-width: 1; }
   .chip.cls { fill: var(--ink-2); stroke: var(--ink-2); }
-  .blk .b { fill: var(--surface); stroke: #bdb5a7; stroke-width: 1.1; transition: fill 0.2s, stroke 0.2s; }
+  .blk .b { fill: var(--surface); stroke: #b0b7be; stroke-width: 1.1; transition: fill 0.2s, stroke 0.2s; }
   .blk.late .b { stroke: var(--blue-soft); }
   .blk:hover .b { fill: var(--wash); }
-  .blk.target .b { fill: var(--coral-wash); stroke: var(--coral); }
+  .blk.target .b { fill: var(--rose-wash); stroke: var(--rose); }
   .mat { stroke: var(--ink-2); }
-  .globe { fill: url(#ez-globe); stroke: #cfc8bb; stroke-width: 1; }
-  .eq { fill: none; stroke: #b9b2a5; stroke-width: 0.8; stroke-dasharray: 3 3; }
+  .globe { fill: url(#ez-globe); stroke: #c3cad0; stroke-width: 1; }
+  .eq { fill: none; stroke: #adb4ba; stroke-width: 0.8; stroke-dasharray: 3 3; }
   .eq.back { stroke-opacity: 0.45; }
   .bd { fill: none; stroke: var(--ink-2); stroke-width: 1; }
   .bd.back { stroke-dasharray: 2 3; stroke-opacity: 0.35; }
   .arrow.thin { stroke-width: 1.2; }
-  .proj { stroke: var(--coral); stroke-dasharray: 2 2.5; stroke-width: 1; }
-  .marg { stroke: var(--coral); stroke-width: 3.5; stroke-linecap: round; opacity: 0.55; }
+  .proj { stroke: var(--rose); stroke-dasharray: 2 2.5; stroke-width: 1; }
+  .marg { stroke: var(--rose); stroke-width: 3.5; stroke-linecap: round; opacity: 0.55; }
   .origin { fill: var(--ink-2); }
   .proto { fill: var(--surface); stroke: var(--blue); stroke-width: 1.6; }
-  .fx { fill: var(--coral); stroke: var(--surface); stroke-width: 1.2; }
+  .fx { fill: var(--rose); stroke: var(--surface); stroke-width: 1.2; }
   .word { font-family: var(--serif); font-size: 14px; fill: var(--ink); }
   .m.blue { fill: var(--blue); }
-  .m.coral { fill: var(--coral-ink); }
+  .m.rose { fill: var(--rose-ink); }
 </style>

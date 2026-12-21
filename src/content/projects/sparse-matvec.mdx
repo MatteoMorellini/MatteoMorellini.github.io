@@ -50,7 +50,7 @@ NVIDIA GPUs group 32 threads into a warp. The simplest kernels give each row to 
 
 <mark>Splitting the long row into chunks lets several warps work on it at once.</mark>
 
-<Figure n={1} caption="Drag the slider to lengthen one row. Each bar tracks one of 16 simulated warps processing 512 rows. Pale blocks mark idle lanes. <span style='color:var(--coral-ink)'>Coral</span> marks the long row. Real kernels also differ in how they access memory.">
+<Figure n={1} caption="Drag the slider to lengthen one row. Each bar tracks one of 16 simulated warps processing 512 rows. Pale blocks mark idle lanes. <span style='color:var(--rose-ink)'>Rose</span> marks the long row. Real kernels also differ in how they access memory.">
   <WarpToy client:visible />
 </Figure>
 
@@ -76,13 +76,13 @@ Each GPU needs the vector entries referenced by its rows. Some entries belong to
 
 **Cyclic assignment** distributes rows in turn. With four GPUs and irregular access patterns, about three quarters of references can be remote. **Block assignment** keeps neighbouring rows together. **Graph partitioning** uses METIS<Cite n={2}>Karypis and Kumar. <i>A fast and high quality multilevel scheme for partitioning irregular graphs.</i> SIAM Journal on Scientific Computing, 1998.</Cite> to group connected rows while trying to balance the number of non-zero entries.
 
-<Figure n={3} caption="Try three partitions of a synthetic 8 × 8 mesh. Shuffle the row numbers or select a node to change its GPU. <span style='color:var(--coral-ink)'>Coral</span> marks references that cross GPUs in both the mesh and the matrix. The graph example starts with a fixed quadrant split.">
+<Figure n={3} caption="Try three partitions of a synthetic 8 × 8 mesh. Shuffle the row numbers or select a node to change its GPU. <span style='color:var(--rose-ink)'>Rose</span> marks references that cross GPUs in both the mesh and the matrix. The graph example starts with a fixed quadrant split.">
   <PartitionToy client:visible />
 </Figure>
 
 I tested six partitions on nine matrices. The long-row-aware (LRA) split balances the region containing the longest row separately. The 2D variants use a 2 × 2 grid and combine partial sums. With cyclic ownership, CUDA-aware MPI sent GPU buffers directly. Across nine matrices this was **1.96× as fast** as staging the same data through host memory.
 
-<Figure n={4} caption="<i>Six ways to divide a matrix across four GPUs.</i> The plot compares throughput with the highest traffic on any one GPU per product. Blue marks the fastest partition. Select a point to see the work and <span style='color:var(--coral-ink)'>traffic</span> on each GPU. Totals come from Table II of the report and the per-GPU values from the repository’s result files.">
+<Figure n={4} caption="<i>Six ways to divide a matrix across four GPUs.</i> The plot compares throughput with the highest traffic on any one GPU per product. Blue marks the fastest partition. Select a point to see the work and <span style='color:var(--rose-ink)'>traffic</span> on each GPU. Totals come from Table II of the report and the per-GPU values from the repository’s result files.">
   <PartitionExplorer client:visible />
 </Figure>
 

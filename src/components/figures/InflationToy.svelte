@@ -41,10 +41,10 @@
   });
   const cell = (v, scale) => {
     const t = Math.max(-1, Math.min(1, v / scale));
-    // neutral diverging scale: ink for positive, warm sand for negative (coral and blue keep their site-wide meaning)
-    return t >= 0 ? `rgba(26,25,22,${t * 0.85})` : `rgba(168,128,62,${-t})`;
+    // neutral diverging scale: ink for positive, warm sand for negative (rose and blue keep their site-wide meaning)
+    return t >= 0 ? `rgba(21,26,31,${t * 0.85})` : `rgba(168,128,62,${-t})`;
   };
-  const grey = (v) => `rgb(${Math.round(250 - 220 * v)},${Math.round(248 - 220 * v)},${Math.round(243 - 215 * v)})`;
+  const grey = (v) => `rgb(${Math.round(247 - 220 * v)},${Math.round(249 - 219 * v)},${Math.round(250 - 215 * v)})`;
 </script>
 
 <div class="it">
@@ -111,5 +111,5 @@
   .outs figcaption { font-size: 10px; line-height: 1.4; }
   .eq { font-family: var(--display); font-size: 40px; color: var(--ink); }
   .read { flex: 1 1 220px; margin: 0; font-size: 16px; line-height: 1.5; color: var(--ink-2); }
-  .read b { font-weight: 500; color: var(--coral-ink); }
+  .read b { font-weight: 500; color: var(--rose-ink); }
 </style>

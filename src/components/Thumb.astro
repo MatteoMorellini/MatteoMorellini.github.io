@@ -4,7 +4,7 @@ interface Props { kind: 'tree' | 'spmv' | 'audio' | 'mri' | 'syco'; large?: bool
 const { kind, large = false } = Astro.props;
 
 // Sparse matrix: rows coloured by the GPU that owns them (illustrative pattern).
-const gpu = ['var(--blue)', '#4f78b3', '#8aa6ce', '#bfcfe5'];
+const gpu = ['var(--blue)', '#5a79a4', '#91a6c3', '#c3cfdf'];
 const cells = [];
 for (let r = 0; r < 10; r++) for (let c = 0; c < 16; c++) {
   const v = Math.abs(Math.sin(r * 12.9898 + c * 78.233) * 43758.5453) % 1;
@@ -22,7 +22,7 @@ const bars = Array.from({ length: 36 }, (_, i) => 18 + Math.round(70 * Math.abs(
 <div class:list={['thumb', { large }]} aria-hidden="true">
   {kind === 'tree' && (
     <svg viewBox="0 0 240 140" fill="none" stroke-linecap="round">
-      <g stroke="#ddd7cb" stroke-width="1.5"><path d="M120 20 L45 66 M120 20 L95 66 M120 20 L195 66 M45 66 L30 112 M45 66 L60 112 M95 66 L82 112 M95 66 L108 112 M145 66 L132 112 M195 66 L182 112 M195 66 L208 112" /></g>
+      <g stroke="#d3d8de" stroke-width="1.5"><path d="M120 20 L45 66 M120 20 L95 66 M120 20 L195 66 M45 66 L30 112 M45 66 L60 112 M95 66 L82 112 M95 66 L108 112 M145 66 L132 112 M195 66 L182 112 M195 66 L208 112" /></g>
       <g fill="var(--line)"><circle cx="45" cy="66" r="5" /><circle cx="95" cy="66" r="5" /><circle cx="195" cy="66" r="5" /><circle cx="30" cy="112" r="4" /><circle cx="60" cy="112" r="4" /><circle cx="82" cy="112" r="4" /><circle cx="108" cy="112" r="4" /><circle cx="132" cy="112" r="4" /><circle cx="182" cy="112" r="4" /><circle cx="208" cy="112" r="4" /></g>
       <path d="M120 20 L145 66 L158 112" stroke="var(--blue)" stroke-width="2.5" />
       <circle cx="120" cy="20" r="6" fill="var(--blue)" /><circle cx="145" cy="66" r="6" fill="var(--blue)" /><circle cx="158" cy="112" r="6" fill="var(--ink)" />
@@ -40,7 +40,7 @@ const bars = Array.from({ length: 36 }, (_, i) => 18 + Math.round(70 * Math.abs(
       <path d="M30 16 V124 H222" stroke="var(--line)" stroke-width="1.5" />
       <path d="M30 80 H222" stroke="var(--muted)" stroke-width="1" stroke-dasharray="1.5 3" />
       <path d="M32 122 C60 100 80 70 110 52 S170 24 210 18" stroke="var(--ink)" stroke-width="1.5" />
-      <g fill="#cfc8b8">{edits.map(([x, y]) => <circle cx={x} cy={y} r="3" />)}</g>
+      <g fill="#c2c9d2">{edits.map(([x, y]) => <circle cx={x} cy={y} r="3" />)}</g>
       <path d="M148 80 L124 66" stroke="var(--ink)" stroke-width="1.5" />
       <circle cx="124" cy="66" r="5" fill="var(--blue)" />
       <path d="M148 73.5 L150 78 L155 78.3 L151.2 81.4 L152.6 86.2 L148 83.5 L143.4 86.2 L144.8 81.4 L141 78.3 L146 78 Z" fill="var(--ink)" />
@@ -48,9 +48,9 @@ const bars = Array.from({ length: 36 }, (_, i) => 18 + Math.round(70 * Math.abs(
   )}
   {kind === 'mri' && (
     <svg viewBox="0 0 240 140" fill="none" stroke-linejoin="round">
-      <g stroke="var(--blue)" stroke-width="1.5"><rect x="22" y="40" width="60" height="60" fill="#e8eef6" /><path d="M42 40 V100 M62 40 V100 M22 60 H82 M22 80 H82" /></g>
+      <g stroke="var(--blue)" stroke-width="1.5"><rect x="22" y="40" width="60" height="60" fill="#eaeef4" /><path d="M42 40 V100 M62 40 V100 M22 60 H82 M22 80 H82" /></g>
       <path d="M98 70 H128 M122 64 L128 70 L122 76" stroke="var(--muted)" stroke-width="1.5" stroke-linecap="round" />
-      <g stroke="var(--blue)" stroke-width="1.5"><path d="M168 22 H218 L198 42 H148 Z" fill="#f3f6fa" /><path d="M168 46 H218 L198 66 H148 Z" fill="#e8eef6" /><path d="M168 70 H218 L198 90 H148 Z" fill="var(--blue-wash)" stroke="var(--ink)" /><path d="M168 94 H218 L198 114 H148 Z" fill="#e8eef6" /></g>
+      <g stroke="var(--blue)" stroke-width="1.5"><path d="M168 22 H218 L198 42 H148 Z" fill="#f4f6f9" /><path d="M168 46 H218 L198 66 H148 Z" fill="#eaeef4" /><path d="M168 70 H218 L198 90 H148 Z" fill="var(--blue-wash)" stroke="var(--ink)" /><path d="M168 94 H218 L198 114 H148 Z" fill="#eaeef4" /></g>
     </svg>
   )}
 </div>

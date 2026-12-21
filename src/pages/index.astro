@@ -273,7 +273,7 @@ const href = (h: string) => (h.startsWith('http') ? h : base + h);
   .hero { display: flex; flex-wrap: wrap; gap: 64px; align-items: flex-start; padding-top: clamp(24px, 6vh, 64px); padding-bottom: 96px; }
   .intro { flex: 999 1 520px; min-width: 0; }
   h1 { font-family: var(--display); font-weight: 400; font-size: clamp(44px, min(6.4vw, 9.5vh), 76px); line-height: 1.02; letter-spacing: -0.015em; margin: 0; }
-  h1 i { color: var(--coral-ink); }
+  h1 i { color: var(--rose); }
   .lede { font-size: 20px; line-height: 1.55; color: var(--ink-2); margin: 32px 0 0; max-width: 540px; }
   /* the same voice as the lede, one breath later: the intro has three layers (headline, text, contact) */
   .avail { font-size: 20px; line-height: 1.55; color: var(--ink-2); margin: 14px 0 0; max-width: 540px; }
@@ -282,10 +282,10 @@ const href = (h: string) => (h.startsWith('http') ? h : base + h);
   @keyframes hl { to { background-size: 100% 100%; } }
   @media (prefers-reduced-motion: reduce) { .avail mark { animation: none; background-size: 100% 100%; } }
   .ctaslot { margin-top: 28px; }
-  /* a term with evidence in Fig. 0: a dotted underline until it is pointed at, then the sand highlighter
+  /* a term with evidence in Fig. 0: a dotted underline until it is pointed at, then the pale-yellow highlighter
      it shares with its evidence */
   .ev { color: inherit; text-decoration: underline dotted var(--faint); text-decoration-thickness: 1.5px; text-underline-offset: 4px;
-    background: linear-gradient(transparent 55%, #efe3c8 55%, #efe3c8 92%, transparent 92%) 0 0 / 0% 100% no-repeat;
+    background: linear-gradient(transparent 55%, #f8edc0 55%, #f8edc0 92%, transparent 92%) 0 0 / 0% 100% no-repeat;
     transition: background-size 0.45s cubic-bezier(0.2, 0.7, 0.2, 1), text-decoration-color 0.2s; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
   .ev:hover, .ev:global(.on) { color: inherit; text-decoration-color: transparent; background-size: 100% 100%; }
   .ev-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 2; }
@@ -337,15 +337,15 @@ const href = (h: string) => (h.startsWith('http') ? h : base + h);
   .projects { margin-top: 72px; padding-top: 40px; border-top: 1px solid var(--line); }
   .projects > h2 { margin: 0 0 28px; }
   .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; }
-  /* the residual stream: wide screens only, in the left margin, in warm greys */
+  /* the residual stream: wide screens only, in the left margin, in cool greys */
   .stream { position: absolute; left: 0; top: 0; width: 100%; pointer-events: none; overflow: visible; display: none; z-index: 1; }
   .stream:global(.on) { display: block; }
-  .stream :global(.line) { fill: none; stroke: #ddd7cb; stroke-width: 1; }
+  .stream :global(.line) { fill: none; stroke: #d3d8de; stroke-width: 1; }
   .stream :global(.line.read) { stroke: var(--faint); stroke-opacity: 0.55; transition: d 0.9s cubic-bezier(0.3, 0.7, 0.2, 1); }
   .stream :global(.end) { fill: var(--line); transition: fill 0.5s ease; }
   .stream :global(.end.start), .stream :global(.end.read) { fill: var(--faint); }
-  .stream :global(.add circle) { fill: var(--bg); stroke: #d3ccbf; stroke-width: 1; transition: stroke 0.5s ease; }
-  .stream :global(.add .plus) { fill: none; stroke: #d3ccbf; stroke-width: 1; transition: stroke 0.5s ease; }
+  .stream :global(.add circle) { fill: var(--bg); stroke: #c7ced4; stroke-width: 1; transition: stroke 0.5s ease; }
+  .stream :global(.add .plus) { fill: none; stroke: #c7ced4; stroke-width: 1; transition: stroke 0.5s ease; }
   .stream :global(.add .in) { fill: none; stroke: var(--line-soft); stroke-width: 1; transition: stroke 0.5s ease; }
   .stream :global(.add.read circle), .stream :global(.add.read .plus) { stroke: var(--faint); }
   .stream :global(.add.read .in) { stroke: var(--line); }

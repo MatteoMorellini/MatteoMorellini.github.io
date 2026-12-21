@@ -104,16 +104,16 @@
   <svg width="0" height="0" class="defs" aria-hidden="true">
     <defs>
       <marker id="ez-ah" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-        <path d="M0,1 L9,5 L0,9 z" fill="#45413a" />
+        <path d="M0,1 L9,5 L0,9 z" fill="#3c4248" />
       </marker>
       <marker id="ez-ah-c" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-        <path d="M0,1 L9,5 L0,9 z" fill="#e0552f" />
+        <path d="M0,1 L9,5 L0,9 z" fill="#d6726f" />
       </marker>
       <marker id="ez-ah-b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-        <path d="M0,1 L9,5 L0,9 z" fill="#1f4e8c" />
+        <path d="M0,1 L9,5 L0,9 z" fill="#2d4e7b" />
       </marker>
       <marker id="ez-ah-f" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-        <path d="M0,1 L9,5 L0,9 z" fill="#8a857c" />
+        <path d="M0,1 L9,5 L0,9 z" fill="#7f858c" />
       </marker>
     </defs>
   </svg>
@@ -186,9 +186,9 @@
   .ez :global(.cap.ink) { fill: var(--ink-2); }
   .ez :global(.cap.faint) { fill: var(--faint); }
   .ez :global(.cap.blue) { fill: var(--blue); }
-  .ez :global(.cap.coral) { fill: var(--coral-ink); }
+  .ez :global(.cap.rose) { fill: var(--rose-ink); }
   .ez :global(.lbl) { font-family: var(--mono); font-size: 11px; fill: var(--ink); letter-spacing: 0.05em; text-transform: uppercase; }
-  .ez :global(.lbl.coral) { fill: var(--coral-ink); }
+  .ez :global(.lbl.rose) { fill: var(--rose-ink); }
   .ez :global(.m) { font-family: var(--serif); font-size: 16px; fill: var(--ink); font-style: italic; }
   .ez :global(.m.sm) { font-size: 13.5px; }
   .ez :global(.m .sb), .ez :global(.sb) { font-size: 72%; font-style: normal; font-family: var(--mono); }
@@ -196,24 +196,24 @@
   .ez :global(.note) { font-family: var(--serif); font-size: 14px; fill: var(--ink-2); font-style: italic; }
   .ez :global(.arrow) { stroke: var(--ink-2); stroke-width: 1.3; fill: none; marker-end: url(#ez-ah); }
   .ez :global(.arrow.faint) { stroke: var(--faint); stroke-width: 1; marker-end: url(#ez-ah-f); }
-  .ez :global(.arrow.coral) { stroke: var(--coral); stroke-width: 1.6; marker-end: url(#ez-ah-c); }
+  .ez :global(.arrow.rose) { stroke: var(--rose); stroke-width: 1.6; marker-end: url(#ez-ah-c); }
   .ez :global(.arrow.blue) { stroke: var(--blue); stroke-width: 1.6; marker-end: url(#ez-ah-b); }
   .ez :global(.box) { fill: var(--surface); stroke: var(--line); stroke-width: 1.2; }
-  .ez :global(.box.hot) { stroke: var(--coral); }
-  .ez :global(.op) { fill: var(--wash); stroke: #cfc8bb; stroke-width: 1; }
+  .ez :global(.box.hot) { stroke: var(--rose); }
+  .ez :global(.op) { fill: var(--wash); stroke: #c3cad0; stroke-width: 1; }
   .ez :global(.optx) { font-family: var(--mono); font-size: 10px; fill: var(--ink-2); letter-spacing: 0.03em; }
-  .ez :global(.lane) { stroke: #cfc8bb; stroke-width: 1.4; fill: none; }
+  .ez :global(.lane) { stroke: #c3cad0; stroke-width: 1.4; fill: none; }
   .ez :global(.lane.cls) { stroke: var(--ink-2); stroke-width: 1.8; }
   .ez :global(.fade) { stroke-width: 1.4; fill: none; }
   .ez :global(.flow) { stroke-dasharray: 2 10; stroke-linecap: round; animation: ez-flow 1.6s linear infinite; }
   .ez :global(.plus) { fill: var(--surface); stroke: var(--ink-2); stroke-width: 1.2; }
   .ez :global(.plustx) { font-family: var(--mono); font-size: 13px; fill: var(--ink); }
   .ez :global(.brk) { fill: none; stroke: var(--blue-soft); stroke-width: 1.2; }
-  .ez :global(.pulse) { fill: none; stroke: var(--coral); stroke-width: 1.5; animation: ez-pulse 1.8s ease-in-out infinite; pointer-events: none; }
+  .ez :global(.pulse) { fill: none; stroke: var(--rose); stroke-width: 1.5; animation: ez-pulse 1.8s ease-in-out infinite; pointer-events: none; }
   .ez :global(.zt) { cursor: pointer; outline: none; }
   .ez :global(.zt:focus-visible .ring), .ez :global(.zt:focus-visible) { outline: 2px solid var(--blue); outline-offset: 3px; }
   .ez :global(.tipbox) { fill: var(--ink); }
-  .ez :global(.tiptx) { font-family: var(--mono); font-size: 10.5px; fill: #fff; }
+  .ez :global(.tiptx) { font-family: var(--mono); font-size: 10.5px; fill: #ffffff; }
   @keyframes -global-ez-flow { to { stroke-dashoffset: -12; } }
   @keyframes -global-ez-pulse { 0%, 100% { opacity: 0.2; } 50% { opacity: 0.95; } }
 </style>

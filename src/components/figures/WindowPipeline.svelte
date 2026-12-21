@@ -135,9 +135,9 @@
   .cap { margin: 0 0 6px; font-family: var(--mono); font-size: 11px; line-height: 1.4; color: var(--muted); }
   .strip { touch-action: pan-y; cursor: ew-resize; border-radius: 4px; }
   svg { display: block; }
-  .col { fill: #ece7db; }
+  .col { fill: #e2e8ee; }
   .col.empty { fill: none; stroke: var(--line); stroke-width: 1; }
-  .les { fill: #8a857c; }
+  .les { fill: #7f858c; }
   .pred { fill: var(--blue); }
   .win { fill: none; stroke: var(--ink); stroke-width: 1.2; }
   .win.centre { stroke-width: 2; }
@@ -151,11 +151,11 @@
   .tag { margin-top: 6px; color: var(--muted); font-size: 10.5px; } .trained .tag { color: var(--blue); }
   .ar { flex: 1 1 14px; min-width: 12px; max-width: 40px; height: 1px; background: var(--ink-2); position: relative; }
   .ar::after { content: ''; position: absolute; right: 0; top: -3px; border-left: 6px solid var(--ink-2); border-top: 3.5px solid transparent; border-bottom: 3.5px solid transparent; }
-  .plate { fill: #fff; stroke: var(--line); }
+  .plate { fill: #ffffff; stroke: var(--line); }
   .on .plate { stroke: var(--ink); stroke-width: 1.6; }
   .sl { transition: opacity 0.3s; } .ghost { opacity: 0.45; } .ghost .plate { stroke-dasharray: 3 3; }
-  .tissue { fill: #ddd6c7; } .mid { stroke: #c9c1af; fill: none; }
-  .token { fill: #cfc8b8; }
+  .tissue { fill: #d0d8df; } .mid { stroke: #bbc3cb; fill: none; }
+  .token { fill: #c2c9d2; }
 
   .narrow .flow { flex-direction: column; gap: 8px; }
   .narrow .pic { flex: none; } .narrow .box { flex: none; width: 190px; padding: 8px; }

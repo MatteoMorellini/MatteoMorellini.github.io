@@ -28,8 +28,8 @@
   const sg = (v) => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(1);
 </script>
 
-<!-- one vocabulary for all twelve: words are pills, a component is a grey bar (coral when it carries the shortcut),
-     reading is a coral arrow in, writing a blue arrow out; one stroke weight, one arrowhead, no math -->
+<!-- one vocabulary for all twelve: words are pills, a component is a grey bar (rose when it carries the shortcut),
+     reading is a rose arrow in, writing a blue arrow out; one stroke weight, one arrowhead, no math -->
 {#snippet ah(x, y, deg, cls)}<path d="M0 0 L-7 -4 L-7 4 Z" class={cls} transform="translate({x} {y}) rotate({deg})" />{/snippet}
 {#snippet glyph(g)}
   <svg width="64" height="36" aria-hidden="true">
@@ -95,23 +95,23 @@
   .col { position: relative; z-index: 1; border: 0; background: none; padding: 0 2px; display: flex; flex-direction: column; align-items: center; cursor: pointer; border-radius: 8px; }
   .gl { height: 46px; display: flex; align-items: flex-end; transition: opacity 0.2s; }
   .col.on .gl { opacity: 0.4; }
-  .gl :global(.gr) { fill: #cfc8bb; } .gl :global(.co) { fill: var(--coral); } .gl :global(.bl) { fill: var(--blue); }
+  .gl :global(.gr) { fill: #c3cad0; } .gl :global(.co) { fill: var(--rose); } .gl :global(.bl) { fill: var(--blue); }
   .gl :global(.bs) { fill: var(--blue-soft); } .gl :global(.ink) { fill: var(--ink-2); }
-  .gl :global(.hd) { fill: var(--surface); stroke: #cfc8bb; stroke-width: 1.2; }
-  .gl :global(.ln) { stroke: #a39d93; stroke-width: 1.4; fill: none; } .gl :global(.ln.d) { stroke-dasharray: 2 3; }
+  .gl :global(.hd) { fill: var(--surface); stroke: #c3cad0; stroke-width: 1.2; }
+  .gl :global(.ln) { stroke: #999ea4; stroke-width: 1.4; fill: none; } .gl :global(.ln.d) { stroke-dasharray: 2 3; }
   .gl :global(.lc), .gl :global(.lb), .gl :global(.li), .gl :global(.lg) { stroke-width: 2; fill: none; }
-  .gl :global(.lc) { stroke: var(--coral); } .gl :global(.lb) { stroke: var(--blue); } .gl :global(.li) { stroke: var(--ink-2); } .gl :global(.lg) { stroke: #cfc8bb; }
+  .gl :global(.lc) { stroke: var(--rose); } .gl :global(.lb) { stroke: var(--blue); } .gl :global(.li) { stroke: var(--ink-2); } .gl :global(.lg) { stroke: #c3cad0; }
   .gl :global(.lbs) { stroke: var(--blue-soft); stroke-width: 1.4; fill: none; }
   .nm { height: 54px; padding-top: 6px; box-sizing: border-box; font-family: var(--serif); font-size: 13.5px; line-height: 1.2; color: var(--ink-2); text-align: center; }
   .drop { position: relative; display: block; width: 100%; height: calc(var(--s) * 25.5 + 20px); }
-  .drop i { position: absolute; top: 0; left: 50%; width: 14px; margin-left: -7px; height: calc(var(--v) * var(--s)); background: #cfc8b8; border-radius: 0 0 4px 4px; transition: background 0.25s; }
+  .drop i { position: absolute; top: 0; left: 50%; width: 14px; margin-left: -7px; height: calc(var(--v) * var(--s)); background: #c2c9d2; border-radius: 0 0 4px 4px; transition: background 0.25s; }
   .drop em { position: absolute; left: 50%; transform: translateX(-50%); padding: 0 4px; background: var(--bg); top: calc(var(--v) * var(--s) + 4px); font-style: normal; font-family: var(--mono); font-size: 11px; color: var(--muted); }
-  .col.on .nm { color: var(--ink); text-decoration: line-through; text-decoration-color: var(--coral); text-decoration-thickness: 1.5px; }
-  .col.on .drop i { background: var(--coral); }
-  .col.on .drop em { color: var(--coral-ink); font-weight: 500; }
+  .col.on .nm { color: var(--ink); text-decoration: line-through; text-decoration-color: var(--rose); text-decoration-thickness: 1.5px; }
+  .col.on .drop i { background: var(--rose); }
+  .col.on .drop em { color: var(--rose-ink); font-weight: 500; }
   .col:hover .nm { color: var(--ink); }
   .ref { position: absolute; left: 96px; right: 0; top: var(--top); border-top: 1.6px solid var(--blue); pointer-events: none; }
-  .ref.un { top: calc(var(--top) + var(--v) * var(--s)); border-top: 1.2px dashed #a39d93; }
+  .ref.un { top: calc(var(--top) + var(--v) * var(--s)); border-top: 1.2px dashed #999ea4; }
   .ref span { position: absolute; right: calc(100% + 10px); top: -8px; width: 86px; font-family: var(--mono); font-size: 10.5px; line-height: 1.4; color: var(--muted); }
   .ref.full span { color: var(--blue); } .ref b { display: block; font-weight: 500; }
 
@@ -122,7 +122,7 @@
   dl { margin: 0; display: flex; gap: 28px; flex: none; }
   dt { font-family: var(--mono); font-size: 10.5px; color: var(--muted); }
   dd { margin: 3px 0 0; font-family: var(--mono); font-size: 15px; line-height: 1.2; color: var(--ink); }
-  dd span { font-family: var(--mono); font-size: 11px; color: var(--coral-ink); } dd span.up { color: var(--blue); }
+  dd span { font-family: var(--mono); font-size: 11px; color: var(--rose-ink); } dd span.up { color: var(--blue); }
 
   /* on a phone the pieces are read down the page and their bars grow to the right */
   @container (max-width: 859px) {

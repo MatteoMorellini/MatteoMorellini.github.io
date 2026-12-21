@@ -67,9 +67,9 @@
   svg { display: block; touch-action: pan-y; cursor: ew-resize; }
   text { font-family: var(--mono); font-size: 10.5px; fill: var(--muted); } text.on { fill: var(--blue); font-weight: 500; }
   .grid { stroke: var(--line-soft); } .chance { stroke: var(--line); stroke-dasharray: 2 4; }
-  .other { fill: none; stroke: #cfc8b8; stroke-width: 1.3; }
+  .other { fill: none; stroke: #c2c9d2; stroke-width: 1.3; }
   .cur { fill: none; stroke: var(--blue); stroke-width: 2.2; }
   .cut { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 3 3; }
-  .dot { fill: var(--ink); stroke: #fff; stroke-width: 2; }
+  .dot { fill: var(--ink); stroke: #ffffff; stroke-width: 2; }
   .read { margin: 12px 0 0; font-size: 12px; } .read b { font-weight: 500; color: var(--ink); }
 </style>

@@ -51,7 +51,7 @@ For each frame we keep the strongest frequency in each of **six bands**. We pair
 
 Move the noise slider. Changing either peak can break a hash.
 
-<Figure n={1} caption="This synthetic spectrogram illustrates peak picking. Dashed lines separate the bands. <span style='color:var(--blue)'>Blue</span> dots are unchanged peaks, hollow circles mark lost peaks and <span style='color:var(--coral-ink)'>coral</span> dots show peaks that appear after adding noise. Hover over a peak to see its hashes. The demo skips quiet bands and simplifies pairing.">
+<Figure n={1} caption="This synthetic spectrogram illustrates peak picking. Dashed lines separate the bands. <span style='color:var(--blue)'>Blue</span> dots are unchanged peaks, hollow circles mark lost peaks and <span style='color:var(--rose-ink)'>rose</span> dots show peaks that appear after adding noise. Hover over a peak to see its hashes. The demo skips quiet bands and simplifies pairing.">
   <ConstellationToy client:visible />
 </Figure>
 
@@ -63,7 +63,7 @@ We took short clips from our reference collection and asked each recogniser to i
 
 With reverb and noise at 5 dB, GraFP matched the exact track on **487 of 500 queries (97.4%)**. Some tracks share audio, such as a song and its remix. A manual review of shared audio added three correct matches. That brought GraFP to **490 of 500 (98.0%)**. The hand-built recogniser scored **402 of 500 (80.4%)** under both rules.
 
-<Figure n={2} caption="Each dot represents one query. <span style='color:var(--coral-ink)'>Coral</span> marks a miss. Counts include matches to shared audio, as in Table 3 of the report. Dot positions are illustrative. The song titles show actual errors involving different artists. Query times come from the benchmark logs and exclude audio loading.">
+<Figure n={2} caption="Each dot represents one query. <span style='color:var(--rose-ink)'>Rose</span> marks a miss. Counts include matches to shared audio, as in Table 3 of the report. Dot positions are illustrative. The song titles show actual errors involving different artists. Query times come from the benchmark logs and exclude audio loading.">
   <ConditionExplorer client:visible />
 </Figure>
 
@@ -73,7 +73,7 @@ After adjustment, the hand-built recogniser identified every clean clip. <mark>G
 
 In the hand-built recogniser, common hashes can match **thousands of positions** in the index. To limit the search, we split the clip into time intervals and **favour hashes with fewer matches** in each interval.
 
-<Figure n={3} caption="<i>Confidence and query time for ten clean 10-second clips.</i> <span style='color:var(--blue)'>Blue</span> points use a limited sample. <span style='color:var(--coral-ink)'>Coral</span> uses every hash. The entropy-based confidence score reaches 1 when one song gets all the votes. Times exclude audio loading (Table 6 of the report).">
+<Figure n={3} caption="<i>Confidence and query time for ten clean 10-second clips.</i> <span style='color:var(--blue)'>Blue</span> points use a limited sample. <span style='color:var(--rose-ink)'>Rose</span> uses every hash. The entropy-based confidence score reaches 1 when one song gets all the votes. Times exclude audio loading (Table 6 of the report).">
   <HashBudget client:visible />
 </Figure>
 
