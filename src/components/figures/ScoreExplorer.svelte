@@ -9,7 +9,7 @@
   // sharpness, the strengths, the population of scores and the edit budget.
 
   const TAU = 14; // gate sharpness for this 2-D sketch
-  const FLOOR = { read: 0.1, write: 0.1 };
+  const FLOOR = { read: 0.14, write: 0.14 }; // above .14, 'Writes elsewhere' would enter the top 5%
   const READ_ATOMS = [
     { t: 'swimming', a: -16, k: 'attr' }, { t: 'flooded', a: -6, k: 'attr' }, { t: 'sea', a: 5, k: 'attr' }, { t: 'lake', a: 15, k: 'attr' },
     { t: 'hedge', a: 166, k: 'attr' }, { t: 'ivy', a: 176, k: 'attr' }, { t: 'trees', a: 186, k: 'attr' }, { t: 'shrubs', a: 196, k: 'attr' },
@@ -115,13 +115,16 @@
   const fS = (v) => (v >= 0.01 ? v.toFixed(2) : v.toExponential(0).replace('e-', ' × 10⁻').replace(/⁻(\d+)/, (m, d) => '⁻' + [...d].map((c) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[c]).join('')));
   const HX = (v) => ((Math.log10(Math.max(v, 1e-6)) - LMIN) / (LMAX - LMIN)) * (HW - 16) + 8;
   const ang = (a) => ((Math.round(a) % 360) + 360) % 360;
-  const SUM = {
-    short: 'The component reads the attribute and pushes the decision towards one class. Both directions align closely with attribute words.',
-    cls: 'Both directions align with class names. Editing this component could remove useful evidence about the bird.',
-    clsOff: 'With gates off, strength and both alignments still count. This component carries class evidence. Removing the gates cost 9.6 points of worst-group accuracy in the paper (Table 3).',
-    off: 'It reads the attribute but writes away from the class decision: the write alignment falls to its floor and the score with it.',
-    weak: 'Its directions are right, but it barely moves the embedding: strength γ keeps it low.',
-  };
+  // the five factors of the product, in the paper's order; a gate that is off counts as 1
+  const FACT = $derived([
+    { v: gamma, n: 'strength' },
+    { v: aR, n: 'read alignment' },
+    { v: gates ? R.g : 1, n: 'read gate', off: !gates },
+    { v: aW, n: 'write alignment' },
+    { v: gates ? Wg.g : 1, n: 'write gate', off: !gates },
+  ]);
+  const weak = $derived(FACT.reduce((m, f, i) => (f.v < FACT[m].v ? i : m), 0));
+  const big = $derived(S >= 0.01 ? { m: S.toFixed(2), e: '' } : (([m, e]) => ({ m, e: '−' + -e }))(S.toExponential(0).split('e')));
 </script>
 
 {#snippet compass(kind)}
@@ -148,9 +151,13 @@
       <line x1={px(180, CR + 8)} y1={py(180, CR + 8)} x2={px(0, CR + 8)} y2={py(0, CR + 8)} class="axis" class:cls={!read} />
       <line x1={CS / 2} y1={CS / 2} x2={px(0, CR + 8)} y2={py(0, CR + 8)} class="ref" class:cls={!read} marker-end={read ? 'url(#se-ah-c)' : 'url(#se-ah-b)'} />
       <!-- the floor: weaker components tie at the mean image's value -->
-      <line x1={CS / 2 - fl * L} x2={CS / 2 + fl * L} y1={CS / 2} y2={CS / 2} class="floor" />
+      {#if al === fl}
+        <line x1={CS / 2 - fl * L} x2={CS / 2 + fl * L} y1={CS / 2} y2={CS / 2} class="floor" />
+        <text x={CS / 2} y={Math.sin(rad(a)) >= 0 ? CS / 2 + 36 : CS / 2 - 16} class="fll" text-anchor="middle">floor</text>
+      {/if}
       <!-- the alignment: the projection on the axis -->
-      <line x1={CS / 2} y1={CS / 2} x2={CS / 2 + (Math.abs(proj) < fl * L ? Math.sign(proj || 1) * fl * L : proj)} y2={CS / 2} class="alg" />
+      <!-- the alignment as it counts: within the floor it stays at the floor's length -->
+      <line x1={CS / 2} y1={CS / 2} x2={CS / 2 + (Math.abs(proj) < fl * L ? (proj < 0 ? -1 : 1) * fl * L : proj)} y2={CS / 2} class="alg" />
       <line x1={px(a, L)} y1={py(a, L)} x2={CS / 2 + proj} y2={CS / 2} class="drop" />
       <!-- atoms: dot size follows each atom's share of the softmax -->
       {#each atoms as e, i}
@@ -162,40 +169,20 @@
         </g>
       {/each}
       <!-- the component's direction -->
-      <line x1={CS / 2} y1={CS / 2} x2={px(a, L)} y2={py(a, L)} class="vec" marker-end="url(#se-ah)" />
+      <line x1={CS / 2} y1={CS / 2} x2={px(a, L - 4)} y2={py(a, L - 4)} class="vec" />
       <g class="knob" role="slider" tabindex="0" aria-label="{read ? 'Read' : 'Write'} direction angle" aria-valuemin="0" aria-valuemax="359" aria-valuenow={ang(a)} aria-valuetext="{ang(a)} degrees"
         onkeydown={keyer(() => a, (v) => (read ? (ra = v) : (wa = v)))}>
-        <circle cx={px(a, L)} cy={py(a, L)} r="14" fill="transparent" />
-        <circle cx={px(a, L)} cy={py(a, L)} r="6.5" class="k" />
+        <circle cx={px(a, L)} cy={py(a, L)} r="16" fill="transparent" />
+        <path d="M9 0 L-6 -7 L-2.5 0 L-6 7 z" class="k" transform="translate({px(a, L)} {py(a, L)}) rotate({-a})" />
       </g>
       <text x={CS / 2 + CR * 0.62} y={CS / 2 + 18} class="rl" class:cls={!read} text-anchor="middle">{read ? 'd' : 'd'}<tspan class="sb" dy="3">{read ? 'spur' : 'cls'}</tspan></text>
     </svg>
-    <div class="cf num">
-      <span><i>α</i><span class="ss"><sup>{read ? 'read' : 'write'}</sup><sub>c</sub></span> = <b>{f2(al)}</b>{al === fl ? ' (floor)' : ''}</span>
-      <span><i>g</i>({read ? 'r' : 'w'}<sub>c</sub>) = <b>{gates ? f2(read ? R.g : Wg.g) : 'off'}</b></span>
-    </div>
-  </div>
-{/snippet}
-
-{#snippet term(sym, name, v, kind)}
-  <div class="trow">
-    <span class="tsym">{@html sym}</span>
-    <span class="tname">{name}</span>
-    <span class="tbar" class:gate={kind === 'gate'} class:off={kind === 'gate' && !gates}>
-      {#if kind === 'gate'}
-        <span class="ga" style:width="{(gates ? v : 1) * 100}%"></span><span class="gc" style:width="{(gates ? 1 - v : 0) * 100}%"></span>
-      {:else}
-        <span class="fill" style:width="{v * 100}%"></span>
-      {/if}
-    </span>
-    <span class="tval num">{kind === 'gate' && !gates ? '1 (off)' : f2(v)}</span>
   </div>
 {/snippet}
 
 <div class="se" bind:clientWidth={w}>
   <svg width="0" height="0" class="defs" aria-hidden="true">
     <defs>
-      <marker id="se-ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#1a1916" /></marker>
       <marker id="se-ah-c" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#e0552f" /></marker>
       <marker id="se-ah-b" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#1f4e8c" /></marker>
     </defs>
@@ -206,7 +193,10 @@
       <span class="label">Try</span>
       {#each PRESETS as p}<button aria-pressed={preset === p.key} onclick={() => apply(p)}>{p.label}</button>{/each}
     </div>
-    <label class="gt"><input type="checkbox" bind:checked={gates} /> semantic gates</label>
+    <div class="gts">
+      <label class="gt"><input type="checkbox" bind:checked={gates} /> semantic gates</label>
+      <span class="keyl">a gate is the share of <span class="sw a"></span>attribute words against <span class="sw c"></span>class names</span>
+    </div>
   </div>
 
   {#if w > 0}
@@ -214,24 +204,29 @@
       {@render compass('read')}
       {@render compass('write')}
       <div class="score">
-        <div class="trow head"><span class="label">Score of this component</span></div>
-        <div class="trow">
-          <span class="tsym"><i>γ</i><sub>c</sub></span>
-          <span class="tname">strength</span>
-          <input class="gsl" type="range" min="0.02" max="1" step="0.01" bind:value={gamma} aria-label="Strength γ" />
-          <span class="tval num">{f2(gamma)}</span>
+        <div class="hd"><span class="label">Score of this component</span><span class="eqn">five factors, multiplied</span></div>
+        <!-- one column of numbers: strength (set here), the four factors the circles set, and their product;
+             the weakest factor is marked when it holds the score down -->
+        <div class="rc" role="group" aria-label="Score: {FACT.map((f) => f2(f.v)).join(' times ')} equals {fS(S)}">
+          {#each FACT as f, i}
+            <span class="op">{i ? '×' : ''}</span>
+            <span class="rn">{f.n}</span>
+            <span class="mid">
+              {#if i === 0}
+                <input class="gsl" type="range" min="0.02" max="1" step="0.01" bind:value={gamma} aria-label="Strength" />
+              {:else}
+                <span class="ld"></span>
+              {/if}
+              <!-- on the slider's row the note keeps its space, so the track never jumps under a drag -->
+              {#if i === 0 || (i === weak && f.v < 0.5)}<span class="wk" class:hid={!(i === weak && f.v < 0.5)}>weakest</span>{/if}
+            </span>
+            <span class="rv num" class:low={i === weak && f.v < 0.5} class:off={f.off}>{f.off ? 'off' : f2(f.v)}</span>
+          {/each}
+          <span class="rule"></span>
+          <span class="op">=</span>
+          <span class="rn tot">score</span>
+          <span class="big num" class:rm={removed}>{big.m}{#if big.e}<span class="x">×</span>10<sup>{big.e}</sup>{/if}</span>
         </div>
-        {@render term('<i>α</i><span class="ss"><sup>read</sup><sub>c</sub></span>', 'read alignment', aR, 'a')}
-        {@render term('<i>g</i>(<i>r</i><sub>c</sub>)', 'read gate', R.g, 'gate')}
-        {@render term('<i>α</i><span class="ss"><sup>write</sup><sub>c</sub></span>', 'write alignment', aW, 'a')}
-        {@render term('<i>g</i>(<i>w</i><sub>c</sub>)', 'write gate', Wg.g, 'gate')}
-        <div class="trow total">
-          <span class="tsym"><i>S</i><sub>c</sub></span>
-          <span class="tname">product</span>
-          <span class="tbar"><span class="fill s" class:rm={removed} style:width="{Math.min(1, S / 0.7) * 100}%"></span></span>
-          <span class="tval num">{fS(S)}</span>
-        </div>
-        <p class="keyl"><span class="sw a"></span>attribute words <span class="sw c"></span>class names: a gate is the attribute share</p>
 
         <div class="rank">
           <svg width={narrow ? w : HW} height="74" role="img" aria-label="{higher} of 4,096 simulated components score higher.">
@@ -247,13 +242,12 @@
             </g>
             <text x="8" y="72" class="cap">≤ 10⁻⁶</text>
             <text x={HW - 8} y="72" class="cap" text-anchor="end">1</text>
-            <text x={HW / 2} y="72" class="cap" text-anchor="middle">S<tspan class="sb" dy="2">c</tspan><tspan dy="-2">, log scale</tspan></text>
+            <text x={HW / 2} y="72" class="cap" text-anchor="middle">score, log scale</text>
           </svg>
           <p class="verdict" aria-live="polite"><b class:rm={removed}>{removed ? 'Removed' : 'Kept'}</b> · <span class="num">{higher.toLocaleString('en-GB')}</span> of 4,096 comparison components score higher.</p>
         </div>
       </div>
     </div>
-    <p class="sum">{preset ? SUM[preset === 'cls' && !gates ? 'clsOff' : preset] : gates ? 'Drag either arrow or use the arrow keys on its handle. Stronger alignment with attribute words increases the gate value.' : 'With gates off, drag either direction or use the arrow keys to change its alignment.'}</p>
   {/if}
 </div>
 
@@ -275,7 +269,7 @@
   .ch { display: flex; flex-direction: column; align-items: center; gap: 2px; }
   .ch .label { font-size: 10.5px; color: var(--ink); }
   .eqn { font-size: 15px; color: var(--ink-2); }
-  .eqn sub, .cf sub, .tsym :global(sub) { font-size: 70%; }
+  .eqn sub { font-size: 70%; }
   .cmp svg { display: block; overflow: visible; touch-action: none; cursor: crosshair; }
   .ring { fill: var(--bg); stroke: var(--line); stroke-width: 1.2; }
   .axis { stroke: var(--coral); stroke-dasharray: 2 4; stroke-opacity: 0.6; }
@@ -285,7 +279,8 @@
   .rl { font-family: var(--serif); font-style: italic; font-size: 15px; fill: var(--coral-ink); }
   .rl.cls { fill: var(--blue); }
   .rl .sb { font-family: var(--mono); font-style: normal; font-size: 10px; }
-  .floor { stroke: #cfc8bb; stroke-width: 7; stroke-linecap: round; }
+  .floor { stroke: #cfc8bb; stroke-width: 9; stroke-linecap: round; }
+  .fll { font-family: var(--mono); font-size: 12.5px; fill: var(--ink-2); }
   .alg { stroke: var(--ink); stroke-width: 4; stroke-linecap: round; opacity: 0.8; }
   .drop { stroke: var(--ink-2); stroke-dasharray: 2 2.5; stroke-width: 1; }
   .atom circle { transition: r 0.15s; }
@@ -297,32 +292,37 @@
   .atom.dim { opacity: 0.35 !important; }
   .vec { stroke: var(--ink); stroke-width: 2.4; }
   .knob { cursor: grab; outline: none; }
-  .knob .k { fill: var(--ink); stroke: var(--surface); stroke-width: 2; }
-  .knob:focus-visible .k { stroke: var(--blue); stroke-width: 3; }
-  .cf { display: flex; gap: 16px; font-size: 14.5px; color: var(--ink-2); margin-top: 2px; }
-  .cf b { font-weight: 600; color: var(--ink); font-family: var(--mono); font-size: 13px; }
-  .score { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 7px; padding-top: 4px; }
-  .trow { display: grid; grid-template-columns: 54px 112px minmax(0, 1fr) 62px; align-items: center; gap: 10px; }
-  .trow.head { display: block; margin-bottom: 4px; }
-  .trow.head .label { font-size: 10.5px; color: var(--ink); }
-  .tsym { font-family: var(--serif); font-size: 17px; color: var(--ink); }
-  .tname { font-family: var(--mono); font-size: 10.5px; color: var(--muted); }
-  .tbar { position: relative; height: 10px; border-radius: 5px; background: var(--line-soft); display: flex; overflow: hidden; }
-  .fill { display: block; height: 100%; background: var(--ink-2); border-radius: 5px; transition: width 0.3s cubic-bezier(0.3, 0.7, 0.2, 1); }
-  .fill.s { background: var(--ink); }
-  .fill.s.rm { background: var(--blue); }
-  .ga { display: block; height: 100%; background: var(--coral); transition: width 0.3s; }
-  .gc { display: block; height: 100%; background: var(--blue-soft); transition: width 0.3s; }
-  .tbar.off .ga { background: #cfc8bb; }
-  .tval { font-family: var(--mono); font-size: 12.5px; color: var(--ink); text-align: right; }
-  .gsl { accent-color: var(--ink); min-height: 28px; width: 100%; margin: 0; }
-  .total { border-top: 1px solid var(--line); padding-top: 9px; margin-top: 2px; }
-  .total .tval { font-weight: 600; }
-  .keyl { margin: 0; font-family: var(--mono); font-size: 10px; color: var(--muted); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .knob .k { fill: var(--ink); stroke: var(--ink); stroke-width: 1.2; stroke-linejoin: round; transition: transform 0.06s; }
+  .knob:hover .k { fill: var(--ink-2); }
+  .knob:focus-visible .k { stroke: var(--blue); stroke-width: 3; paint-order: stroke; }
+  .score { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+  .hd { display: flex; flex-direction: column; gap: 2px; }
+  .hd .label { font-size: 10.5px; color: var(--ink); }
+  .rc { display: grid; grid-template-columns: 12px max-content minmax(0, 1fr) 44px; column-gap: 12px; row-gap: 3px; align-items: center; }
+  .rc .op { font-family: var(--serif); font-size: 15px; color: var(--faint); text-align: center; }
+  .rn { font-size: 15.5px; color: var(--ink-2); line-height: 1.5; }
+  .mid { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .ld { flex: 1; border-bottom: 1px dotted var(--line); margin-top: 6px; }
+  .wk { font-family: var(--mono); font-size: 10px; color: var(--muted); white-space: nowrap; }
+  .wk.hid { visibility: hidden; }
+  .rv { font-family: var(--mono); font-size: 13.5px; color: var(--ink); text-align: right; justify-self: end; padding: 0 2px; }
+  .rv.low { font-weight: 600; background: linear-gradient(transparent 50%, #efe3c8 50%, #efe3c8 95%, transparent 95%); }
+  .rv.off { color: var(--muted); }
+  .rule { grid-column: 1 / -1; height: 1px; background: var(--line); margin: 5px 0 1px; }
+  .rn.tot { color: var(--ink); }
+  /* the result: the one large number in the figure, ending on the same edge as the factors */
+  .big { grid-column: 3 / -1; justify-self: end; font-family: var(--display); font-size: 44px; line-height: 1; color: var(--ink); transition: color 0.2s; }
+  .big.rm { color: var(--blue); }
+  .big .x { font-size: 28px; margin: 0 0.12em; vertical-align: 0.08em; }
+  .big sup { font-size: 21px; vertical-align: 0.85em; line-height: 0; margin-left: 0.04em; }
+  .gts { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
+  .gsl { accent-color: var(--ink); min-height: 28px; flex: 1; min-width: 0; width: 100%; margin: 0; }
+  .keyl { margin: 0; font-family: var(--mono); font-size: 10px; line-height: 1.6; color: var(--muted); }
+  .keyl .sw { vertical-align: -1px; margin: 0 4px 0 2px; }
   .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; }
   .sw.a { background: var(--coral); }
-  .sw.c { background: var(--blue-soft); margin-left: 8px; }
-  .rank { margin-top: 10px; }
+  .sw.c { background: var(--blue-soft); }
+  .rank { margin-top: 4px; }
   .rank svg { display: block; overflow: visible; }
   .hb { fill: #d6d0c4; }
   .hb.top { fill: #9f998e; }
@@ -336,11 +336,9 @@
   .verdict { margin: 6px 0 0; font-size: 15px; color: var(--ink-2); line-height: 1.4; }
   .verdict b { font-weight: 600; color: var(--ink); }
   .verdict b.rm { color: var(--blue); }
-  .sum { margin: 16px 0 0; font-size: 15.5px; line-height: 1.5; color: var(--ink-2); font-style: italic; min-height: 3em; max-width: 820px; }
   @media (max-width: 760px) {
     .main { flex-direction: column; align-items: center; gap: 18px; }
     .score { width: 100%; }
-    .trow { grid-template-columns: 44px 92px minmax(0, 1fr) 50px; gap: 8px; }
     .chips button { padding: 6px 11px; min-height: 36px; font-size: 13.5px; }
   }
 </style>
