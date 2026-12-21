@@ -150,7 +150,7 @@
       <g data-in="0.5" data-fx="right" data-d="0.18">
       <rect x={G.x0 - 18} y={G.oy - 70} width={sqx + sq - G.x0 + 36} height={G.L + 132} rx="12" class="ovbox" />
       <text x={G.x0 + 4} y={G.oy - 50} class="lbl">OV circuit · what to write</text>
-      <text x={G.x0 + 4} y={G.oy - 32} class="cap">z̄(x) = Σ<tspan class="sb" dy="2">j</tspan><tspan dy="-2">&nbsp;a</tspan><tspan class="sb" dy="2">j</tspan><tspan dy="-2">&nbsp;LN(x</tspan><tspan class="sb" dy="2">j</tspan><tspan dy="-2">): the tokens it attends to, mixed</tspan></text>
+      <text x={G.x0 + 4} y={G.oy - 32} class="cap">z̄(x): the tokens head 11 reads, mixed by attention</text>
       </g>
             <!-- the attended tokens, mixed into z̄ -->
       <g data-in="0.66" data-fx="right" data-d="0.16">
@@ -159,6 +159,8 @@
           class="mix" class:on={hover && hover[0] === i && hover[1] === j} style:stroke-width={0.4 + (a / AMAX) * 2.4} style:stroke-opacity={0.15 + (a / AMAX) * 0.55} />
       {/each}
       <path d="M{zx - 14} {G.oy + G.L / 2} H{zx - 2}" class="arrow coral" />
+      <!-- the mix, named once, where it happens: each token in proportion to its weight -->
+      <text x={G.x0 - 26} y={G.oy + G.L / 2 + 24} class="m sm" text-anchor="end">Σ<tspan class="sb" dy="3">j</tspan><tspan dy="-3">&nbsp;a</tspan><tspan class="sb" dy="3">j</tspan><tspan dy="-3">&nbsp;LN(x</tspan><tspan class="sb" dy="3">j</tspan><tspan dy="-3">)</tspan></text>
       </g>
       {@render chain()}
     </svg>
@@ -193,20 +195,24 @@
     <rect x={x0 + 110} y={y0 + 64} width="70" height="12" class="matr" />
     <text x={x0 + 145} y={y0 + 92} class="m sm" text-anchor="middle">W<tspan class="sb" dy="3">K</tspan></text>
     <text x={x0 + 188} y={y0 + 74} class="m sm">k<tspan class="sb" dy="3">j</tspan></text>
-    <path d="M{x0 + 204} {y0 + 30} L{x0 + 236} {y0 + 48}" class="arrow faint" />
-    <path d="M{x0 + 204} {y0 + 70} L{x0 + 236} {y0 + 54}" class="arrow faint" />
-    <rect x={x0 + 240} y={y0 + 36} width="206" height="30" rx="6" class="op" />
-    <text x={x0 + 343} y={y0 + 56} class="m sm" text-anchor="middle">a<tspan class="sb" dy="3">j</tspan><tspan dy="-3">&nbsp;= softmax</tspan><tspan class="sb" dy="3">j</tspan><tspan dy="-3">(q</tspan><tspan class="up" dy="-6">⊤</tspan><tspan dy="6">k</tspan><tspan class="sb" dy="3">j</tspan><tspan dy="-3">&nbsp;/ √64)</tspan></text>
+    <path d="M{x0 + 204} {y0 + 30} L{x0 + 236} {y0 + 47}" class="arrow faint" />
+    <path d="M{x0 + 204} {y0 + 70} L{x0 + 236} {y0 + 55}" class="arrow faint" />
+    <!-- two short steps instead of one dense line: how well each token matches, then weights that sum to 1 -->
+    <rect x={x0 + 240} y={y0 + 24} width="222" height="54" rx="6" class="op" />
+    <text x={x0 + 262} y={y0 + 46} class="m sm">s<tspan class="sb" dy="3">j</tspan><tspan dy="-3">&nbsp;= q · k</tspan><tspan class="sb" dy="3">j</tspan><tspan dy="-3">&nbsp;/ √64</tspan></text>
+    <text x={x0 + 262} y={y0 + 68} class="m sm">a = softmax(s)</text>
+    <text x={x0 + 392} y={y0 + 45} class="cap faint">match</text>
+    <text x={x0 + 392} y={y0 + 67} class="cap faint">sums to 1</text>
     <text x={x0 + 110} y={y0 + 58} class="cap faint">64 × 1024 each</text>
     </g>
-    <path d="M{x0 + 343} {y0 + 66} V{y0 + 122} H{G.ix + G.img + 7}" class="arrow" data-in="0.64" data-fx="left" />
-    <text x={x0 + 349} y={y0 + 119} class="cap" data-in="0.68">a<tspan class="sb" dy="2">j</tspan><tspan dy="-2">: weights over the 257 tokens</tspan></text>
+    <path d="M{x0 + 343} {y0 + 78} V{y0 + 122} H{G.ix + G.img + 7}" class="arrow" data-in="0.64" data-fx="left" />
+    <text x={x0 + 349} y={y0 + 119} class="cap" data-in="0.68">a: one weight per token, drawn on the photo</text>
   {:else}
     <g data-in="0.54" data-fx="right" data-d="0.2">
     <rect x="18" y={y0 - 4} width={w - 24} height="84" rx="10" class="qkbox" />
     <text x="28" y={y0 + 14} class="lbl">QK · where to look</text>
     <text x="28" y={y0 + 36} class="m sm">q = W<tspan class="sb" dy="3">Q</tspan><tspan dy="-3">&nbsp;LN(x</tspan><tspan class="sb" dy="3">CLS</tspan><tspan dy="-3">),  k</tspan><tspan class="sb" dy="3">j</tspan><tspan dy="-3">&nbsp;= W</tspan><tspan class="sb" dy="3">K</tspan><tspan dy="-3">&nbsp;LN(x</tspan><tspan class="sb" dy="3">j</tspan><tspan dy="-3">)</tspan></text>
-    <text x="28" y={y0 + 60} class="m sm">a<tspan class="sb" dy="3">j</tspan><tspan dy="-3">&nbsp;= softmax</tspan><tspan class="sb" dy="3">j</tspan><tspan dy="-3">(q</tspan><tspan class="up" dy="-6">⊤</tspan><tspan dy="6">k</tspan><tspan class="sb" dy="3">j</tspan><tspan dy="-3">&nbsp;/ √64)</tspan></text>
+    <text x="28" y={y0 + 60} class="m sm">s<tspan class="sb" dy="3">j</tspan><tspan dy="-3">&nbsp;= q · k</tspan><tspan class="sb" dy="3">j</tspan><tspan dy="-3">&nbsp;/ √64,  a = softmax(s)</tspan></text>
     </g>
   {/if}
 {/snippet}
