@@ -39,14 +39,25 @@
   onMount(() => {
     reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     touch = matchMedia('(hover: none)').matches;
-    // the first time the figure is in view, the lens shows itself once
+    // the demo waits for the figure to be in view and the reader to be still; leaving the view stops it unseen
+    let inView = false, idle;
+    const arm = () => { clearTimeout(idle); if (demo === 'wait' && inView && !reduce) idle = setTimeout(() => { if (demo === 'wait' && inView && !lensOn) play(); }, IDLE); };
     const io = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return;
-      io.disconnect();
-      timers.push(setTimeout(tour, 1400));
+      inView = e.isIntersecting;
+      if (!inView && demo === 'play') dstop(true);
+      arm();
     }, { threshold: 0.6 });
     io.observe(fig);
-    return () => { io.disconnect(); clear(); stopTour(); };
+    const still = () => arm(); // before it plays, any movement restarts the wait
+    const act = () => (demo === 'play' ? dstop(false) : arm()); // a click or a key stops it for good
+    const opts = { passive: true };
+    ['pointermove', 'wheel', 'scroll', 'touchstart'].forEach((t) => addEventListener(t, still, opts));
+    ['pointerdown', 'keydown'].forEach((t) => addEventListener(t, act, opts));
+    return () => {
+      io.disconnect(); clearTimeout(idle); dstop(false); clear(); stopTour();
+      ['pointermove', 'wheel', 'scroll', 'touchstart'].forEach((t) => removeEventListener(t, still, opts));
+      ['pointerdown', 'keydown'].forEach((t) => removeEventListener(t, act, opts));
+    };
   });
 
   const E = $derived(EXAMPLES[ex]);
@@ -121,6 +132,26 @@
       timers.push(setTimeout(() => (cut[i] = true), ((cx(i) - bx0) / (bx1 - bx0)) * SWEEP)));
     timers.push(setTimeout(() => (scanning = busy = false), SWEEP + 150));
   }
+  // ---- the demo: once a visit, if the reader leaves the page alone with the figure in view, the figure tells its own
+  // story: the lens tours the water, the button is pressed, the search sweeps the last layers and resets the four
+  // components, the bird is called right, and after a pause the figure returns to rest. A hover over the figure, a
+  // click or a key stops it for good (what it has done stays, so nothing jumps); never with reduced motion
+  const IDLE = 3000;
+  let demo = 'wait', dtimers = [], cue = $state(false);
+  function play() {
+    if (!E.tour) { demo = 'done'; return; }
+    demo = 'play';
+    tour();
+    const at = (ms, f) => dtimers.push(setTimeout(f, ms));
+    at(3800, () => (cue = true)); // the button lights as if pressed
+    at(4400, () => { cue = false; edit(); });
+    at(4400 + SWEEP + 3400, () => { demo = 'done'; cut = cut.map(() => false); });
+  }
+  function dstop(reset) {
+    dtimers.forEach(clearTimeout); dtimers = []; cue = false;
+    if (demo === 'play' && reset) { clear(); stopTour(); lensOn = peek = false; cut = cut.map(() => false); }
+    demo = 'done';
+  }
   function next() { clear(); stopTour(); cut = cut.map(() => false); hover = null; lensOn = peek = false; ex = (ex + 1) % EXAMPLES.length; }
 
   // ---- geometry, in CSS pixels
@@ -140,7 +171,7 @@
   const wire = (i) => `M${cx(i)} ${wy(i)} V${P + 4} C${cx(i)} ${P + 48} ${mx} ${AY - 56} ${mx} ${AY - 11}`;
 </script>
 
-<figure class="hs" bind:this={fig}>
+<figure class="hs" bind:this={fig} onpointerenter={(e) => { if (e.pointerType === 'mouse') dstop(false); }} onfocusin={() => dstop(false)}>
   <div class="card">
     <div class="hd">
       <span class="h">{E.title}</span>
@@ -222,7 +253,7 @@
   </div>
 
   <div class="row">
-    <button class="go" aria-pressed={all} onclick={edit} disabled={busy} data-ev-target="result">{all ? 'Restore' : 'Edit the shortcut out'}</button>
+    <button class="go" class:cue aria-pressed={all} onclick={edit} disabled={busy} data-ev-target="result">{all ? 'Restore' : 'Edit the shortcut out'}</button>
     <button class="ghost" onclick={next}>Another image</button>
   </div>
 
@@ -280,7 +311,7 @@
   .core:global(.ev-on) { stroke: var(--coral-wash); stroke-width: 7px; }
   .ev-t { background: linear-gradient(transparent 55%, #efe3c8 55%, #efe3c8 92%, transparent 92%) 0 0 / 0% 100% no-repeat; transition: background-size 0.45s cubic-bezier(0.2, 0.7, 0.2, 1); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
   .ev-t:global(.ev-on) { background-size: 100% 100%; }
-  .go { transition: box-shadow 0.3s; } .go:global(.ev-on) { box-shadow: 0 0 0 5px #efe3c8; }
+  .go { transition: box-shadow 0.3s, transform 0.2s; } .go:global(.ev-on), .go.cue { box-shadow: 0 0 0 5px #efe3c8; } .go.cue { transform: scale(0.96); }
   .word { font-family: var(--serif); font-style: italic; font-size: 19px; fill: var(--coral-ink); transition: fill 0.3s; }
   .comp.off .core { fill: #b8b2a7; } .comp.off .word { fill: var(--faint); text-decoration: line-through; } .lead.off { stroke: var(--faint); }
   .lead.hl { opacity: 1; } .comp.hl .core { stroke: var(--coral-wash); stroke-width: 3; }
