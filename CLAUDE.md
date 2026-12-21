@@ -114,7 +114,10 @@ file records the decisions and preferences behind it, so new work stays consiste
   and the rest is built around them (`encoder/morph.js`; `data-m`, `data-in` and `data-x` mark the parts). The OV
   matrix and its vectors come from `encoder/ov.js`, so they are the same objects in every level, and head 11’s
   pattern comes from `encoder/attention.js`. Keep it that way. The patch-token lanes fade out just past the last
-  layer (only CLS is read out); ending them abruptly looked unfinished. Below 940 px of figure width it stacks into one
+  layer (only CLS is read out); ending them abruptly looked unfinished. In layer 21 the stream is a soft wash with five lanes (CLS on top), no
+  outline (it read as ruled paper); each branch reads from a marked point and each ⊕ sits on the stream where its
+  arrow lands. In head 11 the softmax is two short steps (s_j = q · k_j / √64, then a = softmax(s)), and a has one
+  path: from the QK box onto the photo, then along the coral arrows, labelled Σ_j a_j LN(x_j), into z̄. Below 940 px of figure width it stacks into one
   column of at most 460 px.
 - Figures of the WεFix page share one shape, set by Figs. 1 and 2: a single calm stage, a serif title with one sentence,
   labels on the marks rather than beside them, one italic line of takeaway, and objects that travel between views.
