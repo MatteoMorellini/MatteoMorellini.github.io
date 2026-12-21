@@ -3,7 +3,7 @@
   // which methods name the known shortcut), Sec. C.2 (on DataComp-XL B/16 and LAION-2B L/14 the component ranked
   // first writes women against men) and Figs. 6 and 8 (test images that project least and most onto the word
   // direction, cropped per backbone x method block; rows: classes[1] on top, classes[0] below).
-  // The step rail follows Sec. 3.2 and Secs. A.1 and A.3 of the paper.
+  // WεFix+'s note follows Sec. A.3 of the paper.
   import { flip } from 'svelte/animate';
   import { fade, fly } from 'svelte/transition';
   import { WORD_BENCH, WORD_BACKBONES, WORDS } from '../../data/wefix.js';
@@ -34,67 +34,30 @@
   const aside = $derived(
     B.name === 'CelebA' && method === 'wefix' && !leak
       ? bb === 0 ? 'The top component shows no clear gender distinction here.' : 'The top component still distinguishes female from male concepts.'
-      : leak ? 'top 3 per class (Sec. C.1)' : null
+      : leak ? 'top 3 per class (Sec. C.1)'
+      : method === 'plus' ? 'From unlabelled task images, sorted by the unedited model’s predictions: no class names to mask.' : null
   );
 
-  const STEPS = $derived([
-    { k: 'desc', t: method === 'plus' ? 'task images' : 'scenes', d: method === 'plus' ? 'Unlabelled task images, each assigned to the class the unedited classifier predicts.' : 'Qwen3‑8B describes 1,000 scenes per class; the prompt never mentions biases.' },
-    { k: 'mask', t: 'mask names', d: method === 'plus' ? 'Images contain no class names, so WεFix+ masks nothing.' : leak ? 'Turned off here: the class names stay in the descriptions.' : 'Words that tell the two class names apart are deleted, so spelling cannot drive the contrast.', off: method === 'plus' || leak },
-    { k: 'ctx', t: 'context direction', d: 'The normalised difference of the two classes’ mean embeddings.' },
-    { k: 'score', t: 'score 19,393 words', d: 'Each word, put next to every subclass name in four templates, is scored by how far its effect points along the context direction.' },
-    { k: 'filter', t: 'filter', d: 'Sentence‑BERT drops words too close to the class names, such as bird species or car brands.' },
-    { k: 'lists', t: 'word lists', d: leak ? 'Showing three words per class.' : 'Showing the top five of 30 per class.', on: true },
-    { k: 'split', t: 'split each class', d: 'Group the examples in each class by their projection onto the word direction. Compare the two groups.' },
-    { k: 'attr', t: 'attribute direction', d: 'The shortcut with the class held fixed: what the read alignment of Fig. 3 measures against.' },
-  ]);
-  let step = $state(null);
-  const tip = $derived(STEPS.find((x) => x.k === step) ?? null);
-  let tipX = $state(0);
-  let rail = $state();
-  function show(k, e) {
-    step = k;
-    const r = e.currentTarget.getBoundingClientRect(), p = rail.getBoundingClientRect();
-    tipX = Math.max(140, Math.min(p.width - 140, r.left + r.width / 2 - p.left));
-  }
 </script>
 
 <div class="we">
   <div class="controls">
     <div class="grp">
-      <span class="label">Benchmark</span>
       <div class="seg" role="group" aria-label="Benchmark">
         {#each WORD_BENCH as b, i}<button aria-pressed={bench === i} onclick={() => (bench = i)}>{b.name}</button>{/each}
       </div>
     </div>
     <div class="grp">
-      <span class="label">Method</span>
       <div class="seg" role="group" aria-label="Method">
         <button aria-pressed={method === 'wefix'} onclick={() => (method = 'wefix')}><span class="nocase">WεFix</span> · text</button>
         <button aria-pressed={method === 'plus'} onclick={() => (method = 'plus')}><span class="nocase">WεFix+</span> · images</button>
       </div>
     </div>
     <div class="grp">
-      <span class="label">Backbone</span>
       <div class="seg" role="group" aria-label="Backbone">
         {#each WORD_BACKBONES as b, i}<button aria-pressed={bb === i} aria-label={b} onclick={() => (bb = i)}><span class="long">{b}</span><span class="short" aria-hidden="true">{BBSHORT[i]}</span></button>{/each}
       </div>
     </div>
-  </div>
-
-  <div class="railw" bind:this={rail}>
-    <ol class="rail" aria-label="The naming stage, step by step">
-      {#each STEPS as x, i}
-        <li class:on={x.on} class:off={x.off}>
-          <button onpointerenter={(e) => show(x.k, e)} onpointerleave={() => (step = null)} onfocus={(e) => show(x.k, e)} onblur={() => (step = null)} aria-describedby="we-tip-{x.k}">
-            <span class="sn num">{i + 1}</span><span class="tt">{x.t}</span>
-          </button>
-          <span class="sr" id="we-tip-{x.k}">{x.d}</span>
-        </li>
-      {/each}
-    </ol>
-    {#if tip}
-      <p class="tip" style:left="{tipX}px" aria-hidden="true" transition:fade={{ duration: 120 }}><span class="tipt">{tip.t}</span>{tip.d}</p>
-    {/if}
   </div>
 
   <div class="board" class:leak class:nostrip={!strip}>
@@ -103,7 +66,7 @@
       <span class="cls">{B.classes[1]}</span>
     </div>
     <div class="axis" aria-hidden="true">
-      <span class="arr l"></span><span class="mid label">attribute direction</span><span class="arr r"></span>
+      <span class="arr l"></span><span class="mid label">pushes toward</span><span class="arr r"></span>
     </div>
     <div class="pole right">
       <span class="label">pushes toward</span>
@@ -146,6 +109,7 @@
             <img src={src(side)} alt="Five {B.classes[1]} and five {B.classes[0]} test images that project {side ? 'most' : 'least'} onto the word direction" in:fly={{ x: side ? 24 : -24, duration: 450, delay: 120 }} />
           {/key}
           <span class="sx label">{side ? 'Highest' : 'Lowest'}</span>
+          <span class="rw label r1">{B.classes[1]}</span><span class="rw label r2">{B.classes[0]}</span>
         </div>
       {/each}
     {:else}
@@ -156,25 +120,9 @@
 </div>
 
 <style>
-  .controls { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 14px 18px; margin-bottom: 18px; }
-  .grp { display: flex; flex-direction: column; gap: 6px; }
-  .grp > .label { font-size: 9.5px; color: var(--muted); padding-left: 14px; }
-  .grp .seg button { padding: 8px 13px; min-height: 38px; font-size: 11px; }
+  .controls { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 14px; margin-bottom: 28px; padding-bottom: 16px; border-bottom: 1px solid var(--line-soft); }
+  .grp .seg button { padding: 6px 11px; min-height: 34px; font-size: 10.5px; }
   .short { display: none; }
-  .railw { position: relative; z-index: 6; margin-bottom: 26px; }
-  .rail { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 0; border-top: 1px solid var(--line-soft); border-bottom: 1px solid var(--line-soft); padding: 4px 0; }
-  .rail li { display: flex; align-items: center; }
-  .rail li:not(:last-child)::after { content: '→'; color: var(--faint); font-size: 12px; margin: 0 0 0 6px; }
-  .rail button { border: 1px solid transparent; background: none; border-radius: 999px; padding: 4px 8px; min-height: 30px; font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.03em; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; cursor: help; }
-  .rail button:hover, .rail button:focus-visible { border-color: var(--line); color: var(--ink); }
-  .rail .sn { color: var(--faint); }
-  .rail li.on button { background: var(--ink); color: #fff; }
-  .rail li.on .sn { color: var(--line); }
-  .rail li.off button { text-decoration: line-through; text-decoration-color: var(--coral); color: var(--faint); }
-  .tipt { display: block; font-family: var(--mono); font-size: 10px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink); margin-bottom: 3px; }
-  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .tip { position: absolute; top: calc(100% + 6px); transform: translateX(-50%); z-index: 5; width: 280px; margin: 0; padding: 9px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 6px 20px rgba(26, 25, 22, 0.08); font-size: 14px; line-height: 1.4; color: var(--ink-2); pointer-events: none; }
-
   /* one grid: poles, words and photos share three columns, with the axis on the centre line */
   .board { --mid: 200px; display: grid; grid-template-columns: 1fr var(--mid) 1fr; grid-template-areas: 'pl ax pr' 'cl md cr' 'sl md sr'; column-gap: 0; row-gap: 14px; position: relative; }
   .board::before { content: ''; position: absolute; left: 50%; top: 52px; bottom: 0; border-left: 1px dashed var(--line); }
@@ -184,7 +132,7 @@
   .pole { display: flex; flex-direction: column; gap: 4px; }
   .pole.left { align-items: flex-end; text-align: right; padding-right: 10px; }
   .pole.right { align-items: flex-start; padding-left: 10px; }
-  .pole .label { font-size: 9.5px; }
+  .pole .label { font-size: 9.5px; display: none; } /* on the arrows instead; back on a phone, where they are hidden */
   .cls { font-family: var(--display); font-size: 30px; line-height: 1; color: var(--ink); }
   .axis { display: flex; align-items: center; gap: 6px; align-self: end; padding-bottom: 9px; }
   .arr { flex: 1; height: 1px; background: var(--ink-2); position: relative; }
@@ -208,25 +156,27 @@
   .mask { margin-top: 4px; border: 1px solid var(--ink); background: transparent; border-radius: 999px; padding: 6px 12px; min-height: 34px; font-family: var(--mono); font-size: 10px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink); }
   .mask[aria-pressed='true'] { background: var(--ink); color: #fff; }
   .nophoto { grid-column: 1 / -1; grid-row: 3; align-self: center; margin: 0 auto; max-width: 340px; padding: 6px 12px; background: var(--surface); position: relative; z-index: 1; text-align: center; font-size: 13.5px; font-style: italic; color: var(--faint); }
-  .strip { position: relative; overflow: hidden; border-radius: 8px; aspect-ratio: 5 / 2; background: var(--line-soft); }
+  .strip { position: relative; min-width: 0; border-radius: 8px; aspect-ratio: 5 / 2; background: var(--line-soft); margin-bottom: 20px; }
   .strip.ghost { visibility: hidden; }
   .strip.sl { margin-right: 18px; } .strip.sr2 { margin-left: 18px; }
-  .strip img { width: 100%; height: 100%; display: block; object-fit: cover; }
-  .sx { position: absolute; bottom: 6px; left: 6px; font-size: 9px; color: #fff; background: rgba(26, 25, 22, 0.55); padding: 3px 6px; border-radius: 4px; }
-  .strip.sr2 .sx { left: auto; right: 6px; }
+  .strip img { width: 100%; height: 100%; display: block; object-fit: cover; border-radius: 8px; }
+  /* which end of the direction, under the strip; the photo itself carries only the row names */
+  .sx { position: absolute; top: calc(100% + 6px); left: 0; font-size: 9.5px; color: var(--muted); }
+  .strip.sr2 .sx { left: auto; right: 0; }
+  /* the rows: the class on the left on top, as in the paper's figures */
+  .rw { position: absolute; left: 6px; font-size: 9px; color: #fff; background: rgba(26, 25, 22, 0.55); padding: 2px 5px; border-radius: 4px; text-transform: none; letter-spacing: 0.02em; }
+  .rw.r1 { top: 6px; } .rw.r2 { top: calc(50% + 4px); }
+  .strip.sr2 .rw { left: auto; right: 6px; }
+
 
   @media (max-width: 760px) {
-    .controls { flex-direction: column; align-items: stretch; }
+    .controls { flex-direction: column; align-items: stretch; gap: 8px; }
     .grp .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; width: 100%; box-sizing: border-box; }
     .long { display: none; }
     .short { display: inline; }
     .grp .seg button { padding: 6px 4px; min-height: 36px; font-size: 10px; letter-spacing: 0.02em; }
-    .rail { justify-content: space-between; align-items: center; }
-    .rail li:not(:last-child)::after { display: none; }
-    .rail li:not(.on) .tt { display: none; }
-    .rail button { min-width: 26px; min-height: 28px; justify-content: center; padding: 3px 5px; border-color: var(--line-soft); font-size: 10px; }
-    .tip { width: 240px; }
-    .board { --mid: 14px; grid-template-areas: 'pl ax pr' 'cl ax cr' 'sl ax sr' 'md md md'; row-gap: 10px; }
+    .pole .label { display: block; }
+    .board { --mid: 14px; grid-template-areas: 'md md md' 'pl ax pr' 'cl ax cr' 'sl ax sr'; row-gap: 10px; }
     .board::before { display: none; }
     .axis { display: none; }
     .cls { font-size: 22px; }
@@ -234,7 +184,9 @@
     .col.left { padding-right: 4px; } .col.right { padding-left: 4px; }
     .w { font-size: calc(20px - var(--r) * 2px); }
     .strip.sl { margin-right: 4px; } .strip.sr2 { margin-left: 4px; }
+    .rw { font-size: 8px; padding: 1px 4px; left: 4px; } .strip.sr2 .rw { right: 4px; } .rw.r1 { top: 4px; } .rw.r2 { top: calc(50% + 3px); }
     .mid-col { min-height: 0; }
-    .verdict { margin-top: 4px; max-width: none; }
+    .verdict { margin: 0 0 6px; padding: 0; max-width: none; }
+    .nophoto { grid-row: 4; } /* the photo row, now that the shortcut sits on top */
   }
 </style>
