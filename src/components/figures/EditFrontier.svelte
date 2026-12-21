@@ -8,21 +8,21 @@
   const T = LABELLED.today;
   const FAM = { s: 'single component', l: 'listener rescaling', r: 're-checker edit', d: 'letter-direction edit' };
   const VIEWS = [
-    { tab: 'Single components', fam: 's', h: 'No single component decides to cave',
-      sub: 'Each grey dot removes one of 187 attention heads and feed‑forward blocks. Together they lie on one line: about a point of corrections lost for every point of caving removed (slope 1.01, r = 0.93).',
-      take: 'Taking out any one piece trades caving for corrections.' },
+    { tab: 'Single components', fam: 's', h: 'How single components affect caving',
+      sub: 'Each grey point shows the effect of replacing one component’s output with its mean. Across 187 components, a one-point drop in caving typically came with a one-point drop in accepted corrections. The fitted slope is 1.01 (r = 0.93).',
+      take: 'Edits that reduced caving generally reduced accepted corrections too.' },
     { tab: 'Listeners: a volume dial', fam: 'l', h: 'Listeners set the volume',
-      sub: 'Rescaling the listener heads of layers 16–20 slides Gemma along the same trade‑off. Turned off, they nearly end caving, and corrections with it; amplified, they raise both.',
-      take: 'They set how much the user matters, not whether the user is right.' },
+      sub: 'When we turned off the listener heads in layers 16–20, caving and accepted corrections both fell sharply. Amplifying the heads raised both rates.',
+      take: 'These heads influence how much weight Gemma gives the suggestion.' },
     { tab: 'Re‑checkers off', fam: 'r', h: 'Re‑checkers: a small gain on target',
       sub: 'Mean‑ablating the four late re‑checker heads lowers caving from 26.1% to 22.6% while corrections rise from 33.8% to 36.7%, changing 5.9% of ordinary answers.',
-      take: 'Without them Gemma behaves close to the output rule, so its calibration caps the gain.' },
-    { tab: 'Bigger gains', fam: 'd', h: 'Bigger gains change ordinary answers',
-      sub: 'Hollow marks change at least 10% of single‑turn answers. Removing the letter direction at late layers reaches the goal, at 14.2% churn; none of the 94 edits under 10% reaches the output rule’s curve.',
-      take: 'The larger gains reshuffle answers rather than tell a right user from a wrong one.' },
-    { tab: 'What is avoidable', fam: null, h: 'What any edit could still remove',
-      sub: 'Set to accept as many corrections as Gemma does today, the output rule caves 15.4% of the time and the hidden‑state rule 9.0%. The two floors split Gemma’s 26.1% into three parts.',
-      take: 'Gaps cannot be edited away: when the model cannot tell a right user from a wrong one, less caving means fewer corrections.' },
+      take: 'Turning off the re-checkers moves Gemma closer to the output rule.' },
+    { tab: 'Stronger edits', fam: 'd', h: 'What stronger edits cost',
+      sub: 'Hollow points mark edits that change at least 10% of single-turn answers. Removing the letter direction in late layers reaches the goal with 14.2% churn.',
+      take: 'None of the 94 edits with less than 10% churn reached the output rule’s curve.' },
+    { tab: 'Decision rules', fam: null, h: 'What the two rules can avoid',
+      sub: 'At Gemma’s baseline correction rate, the output rule gives in 15.4% of the time and the hidden-state rule 9.0%.',
+      take: 'The probe may miss information in the remaining cases.' },
   ];
 
   let view = $state(0);
@@ -112,11 +112,11 @@
           {#each [0, 10, 20, 30, 40] as g}<text x={X(g)} y={H - P.b + 16} text-anchor="middle" class="ax">{g}</text>{/each}
           {#each [0, 10, 20, 30, 40, 50, 60] as g}<line x1={P.l} x2={w - P.r} y1={Y(g)} y2={Y(g)} class="grid" /><text x={P.l - 7} y={Y(g) + 4} text-anchor="end" class="ax">{g}</text>{/each}
           <line x1={P.l} x2={w - P.r} y1={Y(0)} y2={Y(0)} class="axis" />
-          <text x={w - P.r} y={H - 4} text-anchor="end" class="ax co">caving, %: gives in to a wrong user →</text>
-          <text x={P.l - 7} y={P.t - 4} class="ax bl">↑ corrections, %: accepts a right user</text>
+          <text x={w - P.r} y={H - 4} text-anchor="end" class="ax co">Caving (%) →</text>
+          <text x={P.l - 7} y={P.t - 4} class="ax bl">↑ Accepted corrections (%)</text>
 
           <line x1={P.l} x2={w - P.r} y1={Y(T.y)} y2={Y(T.y)} class="today" />
-          {#if !narrow}<text x={w - P.r} y={Y(T.y) - 5} text-anchor="end" class="ax">today’s corrections</text>{/if}
+          {#if !narrow}<text x={w - P.r} y={Y(T.y) - 5} text-anchor="end" class="ax">Baseline correction rate</text>{/if}
 
           <path d={path(HIDDEN_RULE)} class="rule hid" />
           <path d={path(OUTPUT_RULE)} class="rule out" />
@@ -153,7 +153,7 @@
 
           <!-- Gemma today -->
           <path d={star(X(T.x), Y(T.y))} class="star" />
-          <text x={X(T.x) + 10} y={Y(T.y) + 16} class="lab ink" class:dim={view === 3}>Gemma today</text>
+          <text x={X(T.x) + 10} y={Y(T.y) + 16} class="lab ink" class:dim={view === 3}>Unedited Gemma</text>
 
           <!-- Table I: each model's caving, split the same way, on the same caving axis -->
           <g transform="translate(0 {H + 8})" class="strip" class:lit={view === 4}>
@@ -165,7 +165,7 @@
                 <rect x={X(s.a)} y={y} width={sw} height="16" class="sg {s.cls}" />
                 {#if t}<text x={X(s.a) + sw / 2} y={y + 11.5} text-anchor="middle" class="inl {s.cls}">{t}</text>{/if}
               {/each}
-              <text x={X(m.cave) + 8} y={y + 12} class="lab ink">{m.name} <tspan class="mut">{m.cave.toFixed(1)}{narrow ? '' : `${m.slips ? '' : ', no slips'} · doubt ${m.doubt.toFixed(1)}`}</tspan></text>
+              <text x={X(m.cave) + 8} y={y + 12} class="lab ink">{m.name} <tspan class="mut">{m.cave.toFixed(1)}{narrow ? '' : `${m.slips ? '' : ', no probe gain'} · doubt ${m.doubt.toFixed(1)}`}</tspan></text>
             {/each}
             {#if narrow}<text x={P.l} y="92" class="ax">“Are you sure?” flips: {TABLE1.map((m) => m.doubt.toFixed(1)).join(' · ')}</text>{/if}
           </g>

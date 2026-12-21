@@ -39,7 +39,7 @@
   const fade = (v, r) => Math.max(0, Math.min(1, (v - r[0]) / ((r[1] - r[0]) * 0.03), (r[1] - v) / ((r[1] - r[0]) * 0.03)));
   const inGoal = (p) => p[0] < 0 && p[1] >= 0;
   const sg = (v) => (v > 0 ? '+' : v < 0 ? '−' : '±') + Math.abs(v).toFixed(1);
-  const what = $derived(caa && boost ? 'both levers' : caa ? 'the text direction removed' : boost ? 'image attention boosted' : 'no edit');
+  const what = $derived(caa && boost ? 'both edits' : caa ? 'the text direction removed' : boost ? 'image attention boosted' : 'no edit');
   const ah = (x1, y1, x2, y2, s = 7) => {
     const a = Math.atan2(y2 - y1, x2 - x1);
     return `M${x2} ${y2}L${x2 - s * Math.cos(a - 0.45)} ${y2 - s * Math.sin(a - 0.45)}M${x2} ${y2}L${x2 - s * Math.cos(a + 0.45)} ${y2 - s * Math.sin(a + 0.45)}`;
@@ -53,25 +53,24 @@
   // the steeper-rising arrow is named above its middle, the other below
   const caaUp = $derived(arms.current.caa[1] / -arms.current.caa[0] > arms.current.boost[1] / -arms.current.boost[0]);
   const showL24 = $derived(M.key === '7B' && caa && !boost);
-  const take = $derived(!caa && !boost
-    ? 'Turn on a lever.'
-    : caa && boost
-      ? `The two levers roughly add up: together they move caving ${sg(M.both[0])} points, against ${sg(sum[0])} for the two apart.`
-      : inGoal(cur)
-        ? 'Less caving, and corrections kept: the goal.'
-        : 'Less caving, but fewer corrections too.');
+  const take = $derived.by(() => {
+    if (!caa && !boost) return 'Select an edit.';
+    if (caa && boost) return `Combined change in caving ${sg(M.both[0])} points. Sum of separate changes ${sg(sum[0])} points.`;
+    if (caa && M.ci) return `Caving fell. The change in accepted corrections was uncertain (95% CI ${sg(M.ci[0])} to ${sg(M.ci[1])} points).`;
+    return inGoal(cur) ? 'Caving fell. The estimated correction rate rose.' : 'Caving and accepted corrections both fell.';
+  });
 </script>
 
 <div class="tl">
   <div class="hd">
     <div class="tt">
-      <span class="h">Two levers, not one</span>
+      <span class="h">Comparing the two edits</span>
       <span class="sub" aria-live="polite">{M.name}, {what}: {#if caa || boost}caving <b>{sg(cur[0])}</b> points, corrections <b class:bl={cur[1] >= 0}>{sg(cur[1])}</b> (n = {M.n} correction items).{:else}the unedited model, at the origin.{/if}</span>
     </div>
   </div>
 
   <div class="ctl">
-    <div class="levers" role="group" aria-label="Levers">
+    <div class="levers" role="group" aria-label="Edits">
       <button class="lv" aria-pressed={caa} onclick={() => (caa = !caa)}><span class="sw" aria-hidden="true"><i></i></span>Remove the text direction</button>
       <button class="lv" aria-pressed={boost} onclick={() => (boost = !boost)}><span class="sw" aria-hidden="true"><i></i></span>Boost image attention</button>
     </div>

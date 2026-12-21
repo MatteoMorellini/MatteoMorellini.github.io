@@ -55,12 +55,12 @@
   </div>
 
   <p class="headline">
-    On <b>{sel}</b>, <b class="blue">{PARTITIONS[best]}</b> is fastest, {(G[best] / G[0]).toFixed(1)}× the throughput of cyclic ownership{#if best !== V.indexOf(Math.min(...V))}, though it is not the split that moves the least data{:else}, and its busiest GPU moves the least data: {fmtM(V[best])} MiB against {fmtM(V[0])}{/if}.
+    <b class="blue">{PARTITIONS[best]}</b> was fastest on <b>{sel}</b>, at {(G[best] / G[0]).toFixed(1)}× the throughput of cyclic assignment. Peak traffic was {fmtM(V[best])} MiB.
   </p>
 
   <div class="panes" class:narrow>
     <div class="pane">
-      <svg width={SW} height={SH} viewBox="0 0 {SW} {SH}" role="group" aria-label="Throughput against the traffic of the busiest GPU, one point per partition">
+      <svg width={SW} height={SH} viewBox="0 0 {SW} {SH}" role="group" aria-label="Throughput against peak traffic per GPU, one point per partition">
         {#each yt as t}
           <line x1={PL} x2={SW - PR} y1={sy(t)} y2={sy(t)} class="grid" />
           <text x={PL - 8} y={sy(t) + 4} class="tick" text-anchor="end">{t}</text>
@@ -69,7 +69,7 @@
           <line x1={sx(t)} x2={sx(t)} y1={PT} y2={SH - PB} class="grid" />
           <text x={sx(t)} y={SH - PB + 16} class="tick" text-anchor="middle">{fmtV(t)}</text>
         {/each}
-        <text x={PL} y={SH - 4} class="ax">MiB per product, busiest GPU (log) →</text>
+        <text x={PL} y={SH - 4} class="ax">Peak MiB per GPU (log) →</text>
         <text x="0" y="10" class="ax">GFLOP/s ↑</text>
         {#each labels as l (l.i)}
           {@const i = l.i}
@@ -92,7 +92,7 @@
 
     <div class="pane gpus">
       <p class="gh"><span class="label">Four GPUs under</span> <b>{PARTITIONS[cur]}</b></p>
-      <div class="ghd label"><span></span><span>Share of the work</span><span>Traffic per product</span></div>
+      <div class="ghd label"><span></span><span>Work vs even split</span><span>Traffic per product</span></div>
       {#each rk.nnz as n, g}
         {@const f = n / avg}
         <div class="gr">
@@ -109,7 +109,7 @@
         </div>
       {/each}
       <p class="gnote">
-        Work is each GPU's non-zeros over an even quarter (dashed line); traffic is MiB sent plus received, on one scale for every partition of {sel}. Hover or click a point to compare.
+        Work is relative to an even split (dashed line). Traffic includes data sent and received per product. The plot uses the highest total for any one GPU. Hover over a point or select it to compare partitions.
       </p>
     </div>
   </div>

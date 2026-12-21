@@ -152,7 +152,7 @@
 <div class="lvl">
   <div class="hd" bind:clientHeight={hdH}>
     <span class="h">Layer 21</span>
-    <span class="sub">{narrow ? 'Tap' : 'Click'} head 11. Two branches read a normalised copy of the stream and add their output back: 16 attention heads, then an MLP.</span>
+    <span class="sub">{narrow ? 'Tap' : 'Click'} head 11. The 16 attention heads update the stream. The MLP then reads the updated stream and adds its own result.</span>
   </div>
 
   {#if !narrow}

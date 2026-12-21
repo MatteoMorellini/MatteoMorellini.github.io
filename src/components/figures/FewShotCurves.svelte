@@ -2,7 +2,7 @@
   // Validation AUROC while training, by number of training patients (Fig. 4.3 of the bachelor's thesis, digitised).
   import { AUROC } from '../../data/mri.js';
   const SIZES = [1, 8, 16, 91], E = 170;
-  const PANELS = [{ key: 'pixel', title: 'Pixel level', sub: 'is this pixel tumour?' }, { key: 'image', title: 'Slice level', sub: 'is there a tumour in this slice?' }];
+  const PANELS = [{ key: 'pixel', title: 'Pixel level', sub: 'Is this pixel part of a tumour?' }, { key: 'image', title: 'Slice level', sub: 'Does this slice contain a tumour?' }];
   let k = $state(8), ep = $state(100);
   let full = $state(0);
   const two = $derived(full >= 620);

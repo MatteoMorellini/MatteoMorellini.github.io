@@ -74,7 +74,7 @@
   const fmt = (v) => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(2);
   const NOTE = {
     orig: 'The more water in the background, the more the component reads, and the harder it pushes toward “waterbird”: on water, the landbird crosses the line.',
-    mean: 'The reading coefficient φ is replaced by its mean φ̄ over 10k general CC3M images. The component keeps its average push but no longer follows the background: both lines go flat, on the right side of zero.',
+    mean: 'The reading coefficient φ is replaced by its mean φ̄ over 10k general CC3M images. The component keeps its average push but no longer follows the background. Both lines flatten. Each stays on the correct side of zero.',
     zero: 'The reading coefficient φ is set to 0. The background no longer matters, but the average push is gone too, so waterbirds drop below the line. In the paper this costs 12.5 points of worst‑group accuracy.',
   };
 </script>
@@ -111,7 +111,7 @@
 
     <div class="chart">
       <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-      <svg bind:this={svgEl} width={CW} height={CH} role="img" aria-label="Margin against background for waterbirds and landbirds, {MODES.find((m) => m.key === mode).label.toLowerCase()}: {nCorrect} of 4 groups correct."
+      <svg bind:this={svgEl} width={CW} height={CH} role="img" aria-label="Margin against background for waterbirds and landbirds, {MODES.find((m) => m.key === mode).label.toLowerCase()}: {nCorrect} of 4 examples correct."
         onpointerdown={down} onpointermove={move} onpointerup={up} onpointercancel={up}>
         <g data-in="0.36" data-fx="right" data-d="0.2">
         <rect x={pad.l} y={pad.t} width={CW - pad.l - pad.r} height={Y(0) - pad.t} class="half wb" />
@@ -165,7 +165,7 @@
           {@const ok = correct(b.key, u)}
           <span class="grp" class:bad={!ok}><b>{ok ? '✓' : '✗'}</b> {b.key === 'water' ? 'waterbird' : 'landbird'} on {u ? 'water' : 'land'}</span>
         {/each}{/each}
-        <span class="tally num">{nCorrect} of 4 groups right</span>
+        <span class="tally num">{nCorrect} of 4 examples correct</span>
       </div>
     </div>
   </div>

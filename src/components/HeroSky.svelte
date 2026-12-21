@@ -264,7 +264,7 @@
   const labelPos = (r) => ({ anchor: r.x > W * 0.66 ? 'end' : r.x < W * 0.34 ? 'start' : 'middle', dy: r.y < 40 ? 14 : r.y > H - 40 ? -14 : 0 });
 </script>
 
-<div class="hsky" bind:this={box} aria-label="Live flights over Trento">
+<div class="hsky" bind:this={box} aria-label="Flights near Trento">
   {#if W}
     <svg width={W} height={H} class="air" aria-hidden="true">
       <defs>
@@ -335,14 +335,14 @@
       <dl class="facts">
         <div><dt>Altitude</dt><dd>{fmt(Math.round(S.alt / 10) * 10)} m</dd></div>
         <div><dt>Speed</dt><dd>{fmt(Math.round((S.kn * 1.852) / 10) * 10)} km/h</dd></div>
-        <div><dt>Trip</dt><dd>{fmt(Math.round(km(R.from, R.to) / 10) * 10)} km</dd></div>
+        <div><dt>Airport distance</dt><dd>{fmt(Math.round(km(R.from, R.to) / 10) * 10)} km</dd></div>
       </dl>
       <details>
         <summary bind:this={info}>About the flight data</summary>
         {#if reduce}
           <p>Positions near Trento refresh every {POLL_MS / 1000} seconds. With reduced motion on, planes stay still between updates.</p>
         {:else}
-          <p>Each plane starts at its reported position near Trento and moves parallel to its scheduled route at {SPEED}× speed.</p>
+          <p>Each plane starts at a reported position and moves at {SPEED}× speed in the direction of the route between its airports. The path is approximate.</p>
         {/if}
         <p>Positions from <a href="https://adsb.lol/">adsb.lol</a> (<a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>), routes from <a href="https://www.adsbdb.com/">adsbdb</a>.</p>
       </details>

@@ -60,7 +60,7 @@
           {#each sh as v, i}<circle cx={x(i + 1)} cy={yc(v)} r="4" class="dot coral" />{/each}
           <text x={x(4) + 8} y={yc(sh[3]) + 4} class="lbl on">{(sh[3] * 100).toFixed(0)}%</text>
         {:else}
-          <text x={(PL + PW - PR) / 2} y={yc(0.5) - 10} class="lbl" text-anchor="middle">no breakdown recorded for {sel}</text>
+          <text x={(PL + PW - PR) / 2} y={yc(0.5) - 10} class="lbl" text-anchor="middle">No complete breakdown for {sel}</text>
         {/if}
       </svg>
     </div>

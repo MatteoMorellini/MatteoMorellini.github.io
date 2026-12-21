@@ -1,12 +1,12 @@
 ---
 title: Autonomous delivery agents
-description: "Parcel-delivery agents: branch-and-bound search that evaluates 168× fewer nodes, and an LLM that only translates missions into typed tool calls."
+description: "Our agents interpret delivery missions in plain English and plan routes through a simulated world."
 kicker: "Agents · Planning"
-dek: "Agents that read a mission in plain English and plan their own deliveries, with the language model kept outside the control loop."
+dek: "A language model works out what the user wants. The planner decides which parcels to collect and where to deliver them."
 meta:
   - { label: With, value: "Riccardo Miolato" }
   - { label: When, value: "Jun. – Sep. 2026" }
-  - { label: Stack, value: "TypeScript, Node.js, Socket.io, PDDL, Llama 3.3" }
+  - { label: Stack, value: "TypeScript, Node.js, Socket.IO, PDDL, Llama 3.3" }
 links:
   - { label: Code, href: "https://github.com/RiccardoMiolato/asa_agent" }
 ---
@@ -16,48 +16,50 @@ import MissionFlow from '../../components/figures/MissionFlow.svelte';
 import Stats from '../../components/prose/Stats.astro';
 import Sidenote from '../../components/prose/Sidenote.astro';
 
-<p class="drop">Each agent picks up parcels and delivers them in a simulated world. Two questions decide how well it does: which plan to follow, and what the person giving orders actually wants. The project answers them with two separate pieces, and <mark>only one of them is a language model</mark>.</p>
+<p class="drop">In this simulated world, parcels lose value over time. An agent needs to plan ahead, even when a new mission changes which route pays best.</p>
 
 <Stats items={[
-  { n: '168×', d: 'fewer nodes evaluated by the planner on the project’s regression map, with the same plan and score as exhaustive search',
-    viz: { kind: 'bars', tone: 'blue', axis: 'nodes evaluated, relative', rows: [
-      { label: 'exhaustive search', v: 168, text: '168' },
-      { label: 'planner', v: 1, text: '1', hi: true },
+  { n: '99.4%', d: 'fewer search nodes on the regression map, with the same plan and score as exhaustive search',
+    viz: { kind: 'bars', tone: 'blue', axis: 'nodes evaluated', rows: [
+      { label: 'exhaustive search', v: 66473, text: '66,473' },
+      { label: 'planner', v: 396, text: '396', hi: true },
     ] } },
-  { n: '92%', d: 'exact match of the tool sequence chosen from a free-text mission',
+  { n: '92%', d: 'of runs matched the expected tool names in order',
     viz: { kind: 'dots', k: 69, n: 75, axis: '69 of 75 runs' } },
   { n: '100%', d: 'semantic match of that sequence over the same runs',
     viz: { kind: 'dots', k: 75, n: 75, axis: '75 of 75 runs' } },
 ]} />
 
-## Planning: search less, lose nothing
+## How the planner cuts the search
 
-Choosing which parcels to carry, in what order, and where to drop them is a search over plans, and **the number of plans grows factorially**. With four parcels and six delivery cells there are already **49,392 complete plans**. Parcels also lose value as time passes, so the order matters.
+With four parcels and six delivery cells, the planner can consider **49,392 complete plans**. The number of possible pickup and delivery orders grows factorially.
 
-The planner cuts this down in two ways. First it **keeps only the delivery cells that can matter**: the nearest one, and the cheapest detour toward each known parcel. Then it runs **branch‑and‑bound**: before expanding a partial plan, it computes an optimistic bound on what that plan could still earn, and <mark>skips the plan if even that bound cannot beat the best plan already found</mark>. The simple bound values every remaining parcel as if it were delivered at once. The tighter one assumes **each parcel is delivered as early as it possibly could be on its own**: the routes may overlap in ways no real agent could manage, so the sum stays optimistic, but it is far closer to what a plan can really earn.
+First, a heuristic keeps the nearest delivery cell and the cheapest detour towards each known parcel. This can rule out the best route.
 
-The figure shows the real search on a small map: four parcels in the middle, six delivery cells on the edges. The centre of the rings is the start; each ring outward is one more pickup or delivery, so every path from the centre to the rim is one plan. Watch the <span class="key-coral">pruned branches</span> take over as the bounds tighten, while the <span class="key-blue">best plan</span> stays the same.
+For the remaining routes, **branch-and-bound** <mark>skips any branch whose best possible score cannot beat the current plan.</mark> The simple bound assumes immediate delivery. The tighter bound credits each parcel with the earliest delivery it could achieve on its own. The agent may be unable to achieve all those times together, so the estimate stays optimistic.
 
-<Figure n={1} caption="<i>The planner’s own search tree, as each pruning step is added.</i> Exported by running the project’s planner, unchanged, through its validation harness on a map made for this page; the same export reproduces the regression test’s trees exactly. Wedge width is the number of complete plans below a node. Hover a wedge to see its plan on the map; the numbered arrows are its steps, blue for as long as it follows the best plan. <span style='color:var(--blue)'>Blue</span> is the best plan, <span style='color:var(--coral-ink)'>coral</span> where a bound cut a branch. All four searches return the same plan, worth 26 points.">
+The example below uses a different map from the regression test. It has four parcels in the middle and six delivery cells around the edges.
+
+<Figure n={1} caption="<i>The planner’s search tree.</i> The centre is the start. Each ring adds one pickup or delivery. Hover over a wedge to see the route on the map. Wider wedges contain more complete plans. <span style='color:var(--blue)'>Blue</span> marks the best route and <span style='color:var(--coral-ink)'>coral</span> marks branches cut by the bound.">
   <SearchTree client:visible />
 </Figure>
 
-<Sidenote label="Why bounds keep the optimum">
-  <p>A branch is skipped only when even its optimistic value cannot beat a plan already found. Because the bound never underestimates, no skipped branch could have won.</p>
-</Sidenote>
+All four configurations scored **26 points** here. The search fell from **66,473 nodes to 209**. The best plan leaves the 10-point parcel for its second trip. On the regression map the search fell to **396 nodes**, with a score of 23.
 
-On this map the four steps take the search **from 66,473 nodes to 209**, and the best plan leaves the 10‑point parcel for its second trip. On the project’s regression map the same steps give the 168× above, and **the test fails if any configuration returns a different best score**. **The bounds can never lose the best plan; the delivery‑cell filter can.** It is a heuristic: on 60 random maps of this size I ran it on, it cost one point on six. A second test checks that the search looks ahead: on a one‑row map, heading straight for the larger parcel earns 5 points, while first collecting the smaller one behind the agent earns 8.
+I also tested the filter on 60 random maps of this size. It cost the planner one point on six of them. Another test shows why order matters. Taking the larger parcel alone scored 5. Picking up the smaller parcel first and delivering both scored 8.
 
-## Missions: the LLM translates, it does not drive
+## How the agents interpret a mission
 
-A person writes a mission in free text. A local <span class="key-coral">Llama 3.3 70B</span> maps it onto a typed tool API in two steps: **first classify the request, then select the tools and their arguments**. The calls are checked, and <mark>the agent’s own planner does everything after that</mark>. Pick a mission below and follow it across that boundary.
+A local <span class="key-coral">Llama 3.3 70B</span> model **classifies the request**, then **selects tools and arguments**. The agent checks the calls and <mark>handles navigation and planning itself</mark>. Trivia questions trigger another model request.
 
-<Figure n={2} caption="<i>The 25 missions of the evaluation, and what happens to each one.</i> Missions, classes and expected tool sequences are from the project’s evaluation suite; the arguments are written by hand in the format of the prompts’ worked examples, since the evaluation scores tool names only. Each mission was run three times; results per class are Table 1 of the project report. <span style='color:var(--coral-ink)'>Coral</span> is the language model, the only part that can get a mission wrong, and so the runs that did not match; <span style='color:var(--blue)'>blue</span> is the agent’s own code.">
+<Figure n={2} caption="Explore 25 test missions. Each example shows the expected tools with illustrative arguments. The bars summarise three runs per mission, grouped by mission type. We tested tool selection using the known mission type. Results come from Table 1 of the project report. <span style='color:var(--coral-ink)'>Coral</span> marks model outputs and mismatches. <span style='color:var(--blue)'>Blue</span> marks agent code.">
   <MissionFlow client:visible />
 </Figure>
 
 <Sidenote label="Why outside the loop?">
-  <p>The model's output is a short list of typed calls that can be checked before anything moves. A wrong guess is caught there instead of in the world.</p>
+  <p>The agent checks the typed calls before anything moves. Validation can catch malformed calls.</p>
 </Sidenote>
 
-Over the 75 runs the class was **always right**, and the calls matched **exactly in 69 and in meaning in all 75**. Persistent missions are the interesting case. **They do not ask for an action at all: they change the rules**, such as which cells pay more or which tiles to avoid, and the tool calls turn them into changes to the planner’s scores.
+All **75 classifications** were correct. The tool sequence matched **exactly in 69 runs**. All **75 runs** counted as semantic matches.
+
+**Persistent missions** change how the planner scores future routes. A delivery cell can pay a bonus, for example, or a route can incur a penalty.

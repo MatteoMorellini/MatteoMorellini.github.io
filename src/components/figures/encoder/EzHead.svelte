@@ -134,14 +134,14 @@
 <div class="lvl">
   <div class="hd" bind:clientHeight={hdH}>
     <span class="h">Head 11</span>
-    <span class="sub">The QK circuit picks which tokens to read; the OV circuit picks what to write. {narrow ? 'Tap' : 'Click'} the OV matrix: WεFix looks for shortcuts in what is written.</span>
+    <span class="sub">The QK circuit decides which tokens to read. The OV circuit decides what to write. {narrow ? 'Tap' : 'Click'} the OV matrix: WεFix looks for shortcuts in what is written.</span>
   </div>
 
   {#if !narrow}
     <svg width={w} height={SH} role="img" aria-label="Head 11: queries and keys give attention weights over the 257 tokens, mostly on the water in this photo; the value-output circuit maps the attention-weighted token mix z̄ through W_V (64 by 1024) and W_O (1024 by 64), a matrix W_OV of rank at most 64.">
       {@render photo()}
       <text x={G.ix} y={G.iy - 12} class="cap ink" data-in="0.56">attention from the class token</text>
-      <text x={G.ix} y={G.iy + G.img + 18} class="cap" data-in="0.72">{ah !== null ? `this patch: a = ${(ah * 100).toFixed(1)}%` : `bright: where head 11 looks`}</text>
+      <text x={G.ix} y={G.iy + G.img + 18} class="cap" data-in="0.72">{ah !== null ? `this patch: a = ${(ah * 100).toFixed(1)}%` : `brighter = more attention`}</text>
       <text x={G.ix} y={G.iy + G.img + 32} class="cap" data-in="0.74">{`water rows: ${Math.round(WATER * 100)}% of the attention`}</text>
 
       <!-- QK lane -->
@@ -167,7 +167,7 @@
       {@render photo()}
       <text x={G.ix - 8} y={G.iy + 14} class="cap ink" text-anchor="end" data-in="0.56">attention</text>
       <text x={G.ix - 8} y={G.iy + 28} class="cap" text-anchor="end" data-in="0.56">from CLS</text>
-      <text x={w / 2} y={G.iy + G.img + 15} class="cap" text-anchor="middle" data-in="0.72">{ah !== null ? `this patch: a = ${(ah * 100).toFixed(1)}%` : 'bright: where head 11 looks'}</text>
+      <text x={w / 2} y={G.iy + G.img + 15} class="cap" text-anchor="middle" data-in="0.72">{ah !== null ? `this patch: a = ${(ah * 100).toFixed(1)}%` : 'brighter = more attention'}</text>
       {@render qk(G.x0, G.qy)}
       <text x={G.x0} y={G.oy - 64} class="lbl" data-in="0.62">OV · what to write</text>
       <text x={G.x0} y={G.oy - 46} class="cap" data-in="0.64">z̄(x) = Σ<tspan class="sb" dy="2">j</tspan><tspan dy="-2">&nbsp;a</tspan><tspan class="sb" dy="2">j</tspan><tspan dy="-2">&nbsp;LN(x</tspan><tspan class="sb" dy="2">j</tspan><tspan dy="-2">), mixed tokens</tspan></text>

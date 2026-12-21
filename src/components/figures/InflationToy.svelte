@@ -84,9 +84,9 @@
     </figure>
     <p class="read">
       {#if diff < 1e-9}
-        Identical. At the start of training the 3D model computes exactly what the 2D model would on the middle slice, so nothing it learned is lost. Fine-tuning then teaches it to use the neighbours.
+        The two filter responses match.
       {:else}
-        They differ by <b class="num">{(diff * 100).toFixed(0)}%</b>. Averaging mixes in slices where the lesion has a different outline, so the pretrained edge response is blurred before training even starts.
+        Averaging changes the response by <b class="num">{(diff * 100).toFixed(0)}%</b> in this example.
       {/if}
     </p>
   </div>

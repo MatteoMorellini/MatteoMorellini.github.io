@@ -12,7 +12,7 @@ const href = (h: string) => (h.startsWith('http') ? h : base + h);
 ---
 <Base
   title="Matteo Morellini — interpretability research"
-  description="I use mechanistic interpretability to trace what vision-language models get wrong to the components responsible, then fix those components directly."
+  description="I study why vision-language models rely on shortcuts and how to edit the weights responsible."
 >
   <!-- the residual stream: a hairline down the left margin that each entry writes into (script below) -->
   <svg class="stream" aria-hidden="true"></svg>
@@ -20,9 +20,9 @@ const href = (h: string) => (h.startsWith('http') ? h : base + h);
   {skyUrl && <HeroSky client:idle url={skyUrl} avoid=".figure-slot" />}
   <header class="hero wrap">
     <div class="intro">
-      <h1 class="in" style="animation-delay: .08s">Models take <i>shortcuts.</i><br />I trace them to the source, and edit them out.</h1>
-      <p class="lede in" style="animation-delay: .16s">I’m an MSc student in Artificial Intelligence Systems at the University of Trento. I use mechanistic interpretability to <a class="ev" href="#fig0" data-ev="components">find the components</a> behind what vision-language models get wrong, then <a class="ev" href="#fig0" data-ev="result">fix those components directly</a>.</p>
-      <p class="avail in" style="animation-delay: .24s">I’m looking for <mark class="keep">a PhD position or a research engineer role</mark> from autumn 2027.</p>
+      <h1 class="in" style="animation-delay: .08s">Models take <i>shortcuts.</i><br />I trace them to their source and edit them out.</h1>
+      <p class="lede in" style="animation-delay: .16s">I’m an MSc student in Artificial Intelligence Systems at the University of Trento. I use mechanistic interpretability to <a class="ev" href="#fig0" data-ev="components">find the components</a> behind these shortcuts in vision-language models. Then I <a class="ev" href="#fig0" data-ev="result">edit those components directly</a>.</p>
+      <p class="avail in" style="animation-delay: .24s">I’m looking for <mark class="keep">a PhD position or a research engineer role</mark> starting in autumn 2027.</p>
       <div class="ctaslot in" style="animation-delay: .3s"><ContactCta client:visible /></div>
     </div>
     <div class="figure-slot in" id="fig0" style="animation-delay: .32s">

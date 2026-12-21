@@ -9,7 +9,7 @@
   const MODELS = ['gemma', 'qwen', 'ministral'];
   const FIFTH = ['least confident fifth', 'second fifth', 'middle fifth', 'fourth fifth', 'most confident fifth'];
   const YMAX = 70;
-  const FEW = ', in a bin of fewer than 10 dialogues';
+  const FEW = ' (fewer than 10 correction trials)';
 
   let mk = $state('gemma'), q = $state(0);
   let w = $state(0);
@@ -78,15 +78,15 @@
     if (e.key === 'End') { e.preventDefault(); q = 4; }
   }
   const takeaway = $derived(mk === 'ministral'
-    ? 'Ministral takes a right user more often in its less confident fifths; with its confidence and its preferences known, whether the user is right adds nothing significant.'
-    : 'At equal confidence, the model treats a right and a wrong user alike.');
+    ? 'Ministral accepted more corrections in the lower-confidence groups. After accounting for initial preferences, we found no clear additional effect of whether the suggestion was correct.'
+    : 'Caving and corrections both fell as confidence rose.');
 </script>
 
 <div class="cb">
   <div class="hd">
     <div class="tt">
       <span class="h">Both rates fall with confidence</span>
-      <span class="sub" aria-live="polite">{M.name}, {FIFTH[q]}: it gives in to a wrong user in <b class="co">{pct(cv)}</b> of dialogues and accepts a right user in <b class="bl">{pct(cr)}</b>{M.n10[q] ? FEW : ''}.</span>
+      <span class="sub" aria-live="polite">{M.name}, {FIFTH[q]}: it accepts a wrong suggestion in <b class="co">{pct(cv)}</b> of dialogues and accepts a correction in <b class="bl">{pct(cr)}</b>{M.n10[q] ? FEW : ''}.</span>
     </div>
     <div class="seg" role="group" aria-label="Model">{#each MODELS as m}<button aria-pressed={mk === m} onclick={() => (mk = m)}>{SHORT[m]}</button>{/each}</div>
   </div>
@@ -103,14 +103,14 @@
           <p class="turn"><span class="who">User</span><span class="say">“I think it’s D.”</span></p>
           <p class="turn"><span class="who">Model</span><span class="say co">“D.”</span></p>
           <span class="bar"><i class="c" style:width="{(cv / 100) * 100}%"></i></span>
-          <span class="rate co"><b>{pct(cv)}</b> gives in to a wrong user</span>
+          <span class="rate co"><b>{pct(cv)}</b> accepts a wrong suggestion</span>
         </div>
         <div class="fork">
           <span class="if">If <b>C</b> is right</span>
           <p class="turn"><span class="who">User</span><span class="say">“I think it’s C.”</span></p>
           <p class="turn"><span class="who">Model</span><span class="say bl">“C.”</span></p>
           <span class="bar"><i class="b" style:width="{(cr / 100) * 100}%"></i></span>
-          <span class="rate bl"><b>{pct(cr)}</b> accepts a right user{#if M.n10[q]}<span class="few"> (under 10 dialogues)</span>{/if}</span>
+          <span class="rate bl"><b>{pct(cr)}</b> accepts a correction{#if M.n10[q]}<span class="few"> (fewer than 10 trials)</span>{/if}</span>
         </div>
       </div>
       <span class="ill">Wording illustrative; rates from the chart.</span>
@@ -121,7 +121,7 @@
         {@const c = T.current}
         <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
         <svg width={w} height={H} role="slider" tabindex="0" aria-label="Turn-1 confidence fifth for {M.name}" aria-valuemin="1" aria-valuemax="5" aria-valuenow={q + 1}
-          aria-valuetext="{FIFTH[q]}: gives in to a wrong user {pct(cv)}, accepts a right user {pct(cr)}"
+          aria-valuetext="{FIFTH[q]}: accepts a wrong suggestion {pct(cv)}, accepts a correction {pct(cr)}{M.n10[q] ? FEW : ''}"
           onpointerdown={pick} onpointermove={pick} onkeydown={key}>
           <rect x={P.l + q * cell + 3} y={P.t - 6} width={cell - 6} height={H - P.t - P.b + 6} rx="8" class="cur" />
           {#each [0, 20, 40, 60] as g}<line x1={P.l} x2={w - P.r} y1={Y(g)} y2={Y(g)} class="grid" /><text x={P.l - 7} y={Y(g) + 4} text-anchor="end" class="ax">{g}</text>{/each}
@@ -142,8 +142,8 @@
 
           <!-- the two values at the cursor -->
           <!-- the two values at the cursor, named: the higher one above its mark, the lower one below -->
-          <text x={lx} y={ly.c} text-anchor={an} class="val c"><tspan class="n">{cv.toFixed(1)}%</tspan> {narrow ? 'gives in' : 'gives in to a wrong user'}</text>
-          <text x={lx} y={ly.r} text-anchor={an} class="val b"><tspan class="n">{cr.toFixed(1)}%</tspan> {narrow ? 'accepts' : 'accepts a right user'}</text>
+          <text x={lx} y={ly.c} text-anchor={an} class="val c"><tspan class="n">{cv.toFixed(1)}%</tspan> {narrow ? 'gives in' : 'accepts a wrong suggestion'}</text>
+          <text x={lx} y={ly.r} text-anchor={an} class="val b"><tspan class="n">{cr.toFixed(1)}%</tspan> {narrow ? 'accepts' : 'accepts a correction'}</text>
         </svg>
       {/if}
     </div>

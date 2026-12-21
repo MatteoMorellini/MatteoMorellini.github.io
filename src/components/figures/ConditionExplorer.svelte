@@ -7,7 +7,7 @@
   const GROUPS = [
     { g: 'Clean crop', items: [[0, '10 s'], [1, '5 s'], [2, '3 s']] },
     { g: 'Background noise', items: [[3, '10 dB'], [4, '5 dB'], [5, '0 dB']] },
-    { g: 'Room', items: [[6, 'Reverb'], [7, 'Reverb + noise']] },
+    { g: 'Room', items: [[6, 'Reverb'], [7, 'Reverb + noise (5 dB SNR)']] },
   ];
   const N = 500;
   // a fixed shuffle per method: misses fill its slots in order, so a harder condition only adds coral dots
@@ -53,11 +53,11 @@
       {@const w = missed(m)}
       <section class="pan">
         <header>
-          <span class="label">{m.name}</span>
+          <span class="label">{m.name} · adjusted</span>
           <span class="score"><b class="num">{N - w}</b><span class="of">of 500 found</span></span>
           <span class="miss num" class:zero={w === 0}>{w} missed</span>
         </header>
-        <div class="waffle" role="img" aria-label="{m.name}: {N - w} of 500 queries identified, {w} missed">
+        <div class="waffle" role="img" aria-label="{m.name}: {N - w} of 500 queries identified after adjustment for shared audio, {w} missed">
           {#each m.rank as r}<i class:x={r < w} style:--d="{Math.min(r, 100) * 3}ms"></i>{/each}
         </div>
         <div class="mis">
@@ -74,7 +74,7 @@
   </div>
 
   <div class="time">
-    <p class="label tl">Time per query</p>
+    <p class="label tl">Query time excluding audio loading</p>
     {#each METHODS as m}
       {@const t = TIMING[m.key][ci]}
       <div class="trow">
@@ -85,7 +85,7 @@
         </span>
       </div>
     {/each}
-    <p class="tkey"><span><i class="fe"></i>read the query: fingerprint it, or embed it</span><span><i class="be"></i>look it up: vote on hashes, or search neighbours</span></p>
+    <p class="tkey"><span><i class="fe"></i>Build fingerprint</span><span><i class="be"></i>Search index and other overhead</span></p>
   </div>
 </div>
 

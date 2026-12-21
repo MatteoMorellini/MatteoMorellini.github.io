@@ -120,9 +120,9 @@
 
   <div class="views">
     <figure><canvas bind:this={cp} width={N} height={N} role="img" aria-label="Predicted tumour probability for each pixel"></canvas>
-      <figcaption>The model’s output: darker is more likely tumour</figcaption></figure>
+      <figcaption>Darker pixels indicate a higher predicted probability of tumour.</figcaption></figure>
     <figure><canvas bind:this={co} width={N} height={N} role="img" aria-label="Pixels above the threshold drawn over the scan, with the expert’s outline"></canvas>
-      <figcaption><span><i class="hit"></i>found</span> <span><i class="fa"></i>false alarm</span> <span><i class="ol"></i>expert outline</span></figcaption></figure>
+      <figcaption><span><i class="hit"></i>Correctly marked</span> <span><i class="fa"></i>False positive</span> <span><i class="ol"></i>Expert outline</span></figcaption></figure>
   </div>
 
   <div class="scores">
@@ -143,8 +143,8 @@
       </svg>
     </div>
     <dl>
-      <div><dt>Dice</dt><dd>{S ? f2(S.dice[lv]) : '–'}</dd><span>at threshold {f2(cut)}; at best {S ? f2(S.dice[S.best]) : '–'}</span></div>
-      <div><dt>Pixel AUROC</dt><dd>{S ? f2(S.auroc) : '–'}</dd><span>the same at every threshold</span></div>
+      <div><dt>Dice</dt><dd>{S ? f2(S.dice[lv]) : '–'}</dd><span>at threshold {f2(cut)} · Highest Dice shown {S ? f2(S.dice[S.best]) : '–'}</span></div>
+      <div><dt>Pixel AUROC</dt><dd>{S ? f2(S.auroc) : '–'}</dd><span>AUROC uses all thresholds.</span></div>
     </dl>
   </div>
 </div>

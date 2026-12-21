@@ -156,15 +156,15 @@
   const f3 = (v) => v.toFixed(3).replace(/^0/, '');
   const sg = (v, d = 1) => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(d);
   const HEAD = [
-    ['Less shortcut, same skill', 'Each dot is a method, averaged over all 27 settings. Further right, it holds up where the shortcut misleads; further up, it classifies better overall.'],
-    ['The average, taken apart', 'Each dot splits into nine: three benchmarks, three architectures. The tick in each row is unedited CLIP, the blue line what the edit adds.'],
-    ['The same edits, another task', 'The edits chosen for CelebA, unchanged, now rank faces for a text query. Further right, gender skews the results less; further up, they are more relevant.'],
+    ['Worst-group and overall accuracy', 'Each point averages 27 settings. Right means higher worst-group accuracy. Up means higher overall accuracy.'],
+    ['By benchmark and architecture', 'Each row averages three pre-training sources. The tick marks unedited CLIP. The blue line shows the change after editing.'],
+    ['Face retrieval', 'Further right means less gender skew in the selected pool. Higher points mean better precision on CelebA hair-colour queries.'],
   ];
   const say = (m, v) => {
     if (v === 0) return `${m.wg.toFixed(1)}% worst‑group, ${m.acc.toFixed(1)}% average accuracy`;
     const q = rv(m), b = rv(BASE);
     const d = (q.kl[pool] / b.kl[pool] - 1) * 100;
-    return `gender skew ${Math.abs(d) < 0.5 ? `unchanged at ${f3(q.kl[pool])}` : `${f3(b.kl[pool])} → ${f3(q.kl[pool])} (${sg(d, 0)}%)`}, precision ${b.p.toFixed(1)} → ${q.p.toFixed(1)}`;
+    return `gender skew ${Math.abs(d) < 0.5 ? `unchanged at ${f3(q.kl[pool])}` : `${f3(b.kl[pool])} → ${f3(q.kl[pool])} (${sg(d, 0)}%)`}, CelebA precision ${b.p.toFixed(1)} → ${q.p.toFixed(1)}`;
   };
 </script>
 
@@ -243,13 +243,13 @@
                   <text x={box.r + 12} y={rowY(r) + 4} class="cap" class:blue={M[followed].kind === 'ours' && d > 0} class:ink={M[followed].kind !== 'ours'}>{sg(d)}</text>
                   {#if top >= 0 && !fm}<text x={at.x[top * 9 + r]} y={rowY(r) - 8} text-anchor="middle" class="nm free">{M[top].name}</text>{/if}
                 {/each}
-                {#if !narrow}<text x={box.r + 12} y={box.b + 17} class="cap faint">gain of<tspan x={box.r + 12} dy="14">{M[followed].name}</tspan></text>{/if}
+                {#if !narrow}<text x={box.r + 12} y={box.b + 17} class="cap faint">change for<tspan x={box.r + 12} dy="14">{M[followed].name}</tspan></text>{/if}
               {:else}
                 <text x={baseTag.x} y={baseTag.y} class="nm base">unedited CLIP</text>
                 {#if box.r - at.x[0] > 84}<text x={box.r - (narrow ? 4 : 8)} y={box.t + 15} text-anchor="end" class="cap blue">{box.r - at.x[0] > 108 ? 'better on both' : 'better'}</text>{/if}
-                <text x={narrow ? 0 : 24} y={box.t - 12} class="cap">↑ {view === 0 ? 'average accuracy, %' : 'precision@500, %'}</text>
+                <text x={narrow ? 0 : 24} y={box.t - 12} class="cap">↑ {view === 0 ? 'average accuracy, %' : 'CelebA precision@500 (%)'}</text>
               {/if}
-              <text x={box.r} y={H - 8} text-anchor="end" class="cap">{view === 2 ? 'gender skew, KL@500 →' : 'worst‑group accuracy, % →'}</text>
+              <text x={box.r} y={H - 8} text-anchor="end" class="cap">{view === 2 ? 'Lower KL@500 →' : 'worst‑group accuracy, % →'}</text>
             </g>
           {/if}
         </svg>
@@ -260,8 +260,8 @@
       <p class="note" aria-live="polite">
         {#if fm && view === 1}{@const { k, a, b } = ROWS[focus.r]}<b>{fm.name}</b> on {BENCHMARKS[b]}, {BACKBONES[a]}: {fm[k][a][0].toFixed(1)}% worst‑group, {fm[k][a][1].toFixed(1)}% average.
         {:else if fm}<b>{fm.name}</b>: {say(fm, view)}.
-        {:else if view === 0}WεFix gains 13.5 points where the shortcut misleads, and average accuracy rises too.
-        {:else if view === 1}WεFix leads every method not given the bias in eight rows of nine; in the ninth, TTR does.
+        {:else if view === 0}WεFix gains 13.5 points in mean worst-group accuracy over unedited CLIP. Overall accuracy rises too.
+        {:else if view === 1}WεFix beat all four baselines not given the bias in eight of nine averages. TTR led on Waterbirds with ViT-L/14.
         {:else}<b>WεFix</b>: {say(M.find((m) => m.name === 'WεFix'), 2)}.{/if}
       </p>
       <p class="key"><span>{@render mark('ours')}<span class="nocase">WεFix</span></span><span>{@render mark('plus')}<span class="nocase">WεFix+</span></span><span>{@render mark('free')}not given the bias</span><span>{@render mark('given')}given the bias</span></p>
@@ -271,7 +271,7 @@
   <div class="foot">
     <button class="nav" disabled={view === 0} onclick={() => go(view - 1)}>← Back</button>
     <span class="dots" aria-hidden="true">{#each VIEWS as _, i}<span class:on={i === view}></span>{/each}</span>
-    <button class="nav" disabled={view === 2} onclick={() => go(view + 1)}>{['Take it apart →', 'Change task →', 'Next →'][view]}</button>
+    <button class="nav" disabled={view === 2} onclick={() => go(view + 1)}>{['By setting →', 'Retrieval →', 'Next →'][view]}</button>
   </div>
 </div>
 

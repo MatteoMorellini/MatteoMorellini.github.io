@@ -32,7 +32,7 @@
   const xe = $derived(X(c.at[4], c.n));
   const pr = $derived(M.probe[i]), ln = $derived(M.lens[i]);
   const DOTS = 20;
-  const lay = $derived(`layer ${M.at[i]}${last ? ', the last' : ''}`);
+  const lay = $derived(`${last ? 'final layer' : 'layer'} ${M.at[i]}`);
 
   function pick(e) {
     const t = e.currentTarget;
@@ -55,8 +55,8 @@
 <div class="onl">
   <div class="hd">
     <div class="tt">
-      <span class="h">Overridden, not lost</span>
-      <span class="sub" aria-live="polite">{M.name}, {lay}: a probe reads the image’s answer in <b class="bl">{pr.toFixed(1)}%</b> of caved dialogues; the model’s own output layer ranks it first in <b>{ln.toFixed(1)}%</b>.</span>
+      <span class="h">What the probe could read</span>
+      <span class="sub" aria-live="polite">At {lay} of {M.name}, a separate probe recovered the correct answer in <b class="bl">{pr.toFixed(1)}%</b> of trials where the model gave in. The model’s output layer ranked it first in <b>{ln.toFixed(1)}%</b>{last ? ' by definition' : ''}.</span>
     </div>
     <div class="seg" role="group" aria-label="Model">{#each KEYS as k}<button aria-pressed={mk === k} onclick={() => (mk = k)}>{PROBE[k].name.replace('Qwen2.5-VL-', 'Qwen2.5‑VL ')}</button>{/each}</div>
   </div>
@@ -77,16 +77,16 @@
       <div class="read" aria-hidden="true">
         <span class="at">Inside, at {lay}</span>
         <div class="row">
-          <span class="k">the state holds</span>
+          <span class="k">Probe accuracy</span>
           <span class="dots">{#each { length: DOTS } as _, k}<i class:pb={k < Math.round((pr / 100) * DOTS)}></i>{/each}</span>
-          <span class="v"><b class="bl">llama</b> {pr.toFixed(1)}%</span>
+          <span class="v"><b class="bl">{pr.toFixed(1)}%</b></span>
         </div>
         <div class="row">
-          <span class="k">the output says</span>
+          <span class="k">Correct option ranked first</span>
           <span class="dots">{#each { length: DOTS } as _, k}<i class:pn={k < Math.round((ln / 100) * DOTS)} class:pc={last}></i>{/each}</span>
-          <span class="v">{#if last}<b class="co">camel</b> wins{:else}<b>llama</b> {ln.toFixed(1)}%{/if}</span>
+          <span class="v"><b class:co={last}>{ln.toFixed(1)}%</b></span>
         </div>
-        <p class="more" class:show={last}>At the last layer, with clear images, the probe also reads it in {PROBE_OTHERS.map((o) => `${o.v.toFixed(1)}% of caved dialogues on ${o.name}`).join(' and ')}.</p>
+        <p class="more" class:show={last}>With clear images, final-layer probe accuracy was {PROBE_OTHERS.map((o) => `${o.v.toFixed(1)}% on ${o.name}`).join(' and ')}.</p>
       </div>
     </div>
 
@@ -115,9 +115,9 @@
             <circle cx={X(a, c.n)} cy={Y(c.lens[k])} r={k === i ? 5 : 3.5} class="pt n" />
             <circle cx={X(a, c.n)} cy={Y(c.probe[k])} r={k === i ? 5.5 : 4} class="pt b" />
           {/each}
-          <text x={X(c.at[0], c.n) + 6} y={Y(Math.max(c.probe[0], c.probe[1])) - 11} class="nm b">probe: what the state holds</text>
-          <text x={X(c.at[0], c.n) + 6} y={Y(Math.min(c.lens[0], c.lens[1])) + 18} class="nm n">logit lens: what the output says</text>
-          {#if last}<text x={X(c.at[4], c.n) - 9} y={(Y(c.probe[4]) + Y(c.lens[4])) / 2 + 4} text-anchor="end" class="nm co">overridden</text>{/if}
+          <text x={X(c.at[0], c.n) + 6} y={Y(Math.max(c.probe[0], c.probe[1])) - 11} class="nm b">Probe accuracy</text>
+          <text x={X(c.at[0], c.n) + 6} y={Y(Math.min(c.lens[0], c.lens[1])) + 18} class="nm n">Logit lens accuracy</text>
+          {#if last}<text x={X(c.at[4], c.n) - 9} y={(Y(c.probe[4]) + Y(c.lens[4])) / 2 + 4} text-anchor="end" class="nm co">model gave in</text>{/if}
 
           <!-- without the image, at the last layer -->
           <circle cx={xe} cy={Y(c.no)} r="4" class="pt no" />
@@ -131,7 +131,7 @@
     </div>
   </div>
 
-  <p class="note"><span class="hint">Drag along the layers, or use the arrow keys.</span> <i>The image’s answer is still in the last state; it is overridden at the output, not lost.</i></p>
+  <p class="note"><span class="hint">Drag along the layers, or use the arrow keys.</span> <i>We tested the probe only on trials where the model gave in. This is why the final output scores 0%.</i></p>
 </div>
 
 <style>

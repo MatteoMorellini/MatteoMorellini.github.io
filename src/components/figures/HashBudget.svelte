@@ -31,7 +31,7 @@
       <input type="range" min="0" max={pts.length - 1} step="1" bind:value={i} aria-valuetext={name(cur)} />
     </label>
     <div class="share">
-      <span class="sl">{cur.all ? 'All' : `The rarest ${(used * 100).toFixed(used < 0.01 ? 1 : 0)}%`} of the query’s ~{AVG_HASHES.toLocaleString('en')} hashes</span>
+      <span class="sl">{cur.all ? 'All' : `About ${(used * 100).toFixed(used < 0.01 ? 1 : 0)}%`} of the {AVG_HASHES.toLocaleString('en')} hashes in an average query</span>
       <span class="strip" aria-hidden="true"><i class:all={cur.all} style:width="{Math.max(used * 100, 0.6)}%"></i></span>
     </div>
   </div>
@@ -66,7 +66,7 @@
   </div>
 
   <p class="read">
-    With <b>{name(cur)}</b>: confidence <b class="num">{cur.conf.toFixed(3)}</b>, <b class="num">{human(cur.ms)}</b> per query{#if cur.all}, <b class="num">{Math.round(ALL.ms / budget.at(-1).ms)}×</b> slower than keeping the rarest 2,000, and less sure of the answer{/if}. Every budget finds all ten songs.
+    With <b>{name(cur)}</b>, the confidence score was <b class="num">{cur.conf.toFixed(3)}</b> and each query took <b class="num">{human(cur.ms)}</b>. {#if cur.all}Processing all hashes took about <b class="num">{Math.round(ALL.ms / budget.at(-1).ms)}</b> times as long as using 2,000. {/if}Every budget identified all ten songs.
   </p>
 </div>
 

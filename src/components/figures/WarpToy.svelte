@@ -104,7 +104,7 @@
   <div class="nums">
     <div><span class="n num">{s.end.toLocaleString('en')}</span><span class="d">steps until the last row is done</span></div>
     <div><span class="n num">{(util * 100).toFixed(0)}%</span><span class="d">of lanes doing useful work</span></div>
-    <div><span class="n num">{(s.end / sims.chunked.end).toFixed(1)}×</span><span class="d">slower than chunking long rows</span></div>
+    <div><span class="n num">{(s.end / sims.chunked.end).toFixed(1)}×</span><span class="d">as many steps as chunking</span></div>
   </div>
 </div>
 

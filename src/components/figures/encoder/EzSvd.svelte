@@ -97,7 +97,7 @@
     <line x1={G.bx} x2={G.bx + 64 * G.bw} y1={G.cy} y2={G.cy} class="axis" data-in="0.65" data-fx="right" data-d="0.2" />
     {#if !narrow}
       <text x={G.bx - 8} y={G.cy + 4} class="cap" text-anchor="end" data-in="0.65">0</text>
-      <text x="24" y={SH - 34} class="note" data-in="0.83" data-x>On this photo, component {TARGET + 1} has a large reading coefficient φ<tspan class="sb" dy="3">c</tspan><tspan dy="-3">(x) = r</tspan><tspan class="sb" dy="3">c</tspan><tspan dy="-9" class="up">⊤</tspan><tspan dy="6">z̄(x), so it writes a lot. Values are illustrative.</tspan></text>
+      <text x="24" y={SH - 34} class="note" data-in="0.83" data-x>On this photo, component {TARGET + 1} has a large reading coefficient φ<tspan class="sb" dy="3">c</tspan><tspan dy="-3">(x) = r</tspan><tspan class="sb" dy="3">c</tspan><tspan dy="-9" class="up">⊤</tspan><tspan dy="6">z̄(x), so it contributes strongly here. Values are illustrative.</tspan></text>
       <text x="24" y={SH - 14} class="note" data-in="0.86" data-x>WεFix scores every component of the heads in the last four layers: 4 × 16 × 64 = 4096 on ViT‑L/14.</text>
     {/if}
   </svg>

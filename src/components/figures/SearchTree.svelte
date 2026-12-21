@@ -206,7 +206,7 @@
       </div>
       <p class="read">
         {#if hover === null}
-          The best plan, found by all four searches: {BB_BEST_SCORE} points. Parcels lose value over time, so a delivery pays less than face value. Hover a wedge for another plan.
+          The best plan, found by all four searches: {BB_BEST_SCORE} points. Parcels lose value over time, so a delivery pays less than face value. Hover over a wedge for another plan.
         {:else if stOf(hover) === 0}
           <span class="muted">Never reached: an earlier bound cut this branch.</span>
         {:else if stOf(hover) === 2}

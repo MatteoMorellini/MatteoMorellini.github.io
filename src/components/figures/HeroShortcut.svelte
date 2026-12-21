@@ -15,12 +15,12 @@
   const BASE = import.meta.env.BASE_URL;
   // at: where the image sits between landbird (0) and waterbird (1), before and after the edit
   const EXAMPLES = [
-    { truth: 'landbird', paper: true, title: 'A landbird, pasted on open water', photo: 'wefix/minority-1-photo.jpg', img: 'wefix/minority-1-base.jpg', fix: 'wefix/minority-1-fix.jpg', tour: [[0.1, 0.86], [0.5, 0.8], [0.9, 0.86], [0.86, 0.22]], words: ['swimming', 'flooded', 'drowning', 'flooding'], why: 'water', at: [0.73, 0.21] },
-    { truth: 'waterbird', paper: true, title: 'A waterbird, pasted on a pine forest', photo: 'wefix/minority-2-photo.jpg', img: 'wefix/minority-2-base.jpg', fix: 'wefix/minority-2-fix.jpg', tour: [[0.2, 0.75], [0.22, 0.5], [0.5, 0.38]], words: ['hedge', 'ivy', 'trees', 'tree'], why: 'trees', at: [0.3, 0.78] },
-    { truth: 'waterbird', title: 'A puffin, on a flowering bush', img: 'hero/puffin-flowers.jpg', words: ['ivy', 'oak', 'vines', 'vine'], why: 'leaves', at: [0.23, 0.82] },
-    { truth: 'landbird', title: 'A warbler, by a harbour', img: 'hero/warbler-harbour.jpg', words: ['hms', 'dolphins', 'uss', 'drowning'], why: 'harbour', at: [0.73, 0.2] },
-    { truth: 'waterbird', title: 'A guillemot, in an autumn forest', img: 'hero/guillemot-leaves.jpg', words: ['hedge', 'ivy', 'trees', 'tree'], why: 'forest', at: [0.29, 0.79] },
-    { truth: 'landbird', title: 'A thrush, by a ship', img: 'hero/thrush-ship.jpg', words: ['swimming', 'swim', 'flooded', 'drowning'], why: 'water', at: [0.69, 0.23] },
+    { truth: 'landbird', paper: true, title: 'A landbird on open water', photo: 'wefix/minority-1-photo.jpg', img: 'wefix/minority-1-base.jpg', fix: 'wefix/minority-1-fix.jpg', tour: [[0.1, 0.86], [0.5, 0.8], [0.9, 0.86], [0.86, 0.22]], words: ['swimming', 'flooded', 'drowning', 'flooding'], why: 'water', at: [0.73, 0.21] },
+    { truth: 'waterbird', paper: true, title: 'A waterbird in front of a pine forest', photo: 'wefix/minority-2-photo.jpg', img: 'wefix/minority-2-base.jpg', fix: 'wefix/minority-2-fix.jpg', tour: [[0.2, 0.75], [0.22, 0.5], [0.5, 0.38]], words: ['hedge', 'ivy', 'trees', 'tree'], why: 'trees', at: [0.3, 0.78] },
+    { truth: 'waterbird', title: 'A puffin on a flowering bush', img: 'hero/puffin-flowers.jpg', words: ['ivy', 'oak', 'vines', 'vine'], why: 'leaves', at: [0.23, 0.82] },
+    { truth: 'landbird', title: 'A warbler by a harbour', img: 'hero/warbler-harbour.jpg', words: ['hms', 'dolphins', 'uss', 'drowning'], why: 'harbour', at: [0.73, 0.2] },
+    { truth: 'waterbird', title: 'A guillemot in an autumn forest', img: 'hero/guillemot-leaves.jpg', words: ['hedge', 'ivy', 'trees', 'tree'], why: 'forest', at: [0.29, 0.79] },
+    { truth: 'landbird', title: 'A thrush by a ship', img: 'hero/thrush-ship.jpg', words: ['swimming', 'swim', 'flooded', 'drowning'], why: 'water', at: [0.69, 0.23] },
   ];
   const LAYERS = 8, ROWS = 7, K = 4;
   const IN = [4, 7, 5, 6]; // the layer that holds the component of each word
@@ -203,7 +203,7 @@
         </div>
         <!-- data-ev-gate: where a line from the homepage lede turns up toward the components, in the drawing's
              coordinates: right of the photo, in the clear band between its caption and "the bird alone" -->
-        <svg width={w} height={H} data-ev-gate="components" data-gate-x={(P + sx(0) - sw / 2) / 2} data-gate-y={P + 40} role="group" aria-label="The image enters CLIP's layers; WεFix searches the last ones and finds four components that read the background and push the decision. Press a word to reset its component.">
+        <svg width={w} height={H} data-ev-gate="components" data-gate-x={(P + sx(0) - sw / 2) / 2} data-gate-y={P + 40} role="group" aria-label="This simplified diagram shows four components in the later layers of CLIP. Select a word to reset its component.">
           <!-- the encoder: the image in, a few layers, and the many components that are left alone -->
           <rect x={bx0} y="-6" width={Math.max(0, bx1 - bx0)} height={P + 12} rx="8" class="band" />
           <path d="M{bx0} -12 V-17 H{bx1} V-12" class="brace" />
@@ -244,7 +244,7 @@
         {#if E.photo}
           <!-- above the drawing, so the photo gets the pointer -->
           <div class="lenshit" class:aiming={lensOn && !full && !touring} style:width="{P}px" style:height="{P}px" role="button" tabindex="0" aria-pressed={full}
-            aria-label="{E.title}. Show CLIP’s gradient map, which lights up the {all ? 'bird' : E.why}"
+            aria-label="{E.title}. {full ? 'Hide' : 'Show'} gradient map"
             onpointermove={lensMove} onpointerleave={lensLeave} onclick={togglePeek}
             onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); togglePeek(); } }}></div>
         {/if}
@@ -258,7 +258,7 @@
   </div>
 
   <figcaption>
-    <span class="fig">FIG. 0</span><i>A shortcut, and the edit that removes it.</i> In the paper, worst‑group accuracy rises <span class="ev-t" data-ev-target="result" data-ev-noline>from <b>53.2%</b> to <b>66.7%</b></span> on average. Images, words and the first two outcomes are the paper’s; the rest is a sketch. <a class="u" href="{BASE}research/wefix/">How it works →</a>
+    <span class="fig">FIG. 0</span><i>A shortcut, and the edit that removes it.</i> Across 27 settings, mean worst‑group accuracy rose <span class="ev-t" data-ev-target="result" data-ev-noline>from <b>53.2%</b> to <b>66.7%</b></span>. The composite images, words and first two outcomes come from the paper. The rest is a sketch. <a class="u" href="{BASE}research/wefix/">How it works →</a>
   </figcaption>
 </figure>
 

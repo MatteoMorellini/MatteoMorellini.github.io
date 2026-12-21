@@ -120,7 +120,7 @@
 <div class="lvl">
   <div class="hd" bind:clientHeight={hdH}>
     <span class="h">CLIP ViT‑L/14 image encoder</span>
-    <span class="sub">{narrow ? 'Tap' : 'Click'} layer 21. The image becomes 257 tokens; 24 residual layers rewrite them; the class token, projected by <i>P</i> and normalised onto the unit sphere, decides the class.</span>
+    <span class="sub">{narrow ? 'Tap' : 'Click'} layer 21. The image becomes 256 patch tokens and a class token. After 24 layers, CLIP projects the class token with <i>P</i> and normalises it to classify the image.</span>
   </div>
 
   {#if !narrow}

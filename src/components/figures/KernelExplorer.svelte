@@ -28,8 +28,8 @@
   const m = $derived(SPMV1.matrices.find((r) => r.name === sel));
   const gain = $derived(m.k[ours][0] / m.k[base][0]);
   const LEGEND = [
-    { k: base, l: 'CSR-Adaptive, published' },
-    { k: ours, l: 'with my long-row path' },
+    { k: base, l: 'CSR-Adaptive baseline' },
+    { k: ours, l: 'Revised CSR-Adaptive' },
     { k: ref, l: 'cuSPARSE' },
     { k: 'other', l: 'three simpler kernels' },
   ];
@@ -70,7 +70,7 @@
         class:on={sel === r.name}
         role="button"
         tabindex="0"
-        aria-label="{r.name}: published {a[0]}, with long-row path {b[0]}, cuSPARSE {c[0]} GFLOP/s"
+        aria-label="{r.name}: baseline {a[0]}, revised {b[0]}, cuSPARSE {c[0]} GFLOP/s"
         onpointerenter={() => (sel = r.name)}
         onfocus={() => (sel = r.name)}
         onclick={() => (sel = r.name)}
@@ -100,12 +100,12 @@
   </svg>
 
   <p class="readout">
-    <b>{m.name}</b>{#if gain > 2}: a {short(ROWSTATS[m.name].max)}-non-zero row stalls the published kernel on one warp, at <span class="num">{m.k[base][0]}</span> GFLOP/s. The long-row path lifts it to <b class="blue num">{m.k[ours][0]}</b> ({gain.toFixed(1)}×), against <span class="num">{m.k[ref][0]}</span> for cuSPARSE.
-    {:else if gain < 0.95}: no row is long enough to need the new path, and the block size it requires costs {((1 - gain) * 100).toFixed(0)}% (<span class="num">{m.k[base][0]}</span> → <span class="num">{m.k[ours][0]}</span> GFLOP/s).
-    {:else}: the longest row has {short(ROWSTATS[m.name].max)} non-zeros, so the new path changes little (<span class="num">{m.k[base][0]}</span> → <span class="num">{m.k[ours][0]}</span> GFLOP/s).
+    <b>{m.name}</b> has {ROWSTATS[m.name].max.toLocaleString('en-GB')} non-zero entries in its longest row.
+    Throughput changed from <span class="num">{m.k[base][0]}</span> to <b class="blue num">{m.k[ours][0]}</b> GFLOP/s ({gain > 1 ? '+' : ''}{((gain - 1) * 100).toFixed(1)}%).
+    {#if gain > 2}cuSPARSE reached <span class="num">{m.k[ref][0]}</span> GFLOP/s.
     {/if}
     <span class="all num">
-      {#each SPMV1.kernels as k, j}{j ? ' · ' : ''}{k.replace(' (published)', '').replace(' + long-row', ' + long')} {m.k[k][0]}{#if !m.k[k][1]}†{/if}{/each}
+      {#each SPMV1.kernels as k, j}{j ? ' · ' : ''}{k === base ? 'CSR-Adaptive baseline' : k === ours ? 'Revised CSR-Adaptive' : k} {m.k[k][0]}{#if !m.k[k][1]}†{/if}{/each}
     </span>
   </p>
 </div>

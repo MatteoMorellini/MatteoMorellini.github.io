@@ -23,7 +23,7 @@ export const BB_SCENARIO = {
 // Node counts of the four searches on this map, all returning the same plan.
 export const BB_LADDER = [
   { k: 'all', label: 'Every order, all 6 delivery cells', nodes: 66473, plans: 49392 },
-  { k: 'reduced', label: 'Every order, 2 useful delivery cells', nodes: 2713, plans: 1296 },
+  { k: 'reduced', label: 'Every order, 2 selected delivery cells', nodes: 2713, plans: 1296 },
   { k: 'conservative', label: '+ bound on immediate reward', nodes: 1759, plans: 615, pruned: 487 },
   { k: 'earliest', label: '+ bound on earliest delivery', nodes: 209, plans: 84, pruned: 82 },
 ];

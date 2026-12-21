@@ -92,10 +92,10 @@
       <input type="range" min="-10" max="30" step="1" bind:value={snr} />
     </label>
     <ul class="nums" aria-label="Legend and counts">
-      <li><i class="key song" aria-hidden="true"></i><span><b class="num">{peakKept}</b> of the song’s {cleanPeaks.length} peaks found</span></li>
-      <li><i class="key ring" aria-hidden="true"></i><span><b class="num">{lost.length}</b> lost to the noise</span></li>
-      <li><i class="key noise" aria-hidden="true"></i><span><b class="num">{spurious}</b> peaks picked from noise</span></li>
-      <li class="hm"><span><b class="num">{Math.round((kept / cleanHashes.size) * 100)}%</b> of hashes still match</span></li>
+      <li><i class="key song" aria-hidden="true"></i><span><b class="num">{peakKept}</b> of {cleanPeaks.length} peaks unchanged</span></li>
+      <li><i class="key ring" aria-hidden="true"></i><span><b class="num">{lost.length}</b> lost peaks</span></li>
+      <li><i class="key noise" aria-hidden="true"></i><span><b class="num">{spurious}</b> new peaks after noise</span></li>
+      <li class="hm"><span><b class="num">{Math.round((kept / cleanHashes.size) * 100)}%</b> of clean hashes retained</span></li>
     </ul>
   </div>
 
@@ -131,7 +131,7 @@
         {#each sel as h}<code class:bad={!cleanHashes.has(h.key)}>({h.f1}, {h.f2}, Δt={h.dt})</code>{/each}
       </span>
     {:else}
-      <span class="muted">Hover a peak to see the hashes it anchors: <span class="b">blue</span> ones still match the clean recording, <span class="c">coral</span> ones no longer do.</span>
+      <span class="muted">Hover over a peak to see its hashes. <span class="b">Blue</span> hashes still match the clean signal. The <span class="c">coral</span> ones no longer do.</span>
     {/if}
   </div>
 </div>

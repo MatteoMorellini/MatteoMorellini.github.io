@@ -66,7 +66,7 @@
   })();
   const BUDGET = 0.05; // fraction removed in this sketch
   const pop = $derived(POP.map((p) => (gates ? p.on : p.off)));
-  const rank = $derived(pop.filter((v) => v > S).length + 1);
+  const higher = $derived(pop.filter((v) => v > S).length);
   const cut = $derived([...pop].sort((a, b) => b - a)[Math.round(BUDGET * pop.length) - 1]);
   const removed = $derived(S >= cut);
   const LMIN = -6, LMAX = 0, NB = 48;
@@ -116,9 +116,9 @@
   const HX = (v) => ((Math.log10(Math.max(v, 1e-6)) - LMIN) / (LMAX - LMIN)) * (HW - 16) + 8;
   const ang = (a) => ((Math.round(a) % 360) + 360) % 360;
   const SUM = {
-    short: 'It reads the attribute and pushes the decision, and both of its ends sit among the attribute words: it ranks near the top and is removed.',
-    cls: 'It writes along the class decision and even reads partly along the attribute, but both ends sit among class names. The gates rank it low, so it is kept: removing it would remove the bird.',
-    clsOff: 'Without the gates only the alignments count. It reads partly along the attribute and writes along the decision, so it ranks near the top and would be removed with the class evidence it carries. In the paper, dropping the gates costs 9.6 points of worst‑group accuracy (Table 3).',
+    short: 'The component reads the attribute and pushes the decision towards one class. Both directions align closely with attribute words.',
+    cls: 'Both directions align with class names. Editing this component could remove useful evidence about the bird.',
+    clsOff: 'With gates off, strength and both alignments still count. This component carries class evidence. Removing the gates cost 9.6 points of worst-group accuracy in the paper (Table 3).',
     off: 'It reads the attribute but writes away from the class decision: the write alignment falls to its floor and the score with it.',
     weak: 'Its directions are right, but it barely moves the embedding: strength γ keeps it low.',
   };
@@ -234,7 +234,7 @@
         <p class="keyl"><span class="sw a"></span>attribute words <span class="sw c"></span>class names: a gate is the attribute share</p>
 
         <div class="rank">
-          <svg width={narrow ? w : HW} height="74" role="img" aria-label="Scores of 4096 components; this one ranks {rank}.">
+          <svg width={narrow ? w : HW} height="74" role="img" aria-label="{higher} of 4,096 simulated components score higher.">
             {#each hist as n, k}
               {@const bw = (HW - 16) / NB}
               <rect x={8 + k * bw} y={52 - (n / HMAX) * 40} width={bw - 1} height={(n / HMAX) * 40} class="hb" class:top={LMIN + ((k + 0.5) * (LMAX - LMIN)) / NB >= Math.log10(cut)} />
@@ -249,11 +249,11 @@
             <text x={HW - 8} y="72" class="cap" text-anchor="end">1</text>
             <text x={HW / 2} y="72" class="cap" text-anchor="middle">S<tspan class="sb" dy="2">c</tspan><tspan dy="-2">, log scale</tspan></text>
           </svg>
-          <p class="verdict" aria-live="polite"><b class:rm={removed}>{removed ? 'Removed' : 'Kept'}</b>: rank <span class="num">{rank.toLocaleString('en-GB')}</span> of 4,096{!gates && preset === 'cls' ? '. Without the gates, the class component would be removed with the shortcut.' : '.'}</p>
+          <p class="verdict" aria-live="polite"><b class:rm={removed}>{removed ? 'Removed' : 'Kept'}</b> · <span class="num">{higher.toLocaleString('en-GB')}</span> of 4,096 comparison components score higher.</p>
         </div>
       </div>
     </div>
-    <p class="sum">{preset ? SUM[preset === 'cls' && !gates ? 'clsOff' : preset] : 'Drag either arrow, or use the arrow keys on its handle. A component ranks high only if it reads the attribute, writes along the class decision, and both ends sit closer to attribute words than to class names.'}</p>
+    <p class="sum">{preset ? SUM[preset === 'cls' && !gates ? 'clsOff' : preset] : gates ? 'Drag either arrow or use the arrow keys on its handle. Stronger alignment with attribute words increases the gate value.' : 'With gates off, drag either direction or use the arrow keys to change its alignment.'}</p>
   {/if}
 </div>
 

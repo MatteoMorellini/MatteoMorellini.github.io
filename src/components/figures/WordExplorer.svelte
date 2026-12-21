@@ -33,7 +33,7 @@
   const SHORT = { Waterbirds: 'water vs. land', CelebA: 'gender', UrbanCars: 'scene and co-occurring objects' };
   const aside = $derived(
     B.name === 'CelebA' && method === 'wefix' && !leak
-      ? bb === 0 ? 'nor written by its top component on this backbone (Sec. C.2)' : 'yet its top component writes women against men (Sec. C.2)'
+      ? bb === 0 ? 'The top component shows no clear gender distinction here.' : 'The top component still distinguishes female from male concepts.'
       : leak ? 'top 3 per class (Sec. C.1)' : null
   );
 
@@ -43,8 +43,8 @@
     { k: 'ctx', t: 'context direction', d: 'The normalised difference of the two classes’ mean embeddings.' },
     { k: 'score', t: 'score 19,393 words', d: 'Each word, put next to every subclass name in four templates, is scored by how far its effect points along the context direction.' },
     { k: 'filter', t: 'filter', d: 'Sentence‑BERT drops words too close to the class names, such as bird species or car brands.' },
-    { k: 'lists', t: 'word lists', d: 'The top words on each side: the lists below, five per class.', on: true },
-    { k: 'split', t: 'split each class', d: 'Each class is split by how strongly it projects onto the word direction, and the halves are contrasted within the class.' },
+    { k: 'lists', t: 'word lists', d: leak ? 'Showing three words per class.' : 'Showing the top five of 30 per class.', on: true },
+    { k: 'split', t: 'split each class', d: 'Group the examples in each class by their projection onto the word direction. Compare the two groups.' },
     { k: 'attr', t: 'attribute direction', d: 'The shortcut with the class held fixed: what the read alignment of Fig. 3 measures against.' },
   ]);
   let step = $state(null);
@@ -124,7 +124,7 @@
         <span class="bias">{SHORT[B.name]}</span>
         {#if aside}<span class="aside">{aside}</span>{/if}
         {#if B.name === 'CelebA'}
-          <button class="mask" aria-pressed={leak} onclick={toggleMask} title="Available for LAION‑2B L/14 with WεFix (Sec. C.1)">
+          <button class="mask" aria-pressed={leak} onclick={toggleMask} title={canNomask ? 'Compare the words with and without masking (Sec. C.1)' : 'Switches to WεFix on LAION‑2B ViT‑L/14'}>
             {leak ? 'Mask names again' : 'Turn off masking'}
           </button>
         {/if}
@@ -145,7 +145,7 @@
           {#key src(side)}
             <img src={src(side)} alt="Five {B.classes[1]} and five {B.classes[0]} test images that project {side ? 'most' : 'least'} onto the word direction" in:fly={{ x: side ? 24 : -24, duration: 450, delay: 120 }} />
           {/key}
-          <span class="sx label">{side ? 'most along it' : 'least along it'}</span>
+          <span class="sx label">{side ? 'Highest' : 'Lowest'}</span>
         </div>
       {/each}
     {:else}

@@ -48,7 +48,7 @@
 
 <div class="pp">
   <div class="stage">
-    <div class="hdr"><span class="h">Take one piece out</span><span class="sub">The method, written out in order, and the points of worst‑group accuracy it loses without each piece.</span></div>
+    <div class="hdr"><span class="h">Change one part</span><span class="sub">The change in worst-group accuracy for each adjustment, in percentage points.</span></div>
 
     <div class="board" style:--s="{S}px">
       {#each STAGES as st, si}

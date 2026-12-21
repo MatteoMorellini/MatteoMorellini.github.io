@@ -32,7 +32,7 @@
 
 <div class="mf">
   <div class="pick">
-    <p class="ph"><span class="label">Pick a mission</span> <span class="phd">25 messages from the evaluation suite, named as in its tests; each is sent to the agent mid-game</span></p>
+    <p class="ph"><span class="label">Choose a mission</span> <span class="phd">25 test messages with illustrative tool arguments</span></p>
     {#each [1, 2, 3] as lv}
       <div class="grp" role="group" aria-label="{CLASSES[lv].name} missions">
         <span class="gl label">{CLASSES[lv].name}</span>
@@ -47,9 +47,9 @@
     {/each}
   </div>
 
-  <div class="stepper" role="group" aria-label="Pick a mission">
+  <div class="stepper" role="group" aria-label="Choose a mission">
     <button onclick={() => pick((sel + MISSIONS.length - 1) % MISSIONS.length)} aria-label="Previous mission">←</button>
-    <span class="num">Pick a mission · {sel + 1} of {MISSIONS.length}</span>
+    <span class="num">Mission · {sel + 1} of {MISSIONS.length}</span>
     <button onclick={() => pick((sel + 1) % MISSIONS.length)} aria-label="Next mission">→</button>
   </div>
 
@@ -58,20 +58,20 @@
       <p class="said"><span class="label sk">Mission {sel + 1} · {CLASSES[M.level].name}</span>“{M.message}”</p>
       <div class="lanes">
         <section class="zone llm">
-          <div class="zh"><span class="zt">Language model</span><span class="zs">one call per mission</span><span class="eh label">In the evaluation</span></div>
+          <div class="zh"><span class="zt">Language model</span><span class="zs">two steps</span><span class="eh label">In the evaluation</span></div>
           <div class="srow" style:--i="0">
             <span class="sk label">1 Class</span>
             <p class="sv cls"><span class="pill">{CLASSES[M.level].name}</span> <span class="cd">{CLASSES[M.level].d}{M.answer ? ', needs a reply' : ''}</span></p>
-            <div class="ev">{@render bar(R[1], R[0], 'right')}</div>
+            <div class="ev">{@render bar(R[1], R[0], 'correct type')}</div>
           </div>
           <div class="srow" style:--i="1">
-            <span class="sk label">2 Calls</span>
+            <span class="sk label">2 Expected tools</span>
             <ol class="sv calls">
               {#each C.calls as c, k}
                 <li style:--k={k}><code><span class="fn">{c.fn}</span>({#each c.args.split(/(\$\d)/) as part}{#if /^\$\d$/.test(part)}<span class="ref">{part}</span>{:else}{part}{/if}{/each})</code>{#if c.res}<span class="res num">→ {#if used(k)}<span class="ref">${k + 1}</span>&nbsp;=&nbsp;{/if}{c.res}</span>{/if}</li>
               {/each}
             </ol>
-            <div class="ev">{@render bar(R[3], R[0], 'exact')}{@render bar(R[4], R[0], 'same meaning')}</div>
+            <div class="ev">{@render bar(R[3], R[0], 'exact sequence')}{@render bar(R[4], R[0], 'same meaning')}</div>
           </div>
         </section>
 
@@ -86,7 +86,7 @@
           <span class="label tk">Becomes</span>
           <p class="dest">{DEST[C.to]}</p>
           <p class="does">{C.does}</p>
-          <p class="never">The model never issues a move.</p>
+          <p class="never">The agent controls each move.</p>
         </section>
       </div>
     </div>

@@ -12,13 +12,13 @@ export const ROAD = [
   {
     type: 'stop', when: '2024', where: 'Milan',
     title: 'A first look at vision‑language models',
-    body: 'An internship at the Humanitas AI Center, inside a research hospital, that became my bachelor’s thesis: <i>From 2D to 3D: Adapting Foundation Models for Brain Tumour Segmentation</i>. I tested CLIP‑based anomaly detectors on brain metastases, work that fed into a co‑authored <i>Journal of Medical Systems</i> paper, and stretched a 2D vision transformer to 3D MRI (Dice 0.35 → 0.60). Vision‑language models have been my subject ever since.',
+    body: 'My internship at the Humanitas AI Center led to my bachelor’s thesis on brain tumour segmentation. I tested CLIP-based methods for detecting brain metastases and co-authored a <i>Journal of Medical Systems</i> paper on anomaly detection in brain MRI. For my thesis, I adapted a 2D vision transformer to read five MRI slices at a time (Dice 0.35 → 0.60).',
     links: [{ label: 'The MRI project', href: 'projects/brain-mri/' }],
   },
   {
     type: 'aside', icon: 'mountain',
     title: 'Travel and hiking',
-    body: 'I travel to uncomfortable places, to meet people and hear about their lives, and I hike or ride whenever I can.',
+    body: 'I like travelling outside my comfort zone and hearing about the lives of people I meet. Whenever I can, I go hiking or cycling.',
     h: 720,
     photos: [
       { src: 'about/appennino.jpg', alt: 'Me, a small figure on a grassy ridge above a sea of clouds in the Appennino Reggiano', note: 'Appennino Reggiano, my local gem', at: 'top', x: 28, y: 0, w: 200, rot: -4, nx: 22, ring: [38.3, 72.4, 7, 5.2] },
@@ -28,25 +28,25 @@ export const ROAD = [
   },
   {
     type: 'stop', when: '2025', where: 'Trento',
-    title: 'A master’s, and a habit of detours',
-    body: 'An MSc in Artificial Intelligence Systems at the University of Trento, where coursework took me well beyond vision: a song‑recognition engine, a multi‑GPU sparse kernel in CUDA and MPI, a team of autonomous delivery agents. Outside class, I like walking into topics I know nothing about. That is how Judea Pearl’s <i>Causality</i> and Sutton and Barto’s <i>Reinforcement Learning</i>, among others, ended up on my desk.',
+    title: 'A master’s and a few detours',
+    body: 'I started an MSc in Artificial Intelligence Systems at the University of Trento. My coursework took me beyond computer vision. I worked on song recognition, multi-GPU computing and autonomous delivery agents. I also like picking up books on unfamiliar subjects. That’s how Judea Pearl’s <i>Causality</i> and Sutton and Barto’s <i>Reinforcement Learning</i> ended up on my desk.',
     links: [{ label: 'The projects', href: '#projects' }],
   },
   {
     type: 'aside', icon: 'books',
     title: 'Reading',
-    body: 'Mostly Russian and American novels. Two recent favourites: <i>Stoner</i> by John Williams and <i>Demon Copperhead</i> by Barbara Kingsolver.',
+    body: 'I mostly read Russian and American novels. Two favourites are <i>Stoner</i> by John Williams and <i>Demon Copperhead</i> by Barbara Kingsolver.',
   },
   {
     type: 'stop', when: '2026', where: 'FBK, Trento',
     title: 'Why interpretability',
     body: 'At Fondazione Bruno Kessler I met researchers in the <a href="https://dvl.fbk.eu">Deep Visual Learning group</a> who were working on interpretability, just as I was reading LessWrong: Chris Olah and Neel Nanda on circuits, Paul Christiano and Eliezer Yudkowsky on why alignment matters. Asking <i>what</i> a model gets wrong became asking <i>where</i>, and the answer became WεFix, the first paper I led.',
-    links: [{ label: 'Read the explorable', href: 'research/wefix/' }],
+    links: [{ label: 'Explore the paper', href: 'research/wefix/' }],
   },
   {
     type: 'aside', icon: 'board',
     title: 'Board games',
-    body: 'Evenings, or the odd afternoon on a picnic blanket, around a board game with friends.',
+    body: 'I play board games with friends in the evenings, sometimes on a picnic blanket in the afternoon.',
     h: 380,
     photos: [
       { src: 'about/catan.jpg', alt: 'Friends setting up Catan on a picnic blanket', note: 'Catan, everywhere we go', at: 'bottom', x: 16, y: 8, w: 340, rot: 2, nx: 40 },
@@ -60,7 +60,7 @@ export const ROAD = [
   {
     type: 'stop', kind: 'next', pin: 'next', when: 'Autumn 2027', where: 'Open to relocating',
     title: 'Where the road goes next',
-    body: 'I finish my MSc in October 2027 and I’m looking for a PhD or a research engineer role in computer vision or explainable AI. I’m early in interpretability and safety and keeping my options open. What draws me is impact: work that changes how models are built and trusted.',
+    body: 'I expect to finish my MSc in October 2027. I’m looking for a PhD position or a research engineer role in computer vision or explainable AI. I want my work to influence how people build models and decide when to trust them.',
     cta: true,
   },
 ];
