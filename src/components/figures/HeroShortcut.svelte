@@ -144,11 +144,11 @@
   <div class="card">
     <div class="hd">
       <span class="h">{E.title}</span>
+      <!-- the subtitle changes only with the outcome of the whole edit: a hover or a single reset changing it
+           made the card grow or shrink by a line -->
       <span class="sub" aria-live="polite">
-        {#if hover !== null}It reads <i>{E.words[hover]}</i> and writes toward {wrong}. Click to {cut[hover] ? 'restore' : 'reset'}.
-        {:else if all && E.paper}CLIP now calls it a <b class="ok">{E.truth}</b>. Same image, no retraining.
+        {#if all && E.paper}CLIP now calls it a <b class="ok">{E.truth}</b>. Same image, no retraining.
         {:else if all}Only the bird is left to decide: <b class="ok">{E.truth}</b>.
-        {:else if nCut}{nCut} of {K} components reset{#if right}: the bird now outweighs the {E.why}{/if}.
         {:else if E.paper}CLIP calls it a <b>{wrong}</b>. It is reading the {E.why}, not the bird.
         {:else}CLIP is pulled toward <b>{wrong}</b> by the {E.why}.{/if}
       </span>
