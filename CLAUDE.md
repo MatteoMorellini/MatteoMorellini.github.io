@@ -74,7 +74,8 @@ file records the decisions and preferences behind it, so new work stays consiste
   (`minority-*-photo/base/fix.jpg`, the same 300 px crop); it tours the water once when the figure first comes into
   view. A tap, click or Enter shows the whole map (on a phone the photo is 98 px, too small for a lens under a
   finger), and so does the edit, which crossfades to the edited model's map. The lens never changes the
-  figure's text: an extra line made the card jump. The Fig. 6 photos have no real map, so no lens. The lens
+  figure's text: an extra line made the card jump. Nor does a hover or a single reset: the subtitle changes only
+  with the outcome of the whole edit. The Fig. 6 photos have no real map, so no lens. The lens
   glides after the mouse, its ring replaces the cursor, and the rest of the photo mutes slightly while it is open.
 - Two terms in the homepage lede point at their evidence in Fig. 0 (`.ev` with `data-ev`; targets carry
   `data-ev-target`): "find the components" rings the four components, "fix those components directly" rings
@@ -109,7 +110,8 @@ file records the decisions and preferences behind it, so new work stays consiste
   moves. The clicked element opens into the next level, the objects both levels share travel to their new place,
   and the rest is built around them (`encoder/morph.js`; `data-m`, `data-in` and `data-x` mark the parts). The OV
   matrix and its vectors come from `encoder/ov.js`, so they are the same objects in every level, and head 11’s
-  pattern comes from `encoder/attention.js`. Keep it that way. Below 940 px of figure width it stacks into one
+  pattern comes from `encoder/attention.js`. Keep it that way. The patch-token lanes fade out just past the last
+  layer (only CLS is read out); ending them abruptly looked unfinished. Below 940 px of figure width it stacks into one
   column of at most 460 px.
 - Figures of the WεFix page share one shape, set by Figs. 1 and 2: a single calm stage, a serif title with one sentence,
   labels on the marks rather than beside them, one italic line of takeaway, and objects that travel between views.
@@ -138,7 +140,10 @@ file records the decisions and preferences behind it, so new work stays consiste
 - Homepage motion: the surprise belongs to Fig. 0's lens and the lede's links to it, so the rest stays still. The one other effect:
   moving between a homepage entry and its write-up, the title travels with the browser's own view
   transitions (off with reduced motion). The script in `Base.astro`'s head names only the title in use
-  (`data-vt` on the homepage, `data-vt-self` on the write-up), never every card. Tried and dropped, as
+  (`data-vt` on the homepage, `data-vt-self` on the write-up), never every card, and only if it is on screen.
+  The new title starts where the old one was, scaled to its type size, and grows into place; the browser's own
+  move slid the full-size title in from the bottom right. The dev server can't show these transitions (it
+  injects the CSS after first paint): check them on `astro build` + `astro preview`, with the Browser pane shown. Tried and dropped, as
   generic or forcing: scroll snapping (it pulled readers back from the footer and caught them mid-list),
   a sticky "01 — Research" label, the hero fading as it scrolls out, and list items rising into view.
 - The residual stream (homepage, from 900 px wide): a hairline down the left margin (34 px from the text, or halfway
