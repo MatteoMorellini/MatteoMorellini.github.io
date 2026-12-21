@@ -46,11 +46,35 @@ const home = Astro.url.pathname === base;
           if (here === base) return document.querySelector(`[data-vt="${CSS.escape(other)}"]`);
           return other === base ? document.querySelector('[data-vt-self]') : null;
         };
-        const travel = (vt, other) => {
+        const name = (vt, el) => {
+          el.style.viewTransitionName = 'title';
+          vt.finished.finally(() => (el.style.viewTransitionName = '')).catch(() => {});
+        };
+        // Leaving: if the title is on screen, note where it is and its type size. Arriving: the new title
+        // starts there, scaled to that size, and grows into place (global.css turns off the browser's own
+        // move, which slid the full-size title in from where the old one had been)
+        const leave = (vt, other) => {
+          sessionStorage.removeItem('vt-title');
           const el = other && match(other);
           if (!el) return;
-          el.style.viewTransitionName = 'title';
-          vt.finished.finally(() => (el.style.viewTransitionName = ''));
+          const r = el.getBoundingClientRect();
+          if (r.bottom < 0 || r.top > innerHeight) return;
+          sessionStorage.setItem('vt-title', JSON.stringify({ x: r.left, y: r.top, fs: parseFloat(getComputedStyle(el).fontSize) }));
+          name(vt, el);
+        };
+        const arrive = (vt, other) => {
+          const old = JSON.parse(sessionStorage.getItem('vt-title') || 'null');
+          sessionStorage.removeItem('vt-title');
+          const el = old && other && match(other);
+          if (!el) return;
+          name(vt, el);
+          vt.ready.then(() => {
+            const r = el.getBoundingClientRect(), s = old.fs / parseFloat(getComputedStyle(el).fontSize);
+            document.documentElement.animate(
+              { transform: [`translate(${old.x - r.left}px, ${old.y - r.top}px) scale(${s})`, 'none'] },
+              { duration: 550, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)', fill: 'both', pseudoElement: '::view-transition-new(title)' },
+            );
+          }).catch(() => {});
         };
         // where a click is going, for browsers whose pageswap does not say (no Navigation API)
         addEventListener('click', (e) => {
@@ -61,15 +85,15 @@ const home = Astro.url.pathname === base;
           const to = e.activation ? path(e.activation.entry.url) : sessionStorage.getItem('vt-to');
           sessionStorage.removeItem('vt-to');
           sessionStorage.setItem('vt-from', here);
-          if (e.viewTransition) travel(e.viewTransition, to);
+          if (e.viewTransition) leave(e.viewTransition, to);
         });
         addEventListener('pagereveal', (e) => {
           if (!e.viewTransition) return;
           const from = window.navigation && navigation.activation && navigation.activation.from;
-          travel(e.viewTransition, from ? path(from.url) : sessionStorage.getItem('vt-from'));
+          arrive(e.viewTransition, from ? path(from.url) : sessionStorage.getItem('vt-from'));
           // arriving by a transition, the hero's own entrance would be a second motion on top
           document.documentElement.classList.add('vt-arrived');
-          e.viewTransition.finished.finally(() => document.documentElement.classList.remove('vt-arrived'));
+          e.viewTransition.finished.finally(() => document.documentElement.classList.remove('vt-arrived')).catch(() => {});
         });
       })();
     </script>

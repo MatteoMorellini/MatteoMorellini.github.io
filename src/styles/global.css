@@ -101,10 +101,12 @@ a:hover { color: var(--blue-dark); }
 ::view-transition-new(root) { animation: 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) 0.05s both vt-in; }
 @keyframes vt-out { to { opacity: 0; } }
 @keyframes vt-in { from { opacity: 0; transform: translateY(12px); } }
-/* the travelling title moves and grows as a box, but its two snapshots keep their own size, anchored
-   top left: stretching a 20 px card title to a 60 px headline would blur it */
-::view-transition-old(title), ::view-transition-new(title) { height: 100%; object-fit: none; object-position: left top; }
-::view-transition-old(title) { animation-duration: 0.25s; }
+/* the travelling title: the old one gives way at once, and the new one, scaled to the old one's size and
+   placed where it was, grows into place (Base.astro animates it). The browser's own move is off: it slid the
+   full-size title in from where the old one had been */
+::view-transition-group(title) { animation: none; }
+::view-transition-old(title) { animation: none; opacity: 0; }
+::view-transition-new(title) { animation: none; height: 100%; object-fit: none; object-position: left top; transform-origin: 0 0; }
 html.vt-arrived .in { animation: none; }
 
 /* a length that can ease, for Fig. 0's lens (HeroShortcut.svelte) */
