@@ -71,8 +71,11 @@ file records the decisions and preferences behind it, so new work stays consiste
   cramped, five bare layers and three words too empty. So eight layers with faint dots for the other components, a faint blue band "searched by WεFix" over the last four (the edit sweeps it and resets each component as it passes), four words,
   space around each part, no label for the layers, no percentages. Keep the hero short: details belong in the explorable.
   On the two paper images the photo shows plain, and a lens reveals the paper's gradient map under the mouse
-  (`minority-*-photo/base/fix.jpg`, the same 300 px crop); it tours the water once when the figure first comes into
-  view. A tap, click or Enter shows the whole map (on a phone the photo is 98 px, too small for a lens under a
+  (`minority-*-photo/base/fix.jpg`, the same 300 px crop). Once a visit, if the reader is still for 3 s with the
+  figure in view, it plays its own story: the lens tours the water, the button presses itself, the edit sweeps, the
+  bird is called right, and after a pause it returns to rest. It answers "the page looks dead" and shows the blue half
+  without a click. A hover over the figure, a click or a key stops it for good, keeping what it has done; leaving the
+  view mid-demo resets it unseen; never with reduced motion. One demo only: a looping one would compete with reading. A tap, click or Enter shows the whole map (on a phone the photo is 98 px, too small for a lens under a
   finger), and so does the edit, which crossfades to the edited model's map. The lens never changes the
   figure's text: an extra line made the card jump. Nor does a hover or a single reset: the subtitle changes only
   with the outcome of the whole edit. The Fig. 6 photos have no real map, so no lens. The lens
@@ -134,7 +137,9 @@ file records the decisions and preferences behind it, so new work stays consiste
   Research and Projects lists. The intro has three layers only: the headline, the text (the lede and the
   availability line, in the same voice) and the contact. The topic tags above the headline ("Interpretability ·
   Vision-language models · AI safety") and the italic availability line were removed: on a phone they made five
-  differently formatted layers. On a phone the whole intro, Get in touch and the address included, fits
+  differently formatted layers. The role in the availability line ("a PhD position or a research engineer role") carries the
+  site's sand highlighter (`mark.keep`), drawn once left to right after the line appears: the phrase a committee
+  scans for. It is the only highlight in the intro; coral and blue stay with the shortcut and the fix. On a phone the whole intro, Get in touch and the address included, fits
   the first screen down to an iPhone SE: type and gaps scale with `svh`, and in dev the console warns
   when a copy change breaks that.
 - Homepage motion: the surprise belongs to Fig. 0's lens and the lede's links to it, so the rest stays still. The one other effect:
