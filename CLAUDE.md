@@ -122,9 +122,36 @@ file records the decisions and preferences behind it, so new work stays consiste
 - Figures of the WεFix page share one shape, set by Figs. 1 and 2: a single calm stage, a serif title with one sentence,
   labels on the marks rather than beside them, one italic line of takeaway, and objects that travel between views.
   Captions stay compact: what to do, where the numbers come from, what is illustrative.
+- Fig. 1 (`WordExplorer.svelte`): the result (two classes, the ranked coral words, the photos) leads, so the chrome
+  stays quiet: the three controls sit on one line without labels (the buttons name themselves). There is no step rail:
+  the prose just above walks the same steps, so a chain of eight named steps (and later numbered dots) repeated it.
+  The caption says where the board sits (the word lists, before the split), and WεFix+ says in the middle column
+  that its words come from task images, with no class names to mask. "pushes toward" is said once, on the arrows (again over each class
+  on a phone, where the arrows are hidden). Each photo strip names its rows on the photo (the class on the left on
+  top) and its end ("Lowest", "Highest") underneath; a strip needs `min-width: 0`, or its photo widens the column
+  past the figure. On a phone the known shortcut comes first, above the words.
+- Fig. 3 (`ScoreExplorer.svelte`) shows each value once, as a number only in the product. The circles draw alignment
+  (the dark segment on the axis) and the gate (dot sizes). The floor (grey pill) appears only when the alignment
+  hits it, with "floor" in 12.5 px on the side of the axis away from the arrow; drawn all the time it was an
+  unexplained grey box. The dark segment is the alignment as it counts: within the floor it stays at the floor's length, thinner than the pill.
+  The illustrative floor is .14, the most it can be: from .15, "Writes elsewhere" enters the top 5% and stops making
+  its point (at .14 its write alignment sits on the floor, which the preset now shows). Each
+  direction ends in an arrowhead that is itself the drag handle (a dot plus an arrowhead read as two marks). The right
+  column is one product read downwards, like a receipt: strength with its slider, × the four factors the circles set,
+  a rule, = score as the one large number in the figure (blue once removed), every number on one right edge; the
+  weakest factor, when below .50, is marked in sand with "weakest" beside it (unexplained, the sand read as a warning;
+  on the slider's row the note's space is always kept, so the track never jumps mid-drag); the rank comes last. Tried and dropped: five
+  symbol-labelled bars with each value printed twice (daunting), separate Strength and Score blocks with the factors
+  in a row beneath (no coherence: three layouts in one column), an italic takeaway line (the marked factor says it).
 - Fig. 4 (`MethodsExplorer.svelte`) merges classification and retrieval: every method is nine dots that split by setting and
   regroup for retrieval. The reading never changes: right is less shortcut, up is better at the task. `#retrieval` links
-  open its last view. Fig. 5 (`PieceByPiece.svelte`) is the ablations. Phone layouts use container queries, so that the
+  open its last view. The named views above the stage are the only way to change view (Back/Next buttons and dots
+  repeated them); subtitles say only what the axes don't; it says "overall accuracy", as the text does, never
+  "average accuracy". Fig. 5 (`PieceByPiece.svelte`) is the ablations. Each column has a small schematic drawing; they give the figure
+  character (removing them was a loss), so they stay, as one vocabulary: words are pills, a component is a grey bar
+  (coral when it carries the shortcut), reading is a coral arrow in, writing a blue arrow out; one stroke weight, one
+  arrowhead, no math or text (α, γ and "gull, wren" glyphs were dropped). Hidden on a phone. The per-benchmark numbers
+  below are in mono, so the chart stays the largest thing. Phone layouts use container queries, so that the
   page is right before the figures load.
 - `ResultsExplorer.svelte` is unused, kept from an earlier version of Fig. 4.
 - Project cards show `LiveThumb.svelte`: a small live version of one of the project's own figures, from the same data
