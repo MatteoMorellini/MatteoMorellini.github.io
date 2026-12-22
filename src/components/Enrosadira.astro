@@ -1,34 +1,20 @@
 ---
-// The last thing on the homepage: the mountain the site's colours come from, and the word for its colour.
-// Etymology: De Mauro dictionary ("dal ladino enrosadüra 'il diventare rosa'").
+// The last thing on the homepage: the mountain the site's colours come from. The word for its colour, and
+// what it means, sit just above, in the footer's grid (Footer.astro).
 const base = import.meta.env.BASE_URL;
 ---
 <figure class="enrosadira">
-  <figcaption class="wrap">
-    <p class="word">Enrosadira</p>
-    <p class="meaning">
-      The Italian word for the moment the Dolomites turn pink, at sunrise and at sunset. It comes from <i lang="lld">enrosadüra</i>,
-      “turning pink” in Ladin, the language of these valleys. The colours of this site come from it too.
-    </p>
-  </figcaption>
-  <div class="view">
-    <img src={`${base}home/catinaccio.webp`} width="2560" height="640" loading="lazy" decoding="async"
-      alt="The Catinaccio massif at sunset, its rock lit pink above slate-blue shadows, under a pale blue sky" />
-    <p class="credit">Catinaccio · <a href="https://commons.wikimedia.org/wiki/File:Tramonto_al_rifugio_Bolzano_(cropped).jpg">Anna Marchenkova</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, cropped</p>
-  </div>
+  <img src={`${base}home/catinaccio.webp`} width="2560" height="640" loading="lazy" decoding="async"
+    alt="The Catinaccio massif at sunset, its rock lit pink above slate-blue shadows, under a pale blue sky" />
+  <figcaption class="credit">Catinaccio · <a href="https://commons.wikimedia.org/wiki/File:Tramonto_al_rifugio_Bolzano_(cropped).jpg">Anna Marchenkova</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, cropped</figcaption>
 </figure>
 <style>
-  .enrosadira { margin: 40px 0 0; }
-  figcaption { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 54ch); align-items: baseline; gap: 12px clamp(32px, 6vw, 96px); position: relative; z-index: 1; }
-  .word { margin: 0; font: italic 400 clamp(33px, 3.6vw, 43px)/1.08 var(--display); letter-spacing: -0.02em; }
-  .meaning { margin: 0; font-size: 18px; line-height: 1.5; color: var(--ink-2); }
-  .view { position: relative; }
+  .enrosadira { position: relative; margin: 0; }
   /* the sky fades up into the page, so the mountains are the ground the page ends on */
   img { width: 100%; height: clamp(230px, 25vw, 640px); object-fit: cover; object-position: 50% 100%; mask-image: linear-gradient(transparent, #000 45%); }
-  .credit { position: absolute; right: 16px; bottom: 12px; margin: 0; padding: 3px 8px; border-radius: 4px; background: rgba(21, 26, 31, 0.6); color: #fff; font-size: 13px; line-height: 1.4; font-variant-numeric: lining-nums; }
+  .credit { position: absolute; right: max(var(--gutter), calc(50% - var(--page) / 2)); bottom: 12px; margin: 0; padding: 3px 8px; border-radius: 4px; background: rgba(21, 26, 31, 0.6); color: #fff; font-size: 13px; line-height: 1.4; font-variant-numeric: lining-nums; }
   .credit a { color: inherit; text-underline-offset: 2px; }
   @media (max-width: 760px) {
-    figcaption { grid-template-columns: 1fr; }
     img { object-position: 42% 100%; }
     .credit { left: 12px; right: 12px; bottom: 10px; text-align: center; font-size: 12.5px; }
   }

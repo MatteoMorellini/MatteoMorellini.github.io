@@ -193,8 +193,10 @@ file records the decisions and preferences behind it, so new work stays consiste
   to the window's edge when the margin is narrow) from the headline to the footer's name. Each research entry and each row of cards writes into it
   through a ⊕ with a faint branch from its title; a ⊕, and the stream above it, darken once the entry has been read.
   Cool greys only, never undone by scrolling back.
-- The homepage ends on the mountain its colours come from (`Enrosadira.astro`, below the copyright line, homepage only): the
-  word, its meaning and Ladin origin (De Mauro dictionary), and the Catinaccio at sunset, its sky fading up into the page.
+- The homepage ends on the mountain its colours come from (homepage only): the word, with its meaning and Ladin origin (De Mauro
+  dictionary) right under it, then the Catinaccio at sunset (`Enrosadira.astro`), its sky fading up into the page.
+  From the portrait down, everything hangs from three edges, one grid in `Footer.astro`: portrait and ©; name, story and
+  word; links and "Back to top". The word shares the name's type rule but isn't an `h2`: the margin line ends at `footer h2`.
   The photo is by Anna Marchenkova (Wikimedia Commons, CC BY-SA 4.0): keep the credit, its two links and "cropped".
   The word stays in ink, since rose means the shortcut.
 - `/research/wefix/`: the flagship explorable (Figs. 1 to 5).

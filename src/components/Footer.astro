@@ -25,9 +25,19 @@ const home = Astro.url.pathname === base;
       <a class="u" href="https://linkedin.com/in/matteomorellini">LinkedIn ↗</a>
     </nav>
   </div>
-  <div class="base label">
-    <span>© {new Date().getFullYear()} Matteo Morellini</span>
-    <a class="u" href="#top">Back to top ↑</a>
+  <div class="base">
+    <span class="label">© {new Date().getFullYear()}{!home && ' Matteo Morellini'}</span>
+    {home && (
+      // etymology: De Mauro dictionary ("dal ladino enrosadüra 'il diventare rosa'"); the photo is Enrosadira.astro
+      <div class="enrosadira">
+        <p class="word">Enrosadira</p>
+        <p class="meaning">
+          The Italian word for the moment the Dolomites turn pink, at sunrise and at sunset. It comes from <i lang="lld">enrosadüra</i>,
+          “turning pink” in Ladin, the language of these valleys. The colours of this site come from it too.
+        </p>
+      </div>
+    )}
+    <span class="label top"><a class="u" href="#top">Back to top ↑</a></span>
   </div>
 </footer>
 {home && <Enrosadira />}
@@ -43,40 +53,50 @@ const home = Astro.url.pathname === base;
 <style>
   .footer { margin-top: 72px; border-top: 1px solid var(--line); }
   .closing { padding-block: 24px; }
+  /* on the homepage everything down to the photo of the mountain hangs from the same three edges */
+  .home { display: grid; grid-template-columns: clamp(132px, 13vw, 156px) 1fr max-content; column-gap: clamp(32px, 5vw, 72px); }
+  .home .closing, .home .base { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; }
   .home .closing {
-    display: grid;
-    grid-template-columns: clamp(132px, 13vw, 156px) 1fr max-content;
     grid-template-areas: "portrait identity links" "portrait story links";
-    gap: 16px clamp(32px, 5vw, 72px);
+    row-gap: 16px;
     padding-block: 40px;
   }
   img { grid-area: portrait; width: 100%; height: auto; align-self: center; }
   .identity { grid-area: identity; align-self: end; }
-  h2 { font: 400 clamp(31px, 3.4vw, 41px)/1.08 var(--display); margin: 0; letter-spacing: -0.02em; }
+  h2, .word { font: 400 clamp(31px, 3.4vw, 41px)/1.08 var(--display); margin: 0; letter-spacing: -0.02em; }
   .location { color: var(--muted); font-size: 16px; margin-top: 6px; }
   .story { grid-area: story; }
-  .story p { max-width: 54ch; margin: 0 0 14px; font-size: 20px; line-height: 1.45; color: var(--ink-2); }
+  .story p, .meaning { max-width: 54ch; margin: 0 0 14px; font-size: 20px; line-height: 1.45; color: var(--ink-2); }
   .story a { display: inline-block; color: var(--blue); padding-block: 4px; }
   nav { display: flex; flex-wrap: wrap; gap: 6px 28px; color: var(--ink); }
   .home nav { grid-area: links; }
   nav a { white-space: nowrap; }
-  .base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; border-top: 1px solid var(--line); padding-block: 24px 36px; font-size: 14px; }
+  .base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; border-top: 1px solid var(--line); padding-block: 24px 36px; }
+  .base .label { font-size: 14px; }
+  .home .base { align-items: baseline; gap: 20px normal; padding-block: 36px 12px; }
+  .word { font-style: italic; margin-bottom: 12px; }
+  .meaning { margin-bottom: 0; }
   @media (min-width: 761px) {
     .home nav { flex-direction: column; align-items: flex-start; align-self: center; font-size: 20px; }
   }
   @media (max-width: 760px) {
+    .home { grid-template-columns: clamp(76px, 21vw, 108px) 1fr; column-gap: 20px; }
     .home .closing {
-      grid-template-columns: clamp(76px, 21vw, 108px) 1fr;
       grid-template-areas: "portrait identity" "story story" "links links";
-      gap: 20px;
+      row-gap: 20px;
       padding-block: 28px;
     }
     .identity { align-self: center; }
-    .story p { font-size: 18px; margin-bottom: 10px; }
-    h2 { font-size: clamp(26px, 8vw, 31px); }
+    .story p, .meaning { font-size: 18px; }
+    .story p { margin-bottom: 10px; }
+    .home .base { padding-top: 24px; row-gap: 28px; }
+    .home .enrosadira { grid-column: 1 / -1; grid-row: 2; }
+    .home .top { justify-self: end; }
+    h2, .word { font-size: clamp(26px, 8vw, 31px); }
   }
   @media (max-width: 499px) {
     nav { display: grid; grid-template-columns: repeat(2, max-content); gap: 8px 32px; justify-items: start; }
-    .base { column-gap: 6px; letter-spacing: 0.04em; }
+    .base { column-gap: 6px; }
+    .base .label { letter-spacing: 0.04em; }
   }
 </style>
