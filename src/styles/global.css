@@ -161,6 +161,10 @@ html.vt-arrived .in { animation: none; }
 .prose .wide { max-width: none; clear: both; }
 
 
+/* a note beside the first paragraph; without a margin to sit in, it follows the paragraph */
+.prose > .opening { max-width: none; }
+.opening > p { max-width: var(--text); margin: 0 0 1.25em; }
+
 /* sidenotes float into the right margin on wide screens */
 .sidenote {
   float: right;
@@ -175,6 +179,7 @@ html.vt-arrived .in { animation: none; }
 .sidenote p { margin: 0 0 10px; }
 .sidenote .label { display: block; margin-bottom: 2px; font-weight: 600; color: var(--ink); }
 @media (max-width: 1100px) {
+  .opening { display: flex; flex-direction: column; } .opening .sidenote { order: 1; }
   .sidenote { float: none; width: auto; max-width: var(--text); margin: -4px 0 24px; padding: 12px 16px; background: var(--wash); border-radius: 10px; }
 }
 
