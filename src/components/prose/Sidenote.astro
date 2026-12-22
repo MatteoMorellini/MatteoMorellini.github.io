@@ -2,4 +2,4 @@
 interface Props { label?: string }
 const { label = 'Note' } = Astro.props;
 ---
-<aside class="sidenote"><span class="label label--rose">{label}</span><slot /></aside>
+<aside class="sidenote"><span class="label">{label}</span><slot /></aside>

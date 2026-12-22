@@ -94,9 +94,9 @@
 
 <style>
   .controls { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 14px 24px; margin-bottom: 20px; }
-  .seg button { font-size: 11px; padding: 8px 14px; min-height: 38px; text-transform: none; }
+  .seg button { font-size: 14px; padding: 8px 14px; min-height: 38px; }
   .slider { display: flex; flex-direction: column; gap: 6px; flex: 1 1 220px; max-width: 340px; }
-  .slider .label { font-size: 11px; }
+  .slider .label { font-size: 14px; }
   .slider b { color: var(--ink); font-weight: 500; }
   input[type='range'] { width: 100%; accent-color: var(--blue); }
   .stack { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
@@ -109,7 +109,7 @@
   .outs { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 20px; margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--line-soft); }
   .outs figure { margin: 0; width: 150px; display: flex; flex-direction: column; gap: 6px; }
   .outs figcaption { font-size: 10px; line-height: 1.4; }
-  .eq { font-family: var(--display); font-size: 40px; color: var(--ink); }
+  .eq { font-family: var(--display); font-size: 34px; color: var(--ink); }
   .read { flex: 1 1 220px; margin: 0; font-size: 16px; line-height: 1.5; color: var(--ink-2); }
   .read b { font-weight: 500; color: var(--rose-ink); }
 </style>

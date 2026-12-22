@@ -258,16 +258,16 @@
   .se { user-select: none; -webkit-user-select: none; }
   .ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; margin-bottom: 18px; }
   .chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-  .chips .label { font-size: 10.5px; margin-right: 4px; }
+  .chips .label { font-size: 13.5px; margin-right: 4px; }
   .chips button { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 8px 14px; min-height: 38px; font-family: var(--serif); font-size: 14.5px; color: var(--ink-2); }
   .chips button:hover { border-color: var(--ink-2); }
   .chips button[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: #ffffff; }
-  .gt { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-2); cursor: pointer; min-height: 40px; }
+  .gt { display: inline-flex; align-items: center; gap: 8px; font-family: var(--serif); font-size: 14px; color: var(--ink-2); cursor: pointer; min-height: 40px; }
   .gt input { accent-color: var(--ink); width: 16px; height: 16px; }
   .main { display: flex; gap: 28px; align-items: flex-start; }
   .cmp { flex: none; display: flex; flex-direction: column; align-items: center; }
   .ch { display: flex; flex-direction: column; align-items: center; gap: 2px; }
-  .ch .label { font-size: 10.5px; color: var(--ink); }
+  .ch .label { font-size: 13.5px; color: var(--ink); }
   .eqn { font-size: 15px; color: var(--ink-2); }
   .eqn sub { font-size: 70%; }
   .cmp svg { display: block; overflow: visible; touch-action: none; cursor: crosshair; }
@@ -297,13 +297,13 @@
   .knob:focus-visible .k { stroke: var(--blue); stroke-width: 3; paint-order: stroke; }
   .score { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
   .hd { display: flex; flex-direction: column; gap: 2px; }
-  .hd .label { font-size: 10.5px; color: var(--ink); }
+  .hd .label { font-size: 13.5px; color: var(--ink); }
   .rc { display: grid; grid-template-columns: 12px max-content minmax(0, 1fr) 44px; column-gap: 12px; row-gap: 3px; align-items: center; }
   .rc .op { font-family: var(--serif); font-size: 15px; color: var(--faint); text-align: center; }
   .rn { font-size: 15.5px; color: var(--ink-2); line-height: 1.5; }
   .mid { display: flex; align-items: center; gap: 8px; min-width: 0; }
   .ld { flex: 1; border-bottom: 1px dotted var(--line); margin-top: 6px; }
-  .wk { font-family: var(--mono); font-size: 10px; color: var(--muted); white-space: nowrap; }
+  .wk { font-family: var(--serif); font-size: 12.5px; color: var(--muted); white-space: nowrap; font-variant-numeric: lining-nums; }
   .wk.hid { visibility: hidden; }
   .rv { font-family: var(--mono); font-size: 13.5px; color: var(--ink); text-align: right; justify-self: end; padding: 0 2px; }
   .rv.low { font-weight: 600; background: linear-gradient(transparent 50%, #f8edc0 50%, #f8edc0 95%, transparent 95%); }
@@ -311,13 +311,13 @@
   .rule { grid-column: 1 / -1; height: 1px; background: var(--line); margin: 5px 0 1px; }
   .rn.tot { color: var(--ink); }
   /* the result: the one large number in the figure, ending on the same edge as the factors */
-  .big { grid-column: 3 / -1; justify-self: end; font-family: var(--display); font-size: 44px; line-height: 1; color: var(--ink); transition: color 0.2s; }
+  .big { grid-column: 3 / -1; justify-self: end; font-family: var(--display); font-size: 38px; line-height: 1; color: var(--ink); transition: color 0.2s; }
   .big.rm { color: var(--blue); }
   .big .x { font-size: 28px; margin: 0 0.12em; vertical-align: 0.08em; }
   .big sup { font-size: 21px; vertical-align: 0.85em; line-height: 0; margin-left: 0.04em; }
   .gts { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
   .gsl { accent-color: var(--ink); min-height: 28px; flex: 1; min-width: 0; width: 100%; margin: 0; }
-  .keyl { margin: 0; font-family: var(--mono); font-size: 10px; line-height: 1.6; color: var(--muted); }
+  .keyl { margin: 0; font-family: var(--serif); font-size: 12.5px; line-height: 1.6; color: var(--muted); font-variant-numeric: lining-nums; }
   .keyl .sw { vertical-align: -1px; margin: 0 4px 0 2px; }
   .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; }
   .sw.a { background: var(--rose); }

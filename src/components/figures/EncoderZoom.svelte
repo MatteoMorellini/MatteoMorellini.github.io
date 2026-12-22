@@ -151,7 +151,7 @@
   .defs { position: absolute; width: 0; height: 0; overflow: hidden; }
   .ez { user-select: none; -webkit-user-select: none; }
   .crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-bottom: 12px; }
-  .crumbs button { border: 0; background: none; padding: 4px 2px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+  .crumbs button { border: 0; background: none; padding: 4px 2px; font-family: var(--serif); font-size: 14px; color: var(--muted); }
   .crumbs button:hover { color: var(--ink); }
   .crumbs button.on { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
   .sep { color: var(--faint); font-size: 12px; }
@@ -167,7 +167,7 @@
   @keyframes ez-in { from { opacity: 0; } }
 
   .foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
-  .nav { border: 1px solid var(--ink); border-radius: 999px; background: transparent; padding: 9px 16px; min-height: 40px; font-family: var(--mono); font-size: 12px; }
+  .nav { border: 1px solid var(--ink); border-radius: 999px; background: transparent; white-space: nowrap; padding: 9px 16px; min-height: 40px; font-family: var(--serif); font-size: 14.5px; }
   .nav:disabled { border-color: var(--line); color: var(--faint); cursor: default; }
   .dots { display: flex; gap: 6px; }
   .dots span { width: 6px; height: 6px; border-radius: 50%; background: var(--line); transition: background 0.2s, transform 0.2s; }
@@ -177,7 +177,7 @@
   .ez :global(.lvl) { position: absolute; inset: 0; display: flex; flex-direction: column; }
   .ez :global(.hd) { padding: 18px 24px 0; display: flex; flex-direction: column; gap: 3px; flex: none; }
   .ez.narrow :global(.hd) { padding: 14px 14px 0; }
-  .ez :global(.hd .h) { font-family: var(--display); font-size: 26px; line-height: 1.1; color: var(--ink); }
+  .ez :global(.hd .h) { font-family: var(--display); font-size: 22px; line-height: 1.1; color: var(--ink); }
   .ez.narrow :global(.hd .h) { font-size: 22px; }
   .ez :global(.hd .sub) { font-size: 15px; line-height: 1.4; color: var(--muted); max-width: 760px; }
   .ez.narrow :global(.hd .sub) { font-size: 13.5px; }
@@ -187,7 +187,7 @@
   .ez :global(.cap.faint) { fill: var(--faint); }
   .ez :global(.cap.blue) { fill: var(--blue); }
   .ez :global(.cap.rose) { fill: var(--rose-ink); }
-  .ez :global(.lbl) { font-family: var(--mono); font-size: 11px; fill: var(--ink); letter-spacing: 0.05em; text-transform: uppercase; }
+  .ez :global(.lbl) { font-family: var(--mono); font-size: 11px; fill: var(--ink); letter-spacing: 0.02em; }
   .ez :global(.lbl.rose) { fill: var(--rose-ink); }
   .ez :global(.m) { font-family: var(--serif); font-size: 16px; fill: var(--ink); font-style: italic; }
   .ez :global(.m.sm) { font-size: 13.5px; }
@@ -216,4 +216,5 @@
   .ez :global(.tiptx) { font-family: var(--mono); font-size: 10.5px; fill: #ffffff; }
   @keyframes -global-ez-flow { to { stroke-dashoffset: -12; } }
   @keyframes -global-ez-pulse { 0%, 100% { opacity: 0.2; } 50% { opacity: 0.95; } }
+  @media (max-width: 480px) { .nav { padding: 9px 12px; } }
 </style>

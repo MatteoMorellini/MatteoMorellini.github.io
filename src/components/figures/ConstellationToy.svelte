@@ -139,7 +139,7 @@
 <style>
   .controls { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 14px 28px; margin-bottom: 16px; }
   .slider { display: flex; flex-direction: column; gap: 6px; flex: 1 1 240px; max-width: 360px; }
-  .slider .label { font-size: 11px; }
+  .slider .label { font-size: 14px; }
   .slider b { color: var(--ink); font-weight: 500; }
   input[type='range'] { width: 100%; accent-color: var(--blue); }
   .nums { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: auto auto; gap: 5px 22px; font-size: 15px; line-height: 1.3; color: var(--muted); }
@@ -162,10 +162,10 @@
   .pk.moved { background: var(--rose); }
   .pk.on { width: 12px; height: 12px; margin: -6px 0 0 -6px; box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--ink); }
   .gone { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--blue), 0 0 0 1px rgba(255, 255, 255, 0.7); pointer-events: none; }
-  .axl { position: absolute; right: 0; bottom: -20px; font-size: 10px; }
-  .ayl { position: absolute; left: -20px; bottom: 0; transform: rotate(-90deg); transform-origin: left bottom; font-size: 10px; white-space: nowrap; }
+  .axl { position: absolute; right: 0; bottom: -20px; font-size: 13px; }
+  .ayl { position: absolute; left: -20px; bottom: 0; transform: rotate(-90deg); transform-origin: left bottom; font-size: 13px; white-space: nowrap; }
   .readout { min-height: 52px; font-size: 15px; line-height: 1.5; display: flex; flex-direction: column; gap: 6px; }
-  .readout .label { font-size: 10px; }
+  .readout .label { font-size: 13px; }
   .hs { display: flex; flex-wrap: wrap; gap: 6px; }
   code { font-family: var(--mono); font-size: 12px; background: var(--wash); padding: 3px 7px; border-radius: 6px; }
   code.bad { color: var(--rose-ink); background: var(--rose-wash); }

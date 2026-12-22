@@ -8,7 +8,7 @@ import AboutRoad from '../components/AboutRoad.svelte';
 >
   <header class="head wrap">
     <p class="label in">About</p>
-    <h1 class="in" style="animation-delay: .08s">The road <i>so far.</i></h1>
+    <h1 class="in" style="animation-delay: .08s">The road so far</h1>
     <p class="lede in" style="animation-delay: .16s">I started with brain scans. Now I study how models make decisions.</p>
     <p class="hint label in" style="animation-delay: .24s">Scroll to begin <span aria-hidden="true">↓</span></p>
   </header>
@@ -20,10 +20,9 @@ import AboutRoad from '../components/AboutRoad.svelte';
 <style>
   .head { padding-top: 64px; text-align: center; }
   .head .label { margin: 0 0 20px; }
-  h1 { font-family: var(--display); font-weight: 400; font-size: clamp(52px, 7vw, 88px); line-height: 1; letter-spacing: -0.015em; margin: 0; }
-  h1 i { color: var(--ink-2); }
+  h1 { font-family: var(--display); font-weight: 400; font-size: clamp(44px, 6vw, 76px); line-height: 1.02; letter-spacing: -0.025em; margin: 0; }
   .lede { font-size: 20px; line-height: 1.55; color: var(--ink-2); margin: 24px auto 0; max-width: 520px; }
-  .hint { margin: 28px 0 0; font-size: 11px; color: var(--faint); }
+  .hint { margin: 28px 0 0; font-size: 14px; color: var(--faint); }
   .hint span { display: inline-block; animation: nudge 1.8s ease-in-out infinite; }
   @keyframes nudge { 50% { transform: translateY(4px); } }
   @media (prefers-reduced-motion: reduce) { .hint span { animation: none; } }

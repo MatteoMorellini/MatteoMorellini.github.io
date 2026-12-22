@@ -156,37 +156,37 @@
   .cb { container-type: inline-size; user-select: none; -webkit-user-select: none; }
   .hd { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px 24px; }
   .tt { display: flex; flex-direction: column; gap: 3px; max-width: 640px; }
-  .h { font-family: var(--display); font-size: 26px; line-height: 1.1; color: var(--ink); }
+  .h { font-family: var(--display); font-size: 22px; line-height: 1.1; color: var(--ink); }
   .sub { font-size: 15px; line-height: 1.4; color: var(--muted); min-height: 2.8em; }
   .sub b { font-weight: 600; font-variant-numeric: lining-nums tabular-nums; }
   .co { color: var(--rose-ink); } .bl { color: var(--blue); }
   .seg { flex: none; }
-  .seg button { font-size: 11px; min-height: 38px; padding: 8px 13px; }
+  .seg button { font-size: 14px; min-height: 38px; padding: 8px 13px; }
 
   .body { display: grid; grid-template-columns: minmax(280px, 340px) 1fr; gap: 28px; margin-top: 18px; align-items: start; }
   .dlg { background: var(--bg); border-radius: 14px; padding: 14px 16px 12px; }
   .turn { margin: 0 0 7px; display: flex; align-items: baseline; gap: 10px; font-size: 15px; line-height: 1.35; }
-  .who { flex: 0 0 62px; font-family: var(--mono); font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--faint); }
+  .who { flex: 0 0 62px; font-family: var(--serif); font-size: 12.5px; color: var(--faint); font-variant-numeric: lining-nums; }
   .q { color: var(--muted); font-style: italic; }
   .say { color: var(--ink); }
   .conf { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; }
   .meter { display: inline-flex; gap: 2px; }
   .meter i { width: 7px; height: 10px; border-radius: 2px; background: var(--line); transition: background 0.25s; }
   .meter i.on { background: var(--ink-2); }
-  .cl { font-family: var(--mono); font-size: 10px; color: var(--muted); min-width: 4.5em; }
+  .cl { font-family: var(--serif); font-size: 12.5px; color: var(--muted); min-width: 4.5em; font-variant-numeric: lining-nums; }
   .forks { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
   .fork { display: flex; flex-direction: column; min-width: 0; }
   .fork .turn { flex-direction: column; gap: 0; }
   .fork .who { flex: none; }
-  .if { font-family: var(--mono); font-size: 10.5px; color: var(--ink-2); margin-bottom: 6px; }
+  .if { font-family: var(--serif); font-size: 13px; color: var(--ink-2); margin-bottom: 6px; font-variant-numeric: lining-nums; }
   .if b { font-weight: 600; }
   .bar { display: block; height: 8px; border-radius: 4px; background: var(--line-soft); margin-top: 4px; overflow: hidden; }
   .bar i { display: block; height: 100%; border-radius: 4px; transition: width 0.45s cubic-bezier(0.3, 0.7, 0.3, 1); }
   .bar i.c { background: var(--rose); } .bar i.b { background: var(--blue); }
-  .rate { margin-top: 5px; font-family: var(--mono); font-size: 10.5px; line-height: 1.35; }
-  .rate b { font-family: var(--display); font-size: 24px; font-weight: 400; margin-right: 3px; font-variant-numeric: lining-nums tabular-nums; }
+  .rate { margin-top: 5px; font-family: var(--serif); font-size: 13px; line-height: 1.35; font-variant-numeric: lining-nums; }
+  .rate b { font-family: var(--display); font-size: 21px; font-weight: 400; margin-right: 3px; font-variant-numeric: lining-nums tabular-nums; }
   .few { color: var(--faint); }
-  .ill { display: block; margin-top: 10px; font-family: var(--mono); font-size: 10px; color: var(--faint); }
+  .ill { display: block; margin-top: 10px; font-family: var(--serif); font-size: 12.5px; color: var(--faint); font-variant-numeric: lining-nums; }
 
   svg { display: block; overflow: visible; touch-action: pan-y; cursor: ew-resize; }
   svg:focus-visible { outline-offset: 6px; } svg:focus:not(:focus-visible) { outline: none; }
@@ -206,7 +206,7 @@
 
   .note { margin: 14px 0 0; font-size: 15px; line-height: 1.45; color: var(--ink-2); }
   .note i { font-style: italic; }
-  .hint { font-family: var(--mono); font-size: 10.5px; color: var(--faint); margin-right: 6px; }
+  .hint { font-family: var(--serif); font-size: 13px; color: var(--faint); margin-right: 6px; font-variant-numeric: lining-nums; }
 
   @container (max-width: 759px) {
     .hd { flex-direction: column; }

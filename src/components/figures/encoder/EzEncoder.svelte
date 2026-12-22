@@ -172,7 +172,7 @@
 
       <!-- 24 residual layers; WεFix analyses the heads of the last four -->
       <path d="M{G.xb0 + 20 * G.p - 3} {laneY(0) - 22} V{laneY(0) - 28} H{G.xb0 + 23 * G.p + G.bw + 3} V{laneY(0) - 22}" class="brk" data-x />
-      <text x={G.xb0 + 21.5 * G.p + G.bw / 2} y={laneY(0) - 36} class="cap blue" text-anchor="middle" data-x>analysed by <tspan class="nocase">WεFix</tspan></text>
+      <text x={G.xb0 + 21.5 * G.p + G.bw / 2} y={laneY(0) - 36} class="cap blue" text-anchor="middle" data-x>analysed by WεFix</text>
       {#each Array(24) as _, i}
         {@const x = G.xb0 + i * G.p}
         {#if i === TARGET}
@@ -279,7 +279,7 @@
       <text x={laneX(0) - 18} y={N.y0 + 23 * N.p + N.p * 0.5} class="cap" text-anchor="end">24</text>
       <path d="M{laneX(NNL - 1) + 16} {N.y0 + TARGET * N.p} h4 V{N.y0 + 23 * N.p + N.p * 0.62} h-4" class="brk" data-x />
       <text x={laneX(NNL - 1) + 26} y={N.y0 + 21.2 * N.p} class="cap blue" data-x>analysed</text>
-      <text x={laneX(NNL - 1) + 26} y={N.y0 + 21.2 * N.p + 13} class="cap blue" data-x>by <tspan class="nocase">WεFix</tspan></text>
+      <text x={laneX(NNL - 1) + 26} y={N.y0 + 21.2 * N.p + 13} class="cap blue" data-x>by WεFix</text>
 
       <rect x={laneX(0) - 9} y={N.y1 + 28} width="18" height="10" rx="3" class="op" />
       <text x={laneX(0) - 16} y={N.y1 + 37} class="cap" text-anchor="end">ln_post</text>

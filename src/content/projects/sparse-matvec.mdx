@@ -24,7 +24,7 @@ import PartitionExplorer from '../../components/figures/PartitionExplorer.svelte
 import ScalingExplorer from '../../components/figures/ScalingExplorer.svelte';
 import PartitionToy from '../../components/figures/PartitionToy.svelte';
 
-<p class="drop">Each non-zero entry requires a multiply and an add, but the GPU must also read the value, its column index and a vector entry. <mark>Row length and memory access patterns can matter more than arithmetic.</mark> For sparse matrix–vector multiplication (SpMV), I stored the matrices in compressed sparse row (CSR) format.</p>
+<p>Each non-zero entry requires a multiply and an add, but the GPU must also read the value, its column index and a vector entry. <mark>Row length and memory access patterns can matter more than arithmetic.</mark> For sparse matrix–vector multiplication (SpMV), I stored the matrices in compressed sparse row (CSR) format.</p>
 
 <Stats items={[
   { n: '18×', d: 'the throughput of my baseline CSR-Adaptive kernel on FullChip, using one GPU',

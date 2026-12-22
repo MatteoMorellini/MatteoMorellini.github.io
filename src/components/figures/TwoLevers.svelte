@@ -133,19 +133,19 @@
 <style>
   .tl { container-type: inline-size; user-select: none; -webkit-user-select: none; }
   .tt { display: flex; flex-direction: column; gap: 3px; max-width: 700px; }
-  .h { font-family: var(--display); font-size: 26px; line-height: 1.1; color: var(--ink); }
+  .h { font-family: var(--display); font-size: 22px; line-height: 1.1; color: var(--ink); }
   .sub { font-size: 15px; line-height: 1.4; color: var(--muted); min-height: 2.8em; }
   .sub b { font-weight: 600; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
   .sub b.bl, .bl { color: var(--blue); }
   .ctl { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 20px; margin-top: 14px; }
   .levers { display: flex; flex-wrap: wrap; gap: 8px; }
-  .lv { display: inline-flex; align-items: center; gap: 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); padding: 8px 14px 8px 8px; min-height: 40px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-2); }
+  .lv { display: inline-flex; align-items: center; gap: 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); padding: 8px 14px 8px 8px; min-height: 40px; font-family: var(--serif); font-size: 14px; color: var(--ink-2); }
   .lv[aria-pressed='true'] { border-color: var(--ink); color: var(--ink); }
   .sw { position: relative; width: 30px; height: 18px; border-radius: 999px; background: var(--line); transition: background 0.25s; flex: none; }
   .sw i { position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #ffffff; transition: transform 0.25s; }
   .lv[aria-pressed='true'] .sw { background: var(--ink); }
   .lv[aria-pressed='true'] .sw i { transform: translateX(12px); }
-  .seg button { font-size: 10.5px; min-height: 36px; padding: 7px 11px; }
+  .seg button { font-size: 14px; min-height: 36px; padding: 7px 11px; }
   .plot { margin-top: 14px; }
 
   svg { display: block; overflow: visible; }
@@ -170,8 +170,8 @@
   .ft { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px 32px; margin-top: 12px; border-top: 1px solid var(--line); padding-top: 12px; }
   .note { margin: 0; max-width: 440px; font-size: 15px; line-height: 1.4; color: var(--ink-2); }
   dl { margin: 0; display: flex; flex-wrap: wrap; gap: 6px 24px; }
-  dt { font-family: var(--mono); font-size: 10px; letter-spacing: 0.04em; color: var(--muted); }
-  dd { margin: 2px 0 0; font-family: var(--display); font-size: 22px; line-height: 1.1; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
+  dt { font-family: var(--serif); font-size: 12.5px; color: var(--muted); font-variant-numeric: lining-nums; }
+  dd { margin: 2px 0 0; font-family: var(--display); font-size: 19px; line-height: 1.1; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
   dd span { font-family: var(--mono); font-size: 11px; color: var(--muted); } dd span.bl { color: var(--blue); }
 
   @container (max-width: 759px) {

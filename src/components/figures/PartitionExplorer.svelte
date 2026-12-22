@@ -140,12 +140,12 @@
   .pl.bl { fill: var(--blue); }
   .gpus { min-width: 0; }
   .gh { margin: 0 0 12px; font-size: 17px; }
-  .gh .label { font-size: 10px; }
+  .gh .label { font-size: 13px; }
   .gh b { font-weight: 600; }
   .ghd, .gr { display: grid; grid-template-columns: 46px 1fr 1fr; gap: 14px; align-items: center; }
-  .ghd { font-size: 9.5px; padding-bottom: 6px; }
+  .ghd { font-size: 12.5px; padding-bottom: 6px; }
   .gr { height: 34px; }
-  .gr > .label { font-size: 10px; }
+  .gr > .label { font-size: 13px; }
   .tr { position: relative; height: 12px; background: var(--line-soft); border-radius: 0 6px 6px 0; }
   .wb, .vb { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 0 6px 6px 0; transition: width 0.45s ease; }
   .wb { background: var(--ink-2); }

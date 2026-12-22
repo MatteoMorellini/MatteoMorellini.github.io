@@ -54,11 +54,14 @@ file records the decisions and preferences behind it, so new work stays consiste
   No new hues: on the delivery-agents page, Fig. 2 uses rose for the language model (the only
   part that can get a mission wrong) and blue for the agent's own code. Violet and teal were tried and
   rejected as foreign to the site; avoid coloured text inside a `<mark>`.
-- Type: Instrument Serif (display), Newsreader (body), Geist Mono (labels, uppercase). Caveat appears
-  only in the About page's colored-pencil photo notes. Never uppercase math (σ becomes Σ), or the name
-  WεFix (ε becomes Ε): inside an uppercase label, wrap it in `<span class="nocase">` (`<tspan>` in SVG).
-  Keep uppercase mono labels short; a full sentence goes in normal case.
-  Instrument Serif lacks U+2011, so use `keepHyphens()` (`src/lib/text.ts`) for titles with hyphens.
+- Type: **Newsreader for everything that is read**, titles included: its optical size turns it into a display cut when
+  large (weight 400, tracking about -0.02em). **Geist Mono only for data drawn in a figure**: axes, values, names of marks,
+  code. A sentence, note, legend, control or line of dialogue is in Newsreader, even inside a figure. No uppercase labels
+  anywhere, no "01 — Research" or "01 / 05" numbering, no drop caps. This replaced Instrument Serif with uppercase mono
+  labels, which read as the usual AI-made look; Schibsted and Hanken Grotesk headlines were compared and looked like a tech
+  landing page. The only italic word in a headline is "shortcuts.", because its rose means something.
+  Caveat appears only in the About page's colored-pencil photo notes. Newsreader lacks U+2011, so use `keepHyphens()`
+  (`src/lib/text.ts`) for titles with hyphens; numbers in labels and controls are lining, in prose oldstyle.
 - Scannable prose: **bold** for the few key words and numbers of a paragraph, and one `<mark>`
   (a pale-yellow highlighter stroke) for the sentence per section worth keeping. Started on the
   multi-GPU page.
@@ -69,7 +72,7 @@ file records the decisions and preferences behind it, so new work stays consiste
   transitions, a visible cause and effect. "Toggle, then read a number" is not enough.
 - Check every figure at 1280 px and at 375 px wide: no horizontal scroll, no overlapping labels, no
   console errors. Respect reduced motion. Make controls keyboard-accessible.
-- The homepage hero is `HeroShortcut.svelte` (FIG. 0). The first two images, gradient maps and
+- The homepage hero is `HeroShortcut.svelte` (Fig. 0). The first two images, gradient maps and
   outcomes come from the paper's Fig. 3; the four other photos are Fig. 6 Waterbirds images whose
   outcome is a labelled sketch. It speaks the language of the write-up's Figs. 1 and 2: their words, read by components in
   an encoder. It is an abstraction with a balance the owner asked for: 24 layers and five words felt
@@ -168,7 +171,7 @@ file records the decisions and preferences behind it, so new work stays consiste
 
 ## Pages
 
-- `/`: hero with FIG. 0, the contact pill (`ContactCta.svelte`) and live flights behind it, then
+- `/`: hero with Fig. 0, the contact pill (`ContactCta.svelte`) and live flights behind it, then
   Research and Projects lists. The intro has three layers only: the headline, the text (the lede and the
   availability line, in the same voice) and the contact. The topic tags above the headline ("Interpretability ·
   Vision-language models · AI safety") and the italic availability line were removed: on a phone they made five

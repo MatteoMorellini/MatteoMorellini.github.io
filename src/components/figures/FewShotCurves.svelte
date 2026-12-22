@@ -59,9 +59,9 @@
 </div>
 
 <style>
-  .cap, .read, .hd { font-family: var(--mono); font-size: 11px; line-height: 1.4; color: var(--muted); }
+  .cap, .read, .hd { font-family: var(--serif); font-size: 13.5px; line-height: 1.4; color: var(--muted); font-variant-numeric: lining-nums; }
   .cap { display: block; margin-bottom: 6px; }
-  .seg button { font-size: 11px; min-height: 38px; min-width: 44px; }
+  .seg button { font-size: 14px; min-height: 38px; min-width: 44px; }
   .panels { display: grid; gap: 20px 28px; margin-top: 18px; } .panels.two { grid-template-columns: 1fr 1fr; }
   .hd { margin: 0 0 4px; } .hd b { font-weight: 500; color: var(--ink); }
   svg { display: block; touch-action: pan-y; cursor: ew-resize; }

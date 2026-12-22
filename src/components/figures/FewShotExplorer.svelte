@@ -150,13 +150,13 @@
 </div>
 
 <style>
-  .cap { display: block; margin: 0 0 6px; font-family: var(--mono); font-size: 11px; line-height: 1.4; color: var(--muted); }
+  .cap { display: block; margin: 0 0 6px; font-family: var(--serif); font-size: 13.5px; line-height: 1.4; color: var(--muted); font-variant-numeric: lining-nums; }
   .controls { display: flex; flex-wrap: wrap; gap: 14px 32px; margin-bottom: 14px; }
-  .seg button { font-size: 11px; min-height: 38px; min-width: 44px; text-transform: none; }
+  .seg button { font-size: 14px; min-height: 38px; min-width: 44px; }
   .views { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; max-width: 560px; margin: 0 auto; }
   figure { margin: 0; min-width: 0; }
   canvas { display: block; width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--line-soft); box-sizing: border-box; }
-  .views figcaption { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 8px 0 0; padding: 0; border: 0; font-family: var(--mono); font-size: 11px; line-height: 1.5; color: var(--muted); }
+  .views figcaption { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 8px 0 0; padding: 0; border: 0; font-family: var(--serif); font-size: 13.5px; line-height: 1.5; color: var(--muted); font-variant-numeric: lining-nums; }
   .views i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
   .hit { background: var(--blue); } .fa { background: var(--rose); } .ol { border: 1.5px solid var(--ink-2); box-sizing: border-box; }
   .scores { display: grid; grid-template-columns: minmax(0, 1fr) 200px; gap: 12px 32px; align-items: center; margin-top: 14px; }
@@ -169,8 +169,8 @@
   .cut { stroke: var(--ink); stroke-width: 1.2; stroke-dasharray: 3 3; }
   .dot { fill: var(--ink); stroke: #ffffff; stroke-width: 2; }
   dl { margin: 0; display: grid; gap: 8px; }
-  dt { font-family: var(--mono); font-size: 11px; color: var(--muted); }
-  dd { margin: 0; font-family: var(--display); font-size: 34px; line-height: 1.05; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
+  dt { font-family: var(--serif); font-size: 13.5px; color: var(--muted); font-variant-numeric: lining-nums; }
+  dd { margin: 0; font-family: var(--display); font-size: 29px; line-height: 1.05; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
   dl span { display: block; font-size: 14px; line-height: 1.35; color: var(--muted); }
   @media (max-width: 640px) {
     .views { gap: 8px; }

@@ -177,7 +177,7 @@
   .body { flex: 1; min-height: 0; display: grid; grid-template-columns: 372px 1fr; gap: 28px; padding: 12px 24px 14px; }
   .anat { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
   .rw { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .k { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); width: 50px; }
+  .k { font-family: var(--serif); font-size: 13.5px; color: var(--muted); width: 50px; }
   .vec { display: inline-flex; border-radius: 2px; overflow: hidden; }
   .vec i { width: 5.25px; height: 14px; display: block; }
   .eq { font-size: 14px; color: var(--ink-2); }
@@ -210,7 +210,7 @@
   .handle:focus-visible .knob { stroke: var(--blue); stroke-width: 3; }
   .halo { paint-order: stroke; stroke: rgba(247, 249, 250, 0.85); stroke-width: 3px; stroke-linejoin: round; }
   .halo.wide { stroke: #edf1f4; stroke-width: 7px; }
-  .groups { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-family: var(--mono); font-size: 11px; color: var(--ink-2); padding-left: 54px; }
+  .groups { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-family: var(--serif); font-size: 13.5px; color: var(--ink-2); padding-left: 54px; font-variant-numeric: lining-nums; }
   .grp b { color: var(--blue); font-weight: 500; }
   .grp.bad { color: var(--rose-ink); }
   .grp.bad b { color: var(--rose-ink); }

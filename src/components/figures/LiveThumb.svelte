@@ -254,7 +254,7 @@
   /* the slice without most of its black margin */
   .crop { position: relative; width: 116px; height: 116px; border-radius: 6px; overflow: hidden; background: #000000; }
   canvas.mri { position: absolute; left: 50%; top: 50%; width: 158px; height: 158px; transform: translate(-50%, -50%); }
-  .cap { font-family: var(--mono); font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; fill: var(--faint); color: var(--faint); }
+  .cap { font-family: var(--mono); font-size: 10px; letter-spacing: 0.02em; fill: var(--faint); color: var(--faint); }
   /* on the scan's black corner, so it never leaves a narrow card */
   span.cap { position: absolute; left: 7px; bottom: 5px; font-size: 9px; color: rgba(255, 255, 255, 0.78); white-space: nowrap; opacity: 0; transition: opacity 0.4s ease; }
   span.cap.ready { opacity: 1; }

@@ -129,10 +129,10 @@
 
 <style>
   .controls { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
-  .seg button, .play { font-size: 11px; min-height: 38px; }
-  .play { font-family: var(--mono); color: var(--ink); background: none; border: 1px solid var(--line); border-radius: 999px; padding: 8px 16px; cursor: pointer; }
+  .seg button, .play { font-size: 14px; min-height: 38px; }
+  .play { font-family: var(--serif); color: var(--ink); background: none; border: 1px solid var(--line); border-radius: 999px; padding: 8px 16px; cursor: pointer; font-variant-numeric: lining-nums; }
   .play:hover { border-color: var(--ink); }
-  .cap { margin: 0 0 6px; font-family: var(--mono); font-size: 11px; line-height: 1.4; color: var(--muted); }
+  .cap { margin: 0 0 6px; font-family: var(--serif); font-size: 13.5px; line-height: 1.4; color: var(--muted); font-variant-numeric: lining-nums; }
   .strip { touch-action: pan-y; cursor: ew-resize; border-radius: 4px; }
   svg { display: block; }
   .col { fill: #e2e8ee; }

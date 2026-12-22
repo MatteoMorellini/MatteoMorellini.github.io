@@ -92,7 +92,7 @@
 <style>
   .conds { display: flex; flex-wrap: wrap; gap: 14px 34px; margin-bottom: 26px; }
   .grp { display: flex; flex-direction: column; gap: 6px; }
-  .gl { font-size: 10px; }
+  .gl { font-size: 13px; }
   .opts { display: flex; gap: 4px; }
   .opts button {
     font: inherit; font-size: 16px; color: var(--muted); background: none; border: 0; cursor: pointer;
@@ -105,11 +105,11 @@
   .panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 26px 40px; }
   .pan { margin: 0; }
   header { display: grid; grid-template-columns: 1fr auto; align-items: baseline; row-gap: 2px; margin-bottom: 12px; }
-  header .label { grid-column: 1 / -1; font-size: 11px; color: var(--ink); }
+  header .label { grid-column: 1 / -1; font-size: 14px; color: var(--ink); }
   .score { display: flex; align-items: baseline; gap: 8px; }
-  .score b { font-family: var(--display); font-weight: 400; font-size: 44px; line-height: 1; color: var(--ink); }
+  .score b { font-family: var(--display); font-weight: 400; font-size: 38px; line-height: 1; color: var(--ink); }
   .of { font-size: 15px; color: var(--muted); }
-  .miss { font-family: var(--mono); font-size: 13px; color: var(--rose-ink); }
+  .miss { font-family: var(--serif); font-size: 15px; color: var(--rose-ink); font-variant-numeric: lining-nums; }
   .miss.zero { color: var(--faint); }
 
   .waffle { display: grid; grid-template-columns: repeat(50, 1fr); gap: 2px; }
@@ -120,12 +120,12 @@
   .mis { margin-top: 12px; min-height: 4.2em; font-size: 14.5px; line-height: 1.35; color: var(--ink-2); }
   .mis p { margin: 0 0 7px; }
   .mis i { font-style: italic; }
-  .arr { font-family: var(--mono); font-size: 10px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--faint); margin: 0 2px; }
+  .arr { font-family: var(--serif); font-size: 12.5px; color: var(--faint); margin: 0 2px; font-variant-numeric: lining-nums; }
   .heard { color: var(--rose-ink); }
   .none { color: var(--muted); }
 
   .time { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
-  .tl { font-size: 10px; margin: 0 0 10px; }
+  .tl { font-size: 13px; margin: 0 0 10px; }
   .trow { display: grid; grid-template-columns: 110px 1fr; gap: 12px; align-items: center; height: 28px; }
   .tn { font-size: 15px; color: var(--ink-2); }
   .bar { position: relative; display: flex; gap: 2px; height: 12px; margin-right: 64px; }

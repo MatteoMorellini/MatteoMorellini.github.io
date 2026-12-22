@@ -116,7 +116,7 @@
   .li { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; padding: 4px 0; font-size: 14px; color: var(--ink-2); transition: opacity 0.15s; }
   .li.dim { opacity: 0.4; }
   svg { display: block; overflow: visible; }
-  .hd { font-family: var(--mono); font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; fill: var(--faint); }
+  .hd { font-family: var(--mono); font-size: 10px; letter-spacing: 0.02em; fill: var(--faint); }
   .tick { font-family: var(--mono); font-size: 10px; fill: var(--faint); }
   .grid { stroke: var(--line-soft); }
   .band { fill: transparent; transition: fill 0.15s; }

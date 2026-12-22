@@ -54,7 +54,7 @@
     </g>
 
     <!-- spectrum -->
-    <text x={G.bx} y={G.sy - G.sh - 18} class="lbl" data-in="0.53" data-x><tspan class="nocase">σ</tspan><tspan class="sb nocase" dy="2">c</tspan><tspan dy="-2">&nbsp;· singular values</tspan></text>
+    <text x={G.bx} y={G.sy - G.sh - 18} class="lbl" data-in="0.53" data-x>σ<tspan class="sb" dy="2">c</tspan><tspan dy="-2">&nbsp;· singular values</tspan></text>
     {#each comps as c, k}
       {@const bh = (c.s / 1.8) * G.sh}
       {#if k !== TARGET}<g data-in={0.54 + k * 0.0036} data-fx="up" data-d="0.16">
@@ -86,7 +86,7 @@
     </foreignObject>
 
     <!-- what each component writes on this photo: σ_c φ_c(x), with φ_c(x) = r_cᵀ z̄(x) -->
-    <text x={G.bx} y={G.cy - G.ch - 14} class="lbl" data-in="0.65" data-x><tspan class="nocase">σ</tspan><tspan class="sb nocase" dy="2">c</tspan><tspan class="nocase" dy="-2">&nbsp;φ</tspan><tspan class="sb nocase" dy="2">c</tspan><tspan class="nocase" dy="-2">(x)</tspan><tspan>&nbsp;· {narrow ? 'on this photo' : 'what each writes on this photo'}</tspan></text>
+    <text x={G.bx} y={G.cy - G.ch - 14} class="lbl" data-in="0.65" data-x>σ<tspan class="sb" dy="2">c</tspan><tspan class="nocase" dy="-2">&nbsp;φ</tspan><tspan class="sb" dy="2">c</tspan><tspan class="nocase" dy="-2">(x)</tspan><tspan>&nbsp;· {narrow ? 'on this photo' : 'what each writes on this photo'}</tspan></text>
     {#each comps as c, k}
       {@const v = (c.s * c.phi) / cMax}
       <g data-in={0.68 + k * 0.0032} data-fx={v >= 0 ? 'up' : 'down'} data-d="0.11">

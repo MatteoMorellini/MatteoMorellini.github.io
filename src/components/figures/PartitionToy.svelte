@@ -155,15 +155,15 @@
 
 <style>
   .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-bottom: 20px; }
-  .seg button { font-size: 11px; padding: 8px 14px; min-height: 38px; }
+  .seg button { font-size: 14px; padding: 8px 14px; min-height: 38px; }
   .tog, .reset { display: inline-flex; align-items: center; gap: 8px; border: 0; background: none; padding: 6px 0; font-size: 15px; color: var(--ink-2); min-height: 38px; }
   .box { display: inline-grid; place-items: center; width: 16px; height: 16px; border: 1px solid var(--ink); border-radius: 4px; font-size: 11px; line-height: 1; }
-  .reset { font-family: var(--mono); font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+  .reset { font-family: var(--serif); font-size: 14px; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
   .views { display: grid; grid-template-columns: auto auto 1fr; gap: 20px 40px; align-items: start; }
   .views.narrow { grid-template-columns: auto auto; gap: 16px 20px; }
   .views.narrow .side { grid-column: 1 / -1; }
   .view { display: flex; flex-direction: column; gap: 8px; }
-  .vl { font-size: 10px; }
+  .vl { font-size: 13px; }
   svg { display: block; overflow: visible; }
   .edge { stroke: #cdd4db; stroke-width: 1.5; transition: stroke 0.3s; }
   .edge.cut { stroke: var(--rose); stroke-width: 2.5; }
@@ -180,12 +180,12 @@
   .side { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
   .nums { display: grid; gap: 12px; }
   .views.narrow .nums { grid-template-columns: repeat(3, 1fr); }
-  .n { display: block; font-family: var(--display); font-size: 38px; line-height: 1; color: var(--ink); }
+  .n { display: block; font-family: var(--display); font-size: 33px; line-height: 1; color: var(--ink); }
   .n.bad { color: var(--rose-ink); }
   .d { display: block; font-size: 14px; line-height: 1.35; color: var(--muted); margin-top: 3px; }
   .cmp { display: flex; flex-direction: column; gap: 6px; }
   .cr { display: grid; grid-template-columns: 54px 1fr 32px; gap: 10px; align-items: center; border: 0; background: none; padding: 2px 0; text-align: left; }
-  .cl { font-size: 10px; }
+  .cl { font-size: 13px; }
   .ct { height: 9px; background: var(--line-soft); border-radius: 0 5px 5px 0; }
   .cb { display: block; height: 100%; background: #bdc4cb; border-radius: 0 5px 5px 0; transition: width 0.35s ease; }
   .cr.on .cb { background: var(--ink); }

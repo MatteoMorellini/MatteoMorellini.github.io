@@ -79,7 +79,7 @@
   .chip[aria-pressed='true'] { border-color: var(--ink); color: var(--ink); background: var(--wash); }
   .panes { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 40px; }
   .panes.narrow { grid-template-columns: 1fr; }
-  .pt { margin: 0 0 8px; font-size: 10px; }
+  .pt { margin: 0 0 8px; font-size: 13px; }
   svg { display: block; overflow: visible; }
   .grid { stroke: var(--line-soft); }
   .grid.half { stroke: var(--faint); stroke-dasharray: 2 3; }
@@ -94,7 +94,7 @@
   .cur.rose { stroke: var(--rose); }
   .dot { fill: var(--blue); stroke: var(--surface); stroke-width: 2; }
   .dot.rose { fill: var(--rose); }
-  .gpus { margin: 4px 0 0; text-align: center; font-size: 9.5px; }
+  .gpus { margin: 4px 0 0; text-align: center; font-size: 12.5px; }
   .readout { margin: 12px 0 0; font-size: 16px; line-height: 1.5; color: var(--ink-2); }
   .readout b { font-weight: 600; color: var(--ink); }
   .readout .num { font-family: var(--mono); font-size: 13px; }

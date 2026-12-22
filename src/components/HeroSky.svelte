@@ -384,7 +384,7 @@
   .cs2 { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.06em; color: var(--faint); }
   /* codes on either side of the trip line; cities under them, never wrapping */
   .route { display: grid; grid-template-columns: auto 1fr auto; align-items: center; column-gap: 12px; row-gap: 2px; margin: 12px 0 14px; }
-  .code { font-family: var(--display); font-weight: 400; font-size: 38px; line-height: 1; letter-spacing: 0.01em; color: var(--ink); }
+  .code { font-family: var(--display); font-weight: 400; font-size: 33px; line-height: 1; letter-spacing: -0.01em; color: var(--ink); }
   .city { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
   .city.from { grid-row: 2; grid-column: 1 / 3; justify-self: start; }
   .city.to { grid-row: 2; grid-column: 2 / 4; justify-self: end; text-align: right; }
@@ -398,7 +398,7 @@
   .track svg { position: absolute; left: var(--done); top: 0; width: 18px; height: 18px; transform: translate(-50%, -50%) rotate(90deg); }
   .track path { fill: var(--ink); stroke: var(--surface); stroke-width: 2.2; paint-order: stroke; }
   .facts { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; margin: 0; padding-top: 12px; border-top: 1px solid var(--line-soft); }
-  .facts dt { font-family: var(--mono); font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--faint); }
+  .facts dt { font-family: var(--serif); font-size: 12.5px; color: var(--faint); }
   .facts dd { margin: 2px 0 0; font-size: 15px; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
   details { margin-top: 8px; color: var(--muted); font-size: 14px; line-height: 1.4; }
   summary { cursor: pointer; padding-block: 4px; }

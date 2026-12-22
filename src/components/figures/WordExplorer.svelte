@@ -49,8 +49,8 @@
     </div>
     <div class="grp">
       <div class="seg" role="group" aria-label="Method">
-        <button aria-pressed={method === 'wefix'} onclick={() => (method = 'wefix')}><span class="nocase">WεFix</span> · text</button>
-        <button aria-pressed={method === 'plus'} onclick={() => (method = 'plus')}><span class="nocase">WεFix+</span> · images</button>
+        <button aria-pressed={method === 'wefix'} onclick={() => (method = 'wefix')}>WεFix · text</button>
+        <button aria-pressed={method === 'plus'} onclick={() => (method = 'plus')}>WεFix+ · images</button>
       </div>
     </div>
     <div class="grp">
@@ -121,7 +121,7 @@
 
 <style>
   .controls { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 14px; margin-bottom: 28px; padding-bottom: 16px; border-bottom: 1px solid var(--line-soft); }
-  .grp .seg button { padding: 6px 11px; min-height: 34px; font-size: 10.5px; }
+  .grp .seg button { padding: 6px 11px; min-height: 34px; font-size: 14px; }
   .short { display: none; }
   /* one grid: poles, words and photos share three columns, with the axis on the centre line */
   .board { --mid: 200px; display: grid; grid-template-columns: 1fr var(--mid) 1fr; grid-template-areas: 'pl ax pr' 'cl md cr' 'sl md sr'; column-gap: 0; row-gap: 14px; position: relative; }
@@ -132,14 +132,14 @@
   .pole { display: flex; flex-direction: column; gap: 4px; }
   .pole.left { align-items: flex-end; text-align: right; padding-right: 10px; }
   .pole.right { align-items: flex-start; padding-left: 10px; }
-  .pole .label { font-size: 9.5px; display: none; } /* on the arrows instead; back on a phone, where they are hidden */
-  .cls { font-family: var(--display); font-size: 30px; line-height: 1; color: var(--ink); }
+  .pole .label { font-size: 12.5px; display: none; } /* on the arrows instead; back on a phone, where they are hidden */
+  .cls { font-family: var(--display); font-size: 26px; line-height: 1; color: var(--ink); }
   .axis { display: flex; align-items: center; gap: 6px; align-self: end; padding-bottom: 9px; }
   .arr { flex: 1; height: 1px; background: var(--ink-2); position: relative; }
   .arr.l::before, .arr.r::after { content: ''; position: absolute; top: -3.5px; border: 4px solid transparent; }
   .arr.l::before { left: -4px; border-right-color: var(--ink-2); border-left: 0; }
   .arr.r::after { right: -4px; border-left-color: var(--ink-2); border-right: 0; }
-  .mid { font-size: 9.5px; white-space: nowrap; background: var(--surface); }
+  .mid { font-size: 12.5px; white-space: nowrap; background: var(--surface); }
   .col { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; min-height: 178px; }
   .col.left { padding-right: 18px; }
   .col.right { padding-left: 18px; }
@@ -150,10 +150,10 @@
   .rk { font-family: var(--mono); font-size: 10px; color: var(--faint); width: 12px; }
   .mid-col { display: flex; justify-content: center; align-items: flex-start; position: relative; z-index: 1; }
   .verdict { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; background: var(--surface); padding: 14px 8px; margin-top: 18px; max-width: 184px; }
-  .verdict .label { font-size: 9.5px; color: var(--muted); }
-  .bias { font-family: var(--display); font-size: 19px; line-height: 1.1; color: var(--ink); }
+  .verdict .label { font-size: 12.5px; color: var(--muted); }
+  .bias { font-family: var(--display); font-size: 17px; line-height: 1.15; color: var(--ink); }
   .aside { font-size: 13px; line-height: 1.35; color: var(--muted); font-style: italic; }
-  .mask { margin-top: 4px; border: 1px solid var(--ink); background: transparent; border-radius: 999px; padding: 6px 12px; min-height: 34px; font-family: var(--mono); font-size: 10px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink); }
+  .mask { margin-top: 4px; border: 1px solid var(--ink); background: transparent; border-radius: 999px; padding: 6px 12px; min-height: 34px; font-family: var(--serif); font-size: 13px; color: var(--ink); }
   .mask[aria-pressed='true'] { background: var(--ink); color: #ffffff; }
   .nophoto { grid-column: 1 / -1; grid-row: 3; align-self: center; margin: 0 auto; max-width: 340px; padding: 6px 12px; background: var(--surface); position: relative; z-index: 1; text-align: center; font-size: 13.5px; font-style: italic; color: var(--faint); }
   .strip { position: relative; min-width: 0; border-radius: 8px; aspect-ratio: 5 / 2; background: var(--line-soft); margin-bottom: 20px; }
@@ -161,10 +161,10 @@
   .strip.sl { margin-right: 18px; } .strip.sr2 { margin-left: 18px; }
   .strip img { width: 100%; height: 100%; display: block; object-fit: cover; border-radius: 8px; }
   /* which end of the direction, under the strip; the photo itself carries only the row names */
-  .sx { position: absolute; top: calc(100% + 6px); left: 0; font-size: 9.5px; color: var(--muted); }
+  .sx { position: absolute; top: calc(100% + 6px); left: 0; font-size: 12.5px; color: var(--muted); }
   .strip.sr2 .sx { left: auto; right: 0; }
   /* the rows: the class on the left on top, as in the paper's figures */
-  .rw { position: absolute; left: 6px; font-size: 9px; color: #ffffff; background: rgba(21, 26, 31, 0.55); padding: 2px 5px; border-radius: 4px; text-transform: none; letter-spacing: 0.02em; }
+  .rw { position: absolute; left: 6px; font-size: 12px; color: #ffffff; background: rgba(21, 26, 31, 0.55); padding: 2px 5px; border-radius: 4px; letter-spacing: 0.02em; }
   .rw.r1 { top: 6px; } .rw.r2 { top: calc(50% + 4px); }
   .strip.sr2 .rw { left: auto; right: 6px; }
 
@@ -174,7 +174,7 @@
     .grp .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; width: 100%; box-sizing: border-box; }
     .long { display: none; }
     .short { display: inline; }
-    .grp .seg button { padding: 6px 4px; min-height: 36px; font-size: 10px; letter-spacing: 0.02em; }
+    .grp .seg button { padding: 6px 4px; min-height: 36px; font-size: 13px; }
     .pole .label { display: block; }
     .board { --mid: 14px; grid-template-areas: 'md md md' 'pl ax pr' 'cl ax cr' 'sl ax sr'; row-gap: 10px; }
     .board::before { display: none; }
@@ -184,7 +184,7 @@
     .col.left { padding-right: 4px; } .col.right { padding-left: 4px; }
     .w { font-size: calc(20px - var(--r) * 2px); }
     .strip.sl { margin-right: 4px; } .strip.sr2 { margin-left: 4px; }
-    .rw { font-size: 8px; padding: 1px 4px; left: 4px; } .strip.sr2 .rw { right: 4px; } .rw.r1 { top: 4px; } .rw.r2 { top: calc(50% + 3px); }
+    .rw { font-size: 10.5px; padding: 1px 4px; left: 4px; } .strip.sr2 .rw { right: 4px; } .rw.r1 { top: 4px; } .rw.r2 { top: calc(50% + 3px); }
     .mid-col { min-height: 0; }
     .verdict { margin: 0 0 6px; padding: 0; max-width: none; }
     .nophoto { grid-row: 4; } /* the photo row, now that the shortcut sits on top */

@@ -1,7 +1,7 @@
 ---
 title: "What, Where, Why: Explainable Weight‑Space Debiasing of Vision‑Language Models"
 description: "WεFix names the shortcuts CLIP relies on, traces them to read–write components inside its attention heads, and removes them with one closed-form weight edit, without being given the bias."
-kicker: '<span class="nocase">WεFix</span> · arXiv preprint'
+kicker: 'WεFix · arXiv preprint'
 dek: "We name the shortcuts CLIP uses, trace them to components inside its attention heads and remove them with one edit to its weights."
 authors:
   - { name: Matteo Morellini, me: true }
@@ -66,7 +66,7 @@ import PieceByPiece from '../../components/figures/PieceByPiece.svelte';
   <p><span style="color: var(--rose-ink)">Rose</span> marks the shortcut. <span style="color: var(--blue)">Blue</span> highlights the edit or the evidence we want the model to use.</p>
 </Sidenote>
 
-<p class="drop">Put a landbird on water and CLIP<Cite n={1}>Radford et al. <i>Learning transferable visual models from natural language supervision.</i> ICML, 2021.</Cite> may call it a waterbird. Ask a hair-colour classifier about a blond man and it may say dark-haired: in celebrity photos, blond hair mostly comes with women. In both cases the model answers from something that usually comes with the class, the water or the gender, rather than from the class itself. We call this a <strong>shortcut</strong>. It works while the association holds and can fail when it breaks.</p>
+<p>Put a landbird on water and CLIP<Cite n={1}>Radford et al. <i>Learning transferable visual models from natural language supervision.</i> ICML, 2021.</Cite> may call it a waterbird. Ask a hair-colour classifier about a blond man and it may say dark-haired: in celebrity photos, blond hair mostly comes with women. In both cases the model answers from something that usually comes with the class, the water or the gender, rather than from the class itself. We call this a <strong>shortcut</strong>. It works while the association holds and can fail when it breaks.</p>
 
 Several methods reduce shortcuts after training, but each gives something up. Orth-Cali<Cite n={2}>Chuang et al. <i>Debiasing vision‑language models via biased prompts.</i> arXiv:2302.00070, 2023.</Cite> needs the bias in advance, so it can’t fix a shortcut nobody has spotted. B2T<Cite n={3}>Kim et al. <i>Discovering and mitigating visual biases through keyword explanation.</i> CVPR, 2024.</Cite> needs labelled examples of the model’s errors. RoboShot<Cite n={4}>Adila et al. <i>Zero‑shot robustification of zero‑shot models.</i> ICLR, 2024.</Cite> finds only the biases a language model already suspects. DIAL+<Cite n={5}>Yalavarthi et al. <i>Label‑free mitigation of spurious correlations in VLMs using sparse autoencoders.</i> ICLR, 2026.</Cite> suppresses features in CLIP’s representation, not the weights that compute them. In our comparison, TextSpan<Cite n={6}>Gandelsman et al. <i>Interpreting CLIP’s image representation via text‑based decomposition.</i> ICLR, 2024.</Cite> resets **whole attention heads**, and a single head can carry information about both the bird and its surroundings.
 

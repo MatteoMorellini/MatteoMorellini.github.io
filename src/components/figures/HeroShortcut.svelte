@@ -258,7 +258,7 @@
   </div>
 
   <figcaption>
-    <span class="fig">FIG. 0</span><i>A shortcut, and the edit that removes it.</i> Across 27 settings, mean worst‑group accuracy rose <span class="ev-t" data-ev-target="result" data-ev-noline>from <b>53.2%</b> to <b>66.7%</b></span>. The composite images, words and first two outcomes come from the paper. The rest is a sketch. <a class="u" href="{BASE}research/wefix/">How it works →</a>
+    <span class="fig">Fig. 0</span><i>A shortcut, and the edit that removes it.</i> Across 27 settings, mean worst‑group accuracy rose <span class="ev-t" data-ev-target="result" data-ev-noline>from <b>53.2%</b> to <b>66.7%</b></span>. The composite images, words and first two outcomes come from the paper. The rest is a sketch. <a class="u" href="{BASE}research/wefix/">How it works →</a>
   </figcaption>
 </figure>
 
@@ -266,7 +266,7 @@
   .hs { margin: 0; }
   .card { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 26px 28px 20px; }
   .hd { display: flex; flex-direction: column; gap: 6px; min-height: 58px; }
-  .h { font-family: var(--display); font-size: 26px; line-height: 1.1; color: var(--ink); }
+  .h { font-family: var(--display); font-size: 22px; line-height: 1.1; color: var(--ink); }
   .sub { font-size: 15px; line-height: 1.4; color: var(--muted); }
   .sub b { font-weight: 500; color: var(--rose-ink); } .sub b.ok { color: var(--blue); }
   .draw { position: relative; margin-top: 46px; }
@@ -325,13 +325,13 @@
   .marker { fill: var(--rose); stroke: var(--surface); stroke-width: 2.5; transition: fill 0.3s; } .marker.ok { fill: var(--blue); }
 
   .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
-  .row button { border-radius: 999px; padding: 11px 20px; min-height: 44px; font-family: var(--mono); font-size: 12px; letter-spacing: 0.05em; text-transform: uppercase; }
+  .row button { border-radius: 999px; padding: 11px 20px; min-height: 44px; font-family: var(--serif); font-size: 14.5px; }
   .go { border: 1px solid var(--ink); background: var(--ink); color: #ffffff; } .go[aria-pressed='true'] { background: transparent; color: var(--ink); } .go:disabled { opacity: 0.6; cursor: default; }
   .ghost { border: 1px solid var(--line); background: transparent; color: var(--ink); } .ghost:hover { border-color: var(--ink); }
   figcaption { margin-top: 18px; font-size: 15px; line-height: 1.5; color: var(--muted); }
   figcaption b { font-weight: 500; color: var(--ink-2); }
   figcaption a { color: var(--ink); white-space: nowrap; }
-  .fig { font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; color: var(--ink); margin-right: 8px; }
+  .fig { font-weight: 600; font-variant-numeric: lining-nums; color: var(--ink); margin-right: 8px; }
   @media (max-width: 640px) {
     .card { padding: 20px 18px 16px; }
     .h { font-size: 23px; }

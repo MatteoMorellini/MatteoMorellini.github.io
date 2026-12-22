@@ -110,29 +110,29 @@
 
 <style>
   .controls { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 28px; margin-bottom: 22px; }
-  .seg button { font-size: 11px; padding: 8px 12px; min-height: 38px; text-transform: none; }
+  .seg button { font-size: 14px; padding: 8px 12px; min-height: 38px; }
   .slider { display: flex; flex-direction: column; gap: 6px; flex: 1 1 240px; max-width: 360px; }
-  .slider .label { font-size: 11px; }
+  .slider .label { font-size: 14px; }
   .slider b { color: var(--ink); font-weight: 500; }
   input[type='range'] { width: 100%; accent-color: var(--blue); }
   .gantt { display: flex; flex-direction: column; gap: 3px; }
   .lane { display: grid; grid-template-columns: 64px 1fr; align-items: center; gap: 10px; }
-  .wl { font-size: 10px; }
+  .wl { font-size: 13px; }
   .track { position: relative; height: 9px; background: var(--line-soft); border-radius: 4px; overflow: hidden; }
   .seg-b { position: absolute; top: 1px; bottom: 1px; background: var(--blue); border-radius: 2px; box-shadow: inset -1px 0 0 var(--surface); transition: left 0.35s ease, width 0.35s ease; }
   .seg-b.long { background: var(--rose); }
   .end { position: absolute; top: 0; bottom: 0; border-left: 1.5px solid var(--ink); transition: left 0.35s ease; }
-  .axis { display: flex; justify-content: space-between; margin-left: 74px; font-size: 10px; }
+  .axis { display: flex; justify-content: space-between; margin-left: 74px; font-size: 13px; }
   .cmp { display: flex; flex-direction: column; gap: 6px; margin-top: 20px; }
   .cr { display: grid; grid-template-columns: 150px 1fr 64px; gap: 10px; align-items: center; border: 0; background: none; padding: 2px 0; text-align: left; }
-  .cr .label { font-size: 10px; }
+  .cr .label { font-size: 13px; }
   .ct { height: 10px; background: var(--line-soft); border-radius: 0 5px 5px 0; }
   .cb { display: block; height: 100%; background: #aeb3b9; border-radius: 0 5px 5px 0; transition: width 0.35s ease; }
   .cr.on .cb { background: var(--ink); }
   .cr.on .label { color: var(--ink); }
   .cv { font-family: var(--mono); font-size: 12px; text-align: right; }
-  .cnote { font-size: 9px; margin-left: 160px; }
+  .cnote { font-size: 12px; margin-left: 160px; }
   .nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-top: 22px; }
-  .n { display: block; font-family: var(--display); font-size: 40px; line-height: 1; color: var(--ink); }
+  .n { display: block; font-family: var(--display); font-size: 34px; line-height: 1; color: var(--ink); }
   .d { display: block; font-size: 14px; color: var(--muted); margin-top: 4px; }
 </style>

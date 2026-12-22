@@ -49,7 +49,7 @@
     box-shadow: 0 1px 0 rgba(21, 26, 31, 0.08), 0 8px 24px -12px rgba(21, 26, 31, 0.45);
   }
   .pill:hover { color: #ffffff; background: #000000; box-shadow: 0 1px 0 rgba(21, 26, 31, 0.08), 0 14px 30px -12px rgba(21, 26, 31, 0.55); }
-  .roll { position: relative; display: inline-block; overflow: hidden; height: 1.3em; line-height: 1.3em; font-family: var(--mono); font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; }
+  .roll { position: relative; display: inline-block; overflow: hidden; height: 1.3em; line-height: 1.3em; font-family: var(--serif); font-size: 17px; }
   .roll span { display: block; transition: transform 0.45s cubic-bezier(0.7, 0, 0.2, 1); }
   .roll span + span { position: absolute; left: 0; top: 100%; }
   .pill:hover .roll span, .pill:focus-visible .roll span { transform: translateY(-100%); }
@@ -64,7 +64,7 @@
   .copy { display: inline-flex; align-items: baseline; gap: 10px; border: 0; background: none; padding: 6px 0; color: var(--ink-2); text-align: left; }
   .addr { font-family: var(--serif); font-size: 17px; border-bottom: 1px solid var(--line); transition: border-color 0.3s; overflow-wrap: anywhere; }
   .copy:hover .addr { border-color: var(--ink); }
-  .state { font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--faint); transition: color 0.3s; white-space: nowrap; }
+  .state { font-family: var(--serif); font-size: 14px; color: var(--faint); transition: color 0.3s; white-space: nowrap; }
   .copy:hover .state { color: var(--ink); }
   .state.done { color: var(--blue); }
 

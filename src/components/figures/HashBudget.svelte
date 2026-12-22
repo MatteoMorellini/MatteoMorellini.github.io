@@ -73,7 +73,7 @@
 <style>
   .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 14px 32px; margin-bottom: 10px; }
   .slider { display: flex; flex-direction: column; gap: 6px; flex: 1 1 240px; max-width: 340px; }
-  .slider .label { font-size: 11px; }
+  .slider .label { font-size: 14px; }
   .slider b { color: var(--ink); font-weight: 500; }
   input[type='range'] { width: 100%; accent-color: var(--blue); }
   .share { flex: 1 1 220px; max-width: 300px; display: flex; flex-direction: column; gap: 7px; font-size: 14px; color: var(--muted); }
@@ -85,7 +85,7 @@
   .g { stroke: var(--line-soft); }
   .ax { stroke: var(--line); }
   .tk { font-family: var(--mono); font-size: 10.5px; fill: var(--faint); }
-  .at { font-family: var(--mono); font-size: 10px; letter-spacing: 0.05em; text-transform: uppercase; fill: var(--faint); }
+  .at { font-family: var(--mono); font-size: 10px; letter-spacing: 0.02em; fill: var(--faint); }
   .ln { fill: none; stroke: var(--blue); stroke-width: 2; stroke-linejoin: round; }
   .jump { fill: none; stroke: var(--rose); stroke-width: 1.5; stroke-dasharray: 3 4; opacity: 0.7; }
   .d { fill: var(--blue); stroke: var(--surface); stroke-width: 1.5; }

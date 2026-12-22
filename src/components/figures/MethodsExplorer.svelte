@@ -264,7 +264,7 @@
         {:else if view === 1}WεFix beat all four baselines not given the bias in eight of nine averages. TTR led on Waterbirds with ViT-L/14.
         {:else}<b>WεFix</b>: {say(M.find((m) => m.name === 'WεFix'), 2)}.{/if}
       </p>
-      <p class="key"><span>{@render mark('ours')}<span class="nocase">WεFix</span></span><span>{@render mark('plus')}<span class="nocase">WεFix+</span></span><span>{@render mark('free')}not given the bias</span><span>{@render mark('given')}given the bias</span></p>
+      <p class="key"><span>{@render mark('ours')}WεFix</span><span>{@render mark('plus')}WεFix+</span><span>{@render mark('free')}not given the bias</span><span>{@render mark('given')}given the bias</span></p>
     </div>
   </div>
 
@@ -274,18 +274,18 @@
   .me { container-type: inline-size; }
   .me { scroll-margin-top: 60px; user-select: none; -webkit-user-select: none; }
   .crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-bottom: 12px; }
-  .crumbs button { border: 0; background: none; padding: 4px 2px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+  .crumbs button { border: 0; background: none; padding: 4px 2px; font-family: var(--serif); font-size: 14px; color: var(--muted); }
   .crumbs button:hover { color: var(--ink); }
   .crumbs button.on { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
   .sep { color: var(--faint); font-size: 12px; }
   .stage { border-radius: 14px; background: var(--bg); padding: 18px 0 16px; }
   .hd { display: flex; justify-content: space-between; gap: 24px; padding: 0 24px; min-height: 68px; }
   .tt { display: flex; flex-direction: column; gap: 3px; max-width: 640px; }
-  .h { font-family: var(--display); font-size: 26px; line-height: 1.1; color: var(--ink); }
+  .h { font-family: var(--display); font-size: 22px; line-height: 1.1; color: var(--ink); }
   .sub { font-size: 15px; line-height: 1.4; color: var(--muted); }
   .pick { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; flex: none; }
   .pick .seg { background: var(--surface); }
-  .pick .seg button { font-size: 10.5px; padding: 6px 12px; min-height: 30px; }
+  .pick .seg button { font-size: 14px; padding: 6px 12px; min-height: 30px; }
   svg { display: block; overflow: visible; cursor: default; touch-action: pan-y; }
   .cap { font-family: var(--mono); font-size: 10.5px; fill: var(--muted); letter-spacing: 0.02em; }
   .cap.faint { fill: var(--faint); } .cap.blue { fill: var(--blue); } .cap.ink { fill: var(--ink-2); }
@@ -311,13 +311,13 @@
   .nm.ours { fill: var(--blue); font-weight: 500; stroke: none; }
   .nm.base { fill: var(--ink-2); }
   .nm.dim { opacity: 0.35; }
-  .bench { font-family: var(--display); font-size: 20px; fill: var(--ink); }
+  .bench { font-family: var(--display); font-size: 17px; fill: var(--ink); }
   .in { animation: in 0.35s ease both; }
   @keyframes in { from { opacity: 0; } }
   .ft { display: flex; justify-content: space-between; align-items: baseline; gap: 8px 28px; padding: 14px 24px 0; }
   .note { margin: 0; font-size: 15px; line-height: 1.4; font-style: italic; color: var(--ink-2); }
   .note b { font-weight: 600; font-style: normal; }
-  .key { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; flex: none; font-family: var(--mono); font-size: 10.5px; color: var(--muted); }
+  .key { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; flex: none; font-family: var(--serif); font-size: 13px; color: var(--muted); font-variant-numeric: lining-nums; }
   .mk { display: inline-block; width: 9px; height: 9px; box-sizing: border-box; border-radius: 50%; margin-right: 6px; vertical-align: -0.5px; background: #7f858c; }
   .mk.ours { background: var(--blue); } .mk.plus { background: var(--blue-soft); border: 2px solid var(--blue); } .mk.given { background: none; border: 1.5px solid #5e646b; }
 

@@ -246,7 +246,7 @@
   .w.hp { fill: var(--ink) !important; }
   .core { fill: var(--surface); stroke: var(--line); }
   .cn { font-family: var(--mono); font-size: 13px; fill: var(--ink); }
-  .cl { font-family: var(--mono); font-size: 8.5px; fill: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; }
+  .cl { font-family: var(--mono); font-size: 8.5px; fill: var(--muted); letter-spacing: 0.02em; }
   /* the plan plays one step every --d: each leg draws, then its arrowhead, badge and plan row appear */
   .st { --d: 0.45s; }
   .map { display: block; max-width: 100%; height: auto; overflow: visible; }
@@ -283,7 +283,7 @@
   .k-dl.off { background: none; border: 1.2px dashed #bdc4ca; }
   .mp { display: flex; flex-wrap: wrap; gap: 14px 26px; align-items: flex-start; }
   .plan { min-width: 190px; display: flex; flex-direction: column; gap: 12px; }
-  .tl { display: block; font-size: 9.5px; color: var(--muted); margin-bottom: 3px; }
+  .tl { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 3px; }
   .ps { display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: 8px; font-size: 14.5px; line-height: 1.3; color: var(--ink-2); padding: 3px 6px; margin: 0 -6px; border-radius: 6px; cursor: default; }
   .ps { animation: fadein 0.2s ease backwards; animation-delay: calc(var(--k) * var(--d) + var(--d) * 0.75); }
   .ps.on { background: var(--bg); }
@@ -298,7 +298,7 @@
   @media (prefers-reduced-motion: reduce) { .leg .line, .leg .head, .badge, .ps { animation: none; } }
   .cut { color: var(--rose-ink); font-weight: 600; }
   .muted { color: var(--muted); }
-  .keys { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 9.5px; margin-top: 14px; }
+  .keys { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12.5px; margin-top: 14px; }
   .k1 { background: #aeb3b9; } .k1d { background: #c5cad0; } .kb { background: var(--blue); } .kp { background: var(--rose); } .k0 { background: #eef1f4; border: 1px solid var(--line); }
   @media (max-width: 760px) {
     .main { grid-template-columns: 1fr; }

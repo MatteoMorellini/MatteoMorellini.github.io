@@ -85,13 +85,13 @@
   .pp { container-type: inline-size; }
   .stage { border-radius: 14px; background: var(--bg); padding: 18px 24px 18px; }
   .hdr { display: flex; flex-direction: column; gap: 3px; }
-  .h { font-family: var(--display); font-size: 26px; line-height: 1.1; color: var(--ink); }
+  .h { font-family: var(--display); font-size: 22px; line-height: 1.1; color: var(--ink); }
   .sub { font-size: 15px; line-height: 1.4; color: var(--muted); max-width: 760px; }
 
   .board { --top: 122px; position: relative; display: grid; grid-template-columns: 3fr 6fr 3fr; gap: 12px; margin-top: 18px; padding: 0 0 4px 96px; }
-  .st { display: block; font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink); border-bottom: 1px solid var(--line); height: 22px; box-sizing: border-box; }
+  .st { display: block; font-family: var(--serif); font-size: 13.5px; color: var(--ink); border-bottom: 1px solid var(--line); height: 22px; box-sizing: border-box; }
   .st span { color: var(--faint); margin-right: 4px; }
-  .cols { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+  .cols { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); column-gap: 4px; }
   .col { position: relative; z-index: 1; border: 0; background: none; padding: 0 2px; display: flex; flex-direction: column; align-items: center; cursor: pointer; border-radius: 8px; }
   .gl { height: 46px; display: flex; align-items: flex-end; transition: opacity 0.2s; }
   .col.on .gl { opacity: 0.4; }
@@ -102,7 +102,7 @@
   .gl :global(.lc), .gl :global(.lb), .gl :global(.li), .gl :global(.lg) { stroke-width: 2; fill: none; }
   .gl :global(.lc) { stroke: var(--rose); } .gl :global(.lb) { stroke: var(--blue); } .gl :global(.li) { stroke: var(--ink-2); } .gl :global(.lg) { stroke: #c3cad0; }
   .gl :global(.lbs) { stroke: var(--blue-soft); stroke-width: 1.4; fill: none; }
-  .nm { height: 54px; padding-top: 6px; box-sizing: border-box; font-family: var(--serif); font-size: 13.5px; line-height: 1.2; color: var(--ink-2); text-align: center; }
+  .nm { height: 54px; padding-top: 6px; box-sizing: border-box; font-family: var(--serif); font-size: 13px; letter-spacing: -0.005em; line-height: 1.2; color: var(--ink-2); text-align: center; }
   .drop { position: relative; display: block; width: 100%; height: calc(var(--s) * 25.5 + 20px); }
   .drop i { position: absolute; top: 0; left: 50%; width: 14px; margin-left: -7px; height: calc(var(--v) * var(--s)); background: #c2c9d2; border-radius: 0 0 4px 4px; transition: background 0.25s; }
   .drop em { position: absolute; left: 50%; transform: translateX(-50%); padding: 0 4px; background: var(--bg); top: calc(var(--v) * var(--s) + 4px); font-style: normal; font-family: var(--mono); font-size: 11px; color: var(--muted); }
@@ -120,7 +120,7 @@
   .note { margin: 0; max-width: 560px; font-size: 15px; line-height: 1.4; font-style: italic; color: var(--ink-2); min-height: 4.2em; }
   .note b { font-weight: 600; font-style: normal; }
   dl { margin: 0; display: flex; gap: 28px; flex: none; }
-  dt { font-family: var(--mono); font-size: 10.5px; color: var(--muted); }
+  dt { font-family: var(--serif); font-size: 13px; color: var(--muted); font-variant-numeric: lining-nums; }
   dd { margin: 3px 0 0; font-family: var(--mono); font-size: 15px; line-height: 1.2; color: var(--ink); }
   dd span { font-family: var(--mono); font-size: 11px; color: var(--rose-ink); } dd span.up { color: var(--blue); }
 

@@ -236,7 +236,7 @@
   .trail { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; }
   .walker .halo { fill: var(--blue-wash); opacity: 0.9; }
   .walker .me { fill: var(--blue); stroke: var(--surface); stroke-width: 2; }
-  .walker .you { font-family: var(--mono); font-size: 11px; letter-spacing: 0.04em; fill: var(--blue); paint-order: stroke; stroke: var(--bg); stroke-width: 4px; }
+  .walker .you { font-family: var(--serif); font-size: 13.5px; fill: var(--blue); paint-order: stroke; stroke: var(--bg); stroke-width: 4px; font-variant-numeric: lining-nums; }
 
   .row { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 240px 1fr; align-items: start; }
   .row + .row { margin-top: 56px; }
@@ -261,13 +261,13 @@
   .sign svg { width: 22px; height: 22px; fill: none; stroke: var(--faint); stroke-width: 1.3; stroke-linejoin: round; stroke-linecap: round; }
   .sign .pip { fill: var(--faint); stroke: none; }
 
-  .when { margin: 0 0 8px; font-size: 11px; color: var(--faint); }
-  h2 { font-family: var(--display); font-weight: 400; font-size: clamp(30px, 3.4vw, 40px); line-height: 1.05; margin: 0 0 12px; color: var(--ink); }
+  .when { margin: 0 0 8px; font-size: 14px; color: var(--faint); }
+  h2 { font-family: var(--display); font-weight: 400; font-size: clamp(27px, 2.9vw, 34px); line-height: 1.12; letter-spacing: -0.015em; margin: 0 0 12px; color: var(--ink); }
   h3 { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 21px; margin: 0 0 4px; color: var(--ink-2); }
   .text { margin: 0; font-size: 18px; line-height: 1.6; color: var(--ink-2); }
   .aside .text { font-size: 16px; color: var(--muted); max-width: 340px; }
   .left.aside .text { margin-left: auto; }
-  .links { margin: 14px 0 0; display: flex; gap: 18px; flex-wrap: wrap; font-size: 11px; }
+  .links { margin: 14px 0 0; display: flex; gap: 18px; flex-wrap: wrap; font-size: 14px; }
   .left .links { justify-content: flex-end; }
   .links a { color: var(--blue); }
   .cta { margin-top: 26px; }
