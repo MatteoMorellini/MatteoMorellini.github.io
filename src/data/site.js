@@ -38,8 +38,8 @@ export const projects = [
   {
     slug: 'sycophancy',
     title: 'When should a model change its mind?',
-    blurb: 'When Qwen2.5-VL-7B gave in to a wrong suggestion about an image, could a probe still read the correct answer?',
-    metric: '95.6% final-layer probe accuracy',
+    blurb: 'Can a vision-language model resist wrong suggestions but accept valid ones?',
+    metric: 'Giving in less usually meant accepting fewer valid corrections too',
     thumb: 'syco',
   },
   {
@@ -59,8 +59,8 @@ export const projects = [
   {
     slug: 'audio-search',
     title: 'Audio search engine',
-    blurb: 'We tested a learned model and a hand-built recogniser on clips with noise and reverb.',
-    metric: 'Adjusted accuracy · 98.0% vs 80.4%',
+    blurb: 'We compared a neural network with a hand-built recogniser on noisy clips.',
+    metric: 'Songs identified: 98.0% neural network, 80.4% hand-built',
     thumb: 'audio',
   },
   {

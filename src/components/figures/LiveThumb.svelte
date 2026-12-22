@@ -221,7 +221,7 @@
         <text x="18" y="9" class="cap" text-anchor="start">{PARTS[Math.round(spS)][1]}</text>
         <g class="key"><rect x="152" y="2" width="7" height="7" rx="1" class="work" /><text x="162" y="9">work</text><rect x="192" y="2" width="7" height="7" rx="1" class="comm" /><text x="202" y="9">traffic</text></g>
       {:else if kind === 'audio'}
-        {#each [['shazam', 'hand-built', 10], ['grafp', 'learned', 64]] as [m, label, y0]}
+        {#each [['shazam', 'hand-built', 10], ['grafp', 'neural network', 64]] as [m, label, y0]}
           {@const n = miss(m)}
           <text x="41" y={y0 + 6} class="tick">{label}</text>
           {#each RANK as r, i}

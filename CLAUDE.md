@@ -185,7 +185,8 @@ file records the decisions and preferences behind it, so new work stays consiste
   margin (`MarginBars.astro`) only where seeing it teaches something the next figure doesn't show. `Stats.astro`, the old
   strip, is now unused.
 - Projects are an open list in Research's own layout (`ProjectCard.astro`): title, blurb and result, with the live thumbnail
-  at the end of the line. The rounded, outlined cards they replaced looked generic and left
+  at the end of the line. Blurb and result take one line each at 1280 px: the question or the comparison, then its answer, in words a
+  newcomer knows ("neural network", not "learned"). The rounded, outlined cards they replaced looked generic and left
   the fifth alone on its row. No box, lift or shadow; on hover the title turns blue. On a phone the thumbnail comes first.
 - Each entry shows `LiveThumb.svelte`: a small live version of one of the project's own figures, from the same data
   (the planner's bounded search growing over the exhaustive tree; nlpkkt240's work and traffic per GPU, cyclic → 1D
