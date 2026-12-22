@@ -179,7 +179,7 @@ WεFix, which sees no task images, is less consistent. It improved both measures
 
 **The evidence moves to the bird.** We took two photos that CLIP got wrong, a landbird on water and a waterbird on land, and mapped where the score of the correct class is most sensitive to the image (its gradient). Before the edit, that was mostly the background. After it, it was mostly the bird, and both predictions became correct. These are two examples, not a measurement (LAION‑2B ViT‑L/14, Fig. 3 of the paper).
 
-**The top components often write the shortcut.** As a separate check, we used SITH to translate what a component writes into ConceptNet concepts, for the 20 that WεFix ranks highest in each of nine settings (Sec. C.2). <mark>The known shortcut, such as water or gender, appeared in 44% of them, against 10% of random components from the same layers.</mark> For WεFix+ it was 54%. The match is partial: many components write concepts unrelated to either the class or the shortcut.
+**The top components often write the shortcut.** As a separate check, we used SITH to translate what a component writes into ConceptNet concepts, for the 20 that WεFix ranks highest in each of nine settings (Sec. C.2). <mark>The known shortcut, such as water or gender, appeared in 44% of them, against 10% of random components from the same layers.</mark> For WεFix+ it was 54%.
 
 ## Choosing the right components matters most
 
