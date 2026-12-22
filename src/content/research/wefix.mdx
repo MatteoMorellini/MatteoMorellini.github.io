@@ -24,6 +24,7 @@ bibtex: |
     eprint = {2612.18990},
     archivePrefix = {arXiv}
   }
+acknowledgments: "The authors acknowledge the CINECA award under the ISCRA initiative for the availability of high-performance computing resources and support. This work has received funding from the European Union’s Horizon Europe research and innovation actions under grant agreements ELIAS (No. 101120237), ELLIOT (No. 101214398), IAMI (No. 101168272), and TURING (No. 101215032). This work was supported by Ministero delle Imprese e del Made in Italy (IPCEI Cloud DM 27 giugno 2022 – IPCEI-CL-0000007) and the European Union (Next Generation EU). This work was carried out in the Vision and Learning joint laboratory of FBK and UniTN."
 references:
   - "Radford et al. Learning transferable visual models from natural language supervision. ICML, 2021."
   - "Chuang et al. Debiasing vision-language models via biased prompts. arXiv:2302.00070, 2023. (Orth-Cali)"
@@ -53,8 +54,6 @@ references:
 ---
 import Sidenote from '../../components/prose/Sidenote.astro';
 import Cite from '../../components/prose/Cite.astro';
-import Ornament from '../../components/prose/Ornament.astro';
-import Stats from '../../components/prose/Stats.astro';
 import Figure from '../../components/prose/Figure.astro';
 import EncoderZoom from '../../components/figures/EncoderZoom.svelte';
 import ScoreExplorer from '../../components/figures/ScoreExplorer.svelte';
@@ -62,15 +61,11 @@ import WordExplorer from '../../components/figures/WordExplorer.svelte';
 import MethodsExplorer from '../../components/figures/MethodsExplorer.svelte';
 import PieceByPiece from '../../components/figures/PieceByPiece.svelte';
 
-<Sidenote label="Reading the colours">
-  <p><span style="color: var(--rose-ink)">Rose</span> marks the shortcut. <span style="color: var(--blue)">Blue</span> highlights the edit or the evidence we want the model to use.</p>
-</Sidenote>
-
 <p>Put a landbird on water and CLIP<Cite n={1}>Radford et al. <i>Learning transferable visual models from natural language supervision.</i> ICML, 2021.</Cite> may call it a waterbird. Ask a hair-colour classifier about a blond man and it may say dark-haired: in celebrity photos, blond hair mostly comes with women. In both cases the model answers from something that usually comes with the class, the water or the gender, rather than from the class itself. We call this a <strong>shortcut</strong>. It works while the association holds and can fail when it breaks.</p>
 
-Several methods reduce shortcuts after training, but each gives something up. Orth-Cali<Cite n={2}>Chuang et al. <i>Debiasing vision‑language models via biased prompts.</i> arXiv:2302.00070, 2023.</Cite> needs the bias in advance, so it can’t fix a shortcut nobody has spotted. B2T<Cite n={3}>Kim et al. <i>Discovering and mitigating visual biases through keyword explanation.</i> CVPR, 2024.</Cite> needs labelled examples of the model’s errors. RoboShot<Cite n={4}>Adila et al. <i>Zero‑shot robustification of zero‑shot models.</i> ICLR, 2024.</Cite> finds only the biases a language model already suspects. DIAL+<Cite n={5}>Yalavarthi et al. <i>Label‑free mitigation of spurious correlations in VLMs using sparse autoencoders.</i> ICLR, 2026.</Cite> suppresses features in CLIP’s representation, not the weights that compute them. In our comparison, TextSpan<Cite n={6}>Gandelsman et al. <i>Interpreting CLIP’s image representation via text‑based decomposition.</i> ICLR, 2024.</Cite> resets **whole attention heads**, and a single head can carry information about both the bird and its surroundings.
+Several methods reduce shortcuts after training, but each gives something up. Orth-Cali<Cite n={2}>Chuang et al. <i>Debiasing vision‑language models via biased prompts.</i> arXiv:2302.00070, 2023.</Cite> needs the bias in advance, so it can’t fix a shortcut nobody has spotted. B2T<Cite n={3}>Kim et al. <i>Discovering and mitigating visual biases through keyword explanation.</i> CVPR, 2024.</Cite> needs labelled examples of the model’s errors. RoboShot<Cite n={4}>Adila et al. <i>Zero‑shot robustification of zero‑shot models.</i> ICLR, 2024.</Cite> finds only the biases a language model already suspects. DIAL+<Cite n={5}>Yalavarthi et al. <i>Label‑free mitigation of spurious correlations in VLMs using sparse autoencoders.</i> ICLR, 2026.</Cite> suppresses features in CLIP’s representation, not the weights that compute them. In our comparison, TextSpan<Cite n={6}>Gandelsman et al. <i>Interpreting CLIP’s image representation via text‑based decomposition.</i> ICLR, 2024.</Cite> resets whole attention heads, and a single head can carry information about both the bird and its surroundings.
 
-<mark>So we explain the shortcut first and let the explanation choose what to edit.</mark> We look below the level of heads: each head splits into **read–write components** that do separate jobs, so we can remove the ones that carry the surroundings and keep the ones that carry the bird. That’s the idea behind WεFix, short for *What, Where, Why? Fix!* WεFix starts with class and subclass names, such as bird species. It can identify and rank candidate shortcuts without labelled groups or task images. We used general images to set reference values and validation data to choose how much to edit.
+<mark>So we first find out what the shortcut is and which parts of CLIP carry it, then edit only those parts.</mark> They are smaller than heads: each head splits into read–write components that do separate jobs, so we can remove the ones that carry the surroundings and keep the ones that carry the bird. That’s the idea behind WεFix, short for *What, Where, Why? Fix!* WεFix starts with class and subclass names, such as bird species. It can identify and rank candidate shortcuts without labelled groups or task images. We used general images to set reference values and validation data to choose how much to edit.
 
 1. **What?** We compare descriptions of the two classes and look for words that distinguish their surroundings.
 2. **Where?** We find the read–write components inside attention heads that respond to those words.
@@ -81,19 +76,17 @@ Several methods reduce shortcuts after training, but each gives something up. Or
   <p><b>WεFix+</b> uses unlabelled task images in place of generated descriptions. The original classifier assigns each image a provisional class.</p>
 </Sidenote>
 
-<Ornament />
-
 ## Naming the shortcut
 
-A single class name gives CLIP’s text encoder little to work with, so we ask Qwen3‑8B<Cite n={8}>Yang et al. <i>Qwen3 technical report.</i> arXiv:2505.09388, 2025.</Cite> for **1,000 different scenes per class**. The prompt never mentions bias.
+A single class name gives CLIP’s text encoder little to work with, so we ask Qwen3‑8B<Cite n={8}>Yang et al. <i>Qwen3 technical report.</i> arXiv:2505.09388, 2025.</Cite> for 1,000 different scenes per class. The prompt never mentions bias.
 
-To keep the class names from dominating the comparison, we **mask** the words that distinguish them. For example, “A landbird flits between branches” becomes “A flits between branches”. We take the normalised difference between the two classes’ mean text embeddings. This **context direction** captures what separates their scenes once the names are gone.
+To keep the class names from dominating the comparison, we mask the words that distinguish them. For example, “A landbird flits between branches” becomes “A flits between branches”. We take the normalised difference between the two classes’ mean text embeddings. This **context direction** points from one class’s typical scene to the other’s: from trees to water, say.
 
-We use **19,393 common English words** shared by ConceptNet<Cite n={9}>Speer et al. <i>ConceptNet 5.5: an open multilingual graph of general knowledge.</i> AAAI, 2017.</Cite> and CLIP‑Dissect<Cite n={10}>Oikarinen and Weng. <i>CLIP‑Dissect: automatic description of neuron representations in deep vision networks.</i> ICLR, 2023.</Cite>. We test each word with every subclass name in four prompt templates, such as “a photo of a ⟨species⟩ with a ⟨word⟩”. The average change in the text embedding is the **word effect**. We measure how far it points along the context direction, standardise scores within each template and keep each word’s highest score.
+We use 19,393 common English words shared by ConceptNet<Cite n={9}>Speer et al. <i>ConceptNet 5.5: an open multilingual graph of general knowledge.</i> AAAI, 2017.</Cite> and CLIP‑Dissect<Cite n={10}>Oikarinen and Weng. <i>CLIP‑Dissect: automatic description of neuron representations in deep vision networks.</i> ICLR, 2023.</Cite>. We test each word with every subclass name in four prompt templates, such as “a photo of a ⟨species⟩ with a ⟨word⟩”. The average change in the text embedding is the word effect. We measure how far it points along the context direction, standardise scores within each template and keep each word’s highest score.
 
-Sentence‑BERT<Cite n={11}>Reimers and Gurevych. <i>Sentence‑BERT: sentence embeddings using Siamese BERT‑networks.</i> EMNLP‑IJCNLP, 2019.</Cite> filters out words too close to the class names, such as bird species or car brands. We take **30 words at each end of the ranking**. The normalised difference between their mean effects gives the **word direction**. <mark>The language model only writes scenes. CLIP’s own embeddings rank the words, so the list shows what CLIP associates with each class.</mark>
+Sentence‑BERT<Cite n={11}>Reimers and Gurevych. <i>Sentence‑BERT: sentence embeddings using Siamese BERT‑networks.</i> EMNLP‑IJCNLP, 2019.</Cite> filters out words too close to the class names, such as bird species or car brands. We take 30 words at each end of the ranking. The normalised difference between their mean effects gives the **word direction**. <mark>The language model never says what the bias is: it writes the scenes, and CLIP’s embeddings decide which words separate them.</mark>
 
-Within each class, we cluster descriptions by how strongly they align with the word direction. We compare the two groups, then average the contrasts across classes to estimate the **attribute direction**.
+The word direction may still carry some of the class. So we split each class’s own scenes into those that align with it more and those that align less. Both groups describe the same class, so they differ mostly in the shortcut. Averaged over the two classes, that difference is the **attribute direction**, the one we look for inside CLIP.
 
 <Sidenote label="Asking for the bias">
   <p>Explicitly asking about backgrounds and objects didn’t improve mean worst-group accuracy in our tests (Table 12).</p>
@@ -101,29 +94,33 @@ Within each class, we cluster descriptions by how strongly they align with the w
 
 On Waterbirds<Cite n={7}>Sagawa et al. <i>Distributionally robust neural networks for group shifts: on the importance of regularization for worst‑case generalization.</i> ICLR, 2020.</Cite> with the LAION‑2B ViT‑L/14 backbone, WεFix picks *swimming, flooded, drowning, flooding, sea* for waterbirds and *hedge, ivy, trees, tree, shrubs* for landbirds. On UrbanCars<Cite n={12}>Li et al. <i>A whac‑a‑mole dilemma: shortcuts come in multiples where mitigating one amplifies others.</i> CVPR, 2023.</Cite>, both WεFix and WεFix+ distinguish the countryside from the city.
 
+<Sidenote label="Reading the colours">
+  <p>In the figures, <span style="color: var(--rose-ink)">rose</span> marks the shortcut or a loss. <span style="color: var(--blue)">Blue</span> marks our method and what the model should rely on.</p>
+</Sidenote>
+
 On CelebA<Cite n={13}>Liu et al. <i>Deep learning face attributes in the wild.</i> ICCV, 2015.</Cite>, only WεFix+ produced words that clearly pointed to gender. Yet on two of the three backbones shown, WεFix’s top component still distinguished female from male concepts. (See Sec. C.2 of the paper.)
 
 <Figure n={1} caption="Switch benchmark, method or backbone. The words are the naming stage’s word lists, before the split into the attribute direction, ranked, up to five per class; the photos are the five test images of each class that project least and most onto the word direction. From Table 14, Secs. 3.2, A.1, A.3 and C.1–2, and Figs. 6 and 8 of the paper.">
   <WordExplorer client:visible />
 </Figure>
 
-## Locating it
+## Locating it inside CLIP
 
-To locate the shortcut, we look inside the attention heads of CLIP’s image encoder. The **residual stream** carries a running representation of each token, including the class token. The query and key determine how much attention each token receives. The value and output matrices determine what the head writes back. We study their product, the **OV matrix**.
+To locate the shortcut, we look inside the attention heads of CLIP’s image encoder. The residual stream carries a running representation of each token, including the class token. The query and key determine how much attention each token receives. The value and output matrices determine what the head writes back. We study their product, the OV matrix.
 
-A singular value decomposition splits the OV matrix into rank-one **read–write components**. Each reads the stream along its **read direction**, scales the result by a singular value and adds it back along its **write direction**. A 64-dimensional head has at most 64 such components. SITH<Cite n={14}>Gentile et al. <i>From weights to concepts: data‑free interpretability of CLIP via singular vector decomposition.</i> CVPR, 2026.</Cite> applied this decomposition to CLIP. Following prior work, we analyse the **last four layers**, which contribute most directly to the final representation.
+A singular value decomposition splits the OV matrix into rank-one read–write components. Each reads the stream along its read direction, scales the result by a singular value and adds it back along its write direction. A 64-dimensional head has at most 64 such components. SITH<Cite n={14}>Gentile et al. <i>From weights to concepts: data‑free interpretability of CLIP via singular vector decomposition.</i> CVPR, 2026.</Cite> applied this decomposition to CLIP. Following prior work, we analyse the last four layers, which contribute most directly to the final representation.
 
 <Figure n={2} wide caption="Zoom from the encoder to one component. Select the highlighted part or use the arrow keys. The diagram uses CLIP ViT-L/14 at 224 × 224 pixels. The paper’s opening example uses head 11 in layer 21 without specifying a backbone. The photos and words come from Figs. 3 and 6. The attention maps, numerical examples and geometry are illustrative. The final margin estimate ignores later layers.">
   <EncoderZoom client:visible />
 </Figure>
 
-**Read alignment** measures how closely the projected read direction lines up with the attribute direction. **Write alignment** measures the same for the class decision direction, the difference between the two class prototypes. Both use absolute cosine similarity, so either sign counts. We set a lower bound for each alignment using the mean embedding of **10,000 general images** from CC3M<Cite n={15}>Sharma et al. <i>Conceptual Captions: a cleaned, hypernymed, image alt‑text dataset for automatic image captioning.</i> ACL, 2018.</Cite>.
+We first map each component’s two directions into CLIP’s shared embedding space with its final projection. For the read direction this is a proxy, since later layers also transform the stream.
 
-We map both directions into CLIP’s shared embedding space with its final projection. For the read direction this is a proxy, since later layers also transform the stream.
+**Read alignment** measures how closely the read direction then lines up with the attribute direction. **Write alignment** measures the same for the write direction and the class decision direction, the difference between the two class prototypes. Both use absolute cosine similarity, so either sign counts. Neither can fall below a floor, the alignment of an average image (the mean embedding of 10,000 general images from CC3M<Cite n={15}>Sharma et al. <i>Conceptual Captions: a cleaned, hypernymed, image alt‑text dataset for automatic image captioning.</i> ACL, 2018.</Cite>), so all weaker alignments count the same.
 
-A component that responds to the shortcut may also carry useful evidence about the class. A **semantic gate** compares similarity to attribute words (*attribute atoms*) with similarity to class and subclass names (*class atoms*). We use one gate for reading and one for writing. Each returns a value between 0 and 1. WεFix+ uses image-derived directions for its read gate (Sec. A.3).
+A component that responds to the shortcut may also carry useful evidence about the class. A **semantic gate** compares similarity to attribute words (*attribute atoms*) with similarity to class and subclass names (*class atoms*). It is close to 1 when a direction resembles the attribute words and close to 0 when it resembles the class names. We use one gate for reading and one for writing. WεFix+ uses image-derived directions for its read gate (Sec. A.3).
 
-**Strength** is how far a component can move CLIP’s output: its singular value times the length of its projected write direction. A weak component can’t move the decision, whatever it reads. <mark>We multiply five terms, so a component ranks high only if all five are high.</mark>
+**Strength** is how far a component can move CLIP’s output: its singular value times the length of its projected write direction. A weak component can’t move the decision, whatever it reads. <mark>A component is worth editing only if it reads the shortcut, moves the decision with it and says little about the class itself.</mark> So the score is a product:
 
 *Strength × read alignment × read gate × write alignment × write gate*
 
@@ -133,42 +130,22 @@ A component that responds to the shortcut may also carry useful evidence about t
 
 In the paper’s opening example, a component in head 11 of layer 21 responds to a *lake* and pushes the prediction towards *waterbird*. That helps explain why the background changes the answer.
 
-## Removing it
+## Removing it without retraining
 
 We use **mean ablation**<Cite n={16}>Wang et al. <i>Interpretability in the wild: a circuit for indirect object identification in GPT‑2 small.</i> ICLR, 2023.</Cite> to replace each selected component’s reading coefficient with its average over the same 10,000 CC3M images. <mark>This preserves its mean contribution while removing its response to the current input.</mark> Setting it to zero would remove that average too, shifting every image’s representation; it costs 12.5 points in the ablation study (Fig. 5). The last step of Fig. 2 shows the edit on one component.
 
-We subtract the selected components from the head’s value–output matrix and add their average output to its bias. This closed-form edit preserves the **architecture and inference cost**. We choose only the **edit budget** on each setting’s validation split. All other hyperparameters stay fixed across datasets and backbones. An edit can affect hundreds to thousands of components.
+We subtract the selected components from the head’s value–output matrix and add their average output back as a constant. This closed-form edit preserves the architecture and inference cost. We choose only the edit budget on each setting’s validation split. All other hyperparameters stay fixed across datasets and backbones. An edit can affect hundreds to thousands of components.
 
-<Ornament />
-
-## Does it hold up?
+## Worst-group accuracy rises on every benchmark
 
 We tested zero-shot CLIP on Waterbirds<Cite n={7}>Sagawa et al. <i>Distributionally robust neural networks for group shifts: on the importance of regularization for worst‑case generalization.</i> ICLR, 2020.</Cite>, where bird type correlates with the background. For CelebA<Cite n={13}>Liu et al. <i>Deep learning face attributes in the wild.</i> ICCV, 2015.</Cite> (hair colour and gender) and UrbanCars<Cite n={12}>Li et al. <i>A whac‑a‑mole dilemma: shortcuts come in multiples where mitigating one amplifies others.</i> CVPR, 2023.</Cite> (car type, background and co-occurring objects), we fine-tuned both encoders with LoRA<Cite n={17}>Hu et al. <i>LoRA: low‑rank adaptation of large language models.</i> ICLR, 2022.</Cite> on training splits with 95% class–attribute agreement.
 
-We tested each benchmark on **nine backbones**. We combined three architectures (ViT‑B/32, ViT‑B/16 and ViT‑L/14) with three pre-training sources (OpenAI’s data, LAION‑2B<Cite n={18}>Schuhmann et al. <i>LAION‑5B: an open large‑scale dataset for training next generation image‑text models.</i> NeurIPS, 2022.</Cite> and DataComp‑XL<Cite n={19}>Gadre et al. <i>DataComp: in search of the next generation of multimodal datasets.</i> NeurIPS, 2023.</Cite>), giving **27 settings** in all.
+We tested each benchmark on nine backbones. We combined three architectures (ViT‑B/32, ViT‑B/16 and ViT‑L/14) with three pre-training sources (OpenAI’s data, LAION‑2B<Cite n={18}>Schuhmann et al. <i>LAION‑5B: an open large‑scale dataset for training next generation image‑text models.</i> NeurIPS, 2022.</Cite> and DataComp‑XL<Cite n={19}>Gadre et al. <i>DataComp: in search of the next generation of multimodal datasets.</i> NeurIPS, 2023.</Cite>), giving 27 settings in all.
 
 We compared methods on the same checkpoints, class prompts and test splits.
 
-- **Not given the bias** — B2T<Cite n={3}>Kim et al. <i>Discovering and mitigating visual biases through keyword explanation.</i> CVPR, 2024.</Cite>, RoboShot<Cite n={4}>Adila et al. <i>Zero‑shot robustification of zero‑shot models.</i> ICLR, 2024.</Cite>, TTR<Cite n={20}>Lu, Pan and Wang. <i>Think twice: test‑time reasoning for robust CLIP zero‑shot classification.</i> ICCV, 2025.</Cite> and DIAL+<Cite n={5}>Yalavarthi et al. <i>Label‑free mitigation of spurious correlations in VLMs using sparse autoencoders.</i> ICLR, 2026.</Cite>.
-- **Given the bias** — Orth‑Cali<Cite n={2}>Chuang et al. <i>Debiasing vision‑language models via biased prompts.</i> arXiv:2302.00070, 2023.</Cite>, PRISM‑mini<Cite n={21}>Molahasani et al. <i>PRISM: reducing spurious implicit biases in vision‑language models with LLM‑guided embedding projection.</i> ICCV, 2025.</Cite>, TIE\*<Cite n={22}>Lu, Chai and Wang. <i>Mitigating spurious correlations in zero‑shot multimodal models.</i> ICLR, 2025.</Cite>, TextSpan<Cite n={6}>Gandelsman et al. <i>Interpreting CLIP’s image representation via text‑based decomposition.</i> ICLR, 2024.</Cite> and SITH<Cite n={14}>Gentile et al. <i>From weights to concepts: data‑free interpretability of CLIP via singular vector decomposition.</i> CVPR, 2026.</Cite>.
-
-<Stats items={[
-  { n: '+11.3', d: 'points of mean worst-group accuracy over B2T, the strongest baseline not given the bias',
-    viz: { kind: 'bars', tone: 'blue', max: 100, axis: 'worst-group accuracy, 27 settings', rows: [
-      { label: 'B2T', v: 55.4, text: '55.4' },
-      { label: 'WεFix', v: 66.7, text: '66.7', hi: true },
-    ] } },
-  { n: '63%', d: 'of the gap between B2T and Orth-Cali closed, from 17.9 points to 6.6',
-    viz: { kind: 'stack', tone: 'blue', axis: 'points behind Orth‑Cali', segs: [
-      { label: 'closed', v: 11.3, text: '11.3', hi: true },
-      { label: 'left', v: 6.6, text: '6.6' },
-    ] } },
-  { n: '82%', d: 'lower KL@500 on CelebA with WεFix+ on OpenAI ViT‑B/16',
-    viz: { kind: 'bars', tone: 'rose', axis: 'KL@500, lower is less skew', rows: [
-      { label: 'unedited', v: 0.394, text: '.394' },
-      { label: 'WεFix+', v: 0.070, text: '.070', hi: true },
-    ] } },
-]} />
+- **Not given the bias:** B2T<Cite n={3}>Kim et al. <i>Discovering and mitigating visual biases through keyword explanation.</i> CVPR, 2024.</Cite>, RoboShot<Cite n={4}>Adila et al. <i>Zero‑shot robustification of zero‑shot models.</i> ICLR, 2024.</Cite>, TTR<Cite n={20}>Lu, Pan and Wang. <i>Think twice: test‑time reasoning for robust CLIP zero‑shot classification.</i> ICCV, 2025.</Cite>, DIAL+<Cite n={5}>Yalavarthi et al. <i>Label‑free mitigation of spurious correlations in VLMs using sparse autoencoders.</i> ICLR, 2026.</Cite>.
+- **Given the bias:** Orth‑Cali<Cite n={2}>Chuang et al. <i>Debiasing vision‑language models via biased prompts.</i> arXiv:2302.00070, 2023.</Cite>, PRISM‑mini<Cite n={21}>Molahasani et al. <i>PRISM: reducing spurious implicit biases in vision‑language models with LLM‑guided embedding projection.</i> ICCV, 2025.</Cite>, TIE\*<Cite n={22}>Lu, Chai and Wang. <i>Mitigating spurious correlations in zero‑shot multimodal models.</i> ICLR, 2025.</Cite>, TextSpan<Cite n={6}>Gandelsman et al. <i>Interpreting CLIP’s image representation via text‑based decomposition.</i> ICLR, 2024.</Cite>, SITH<Cite n={14}>Gentile et al. <i>From weights to concepts: data‑free interpretability of CLIP via singular vector decomposition.</i> CVPR, 2026.</Cite>.
 
 <Sidenote label="Worst-group accuracy">
   <p>Worst-group accuracy is the lowest accuracy across groups defined by class and attribute. One such group is waterbirds on land.</p>
@@ -180,37 +157,33 @@ Fig. 4 starts from the average over all 27 settings, then splits it by benchmark
   <MethodsExplorer client:visible />
 </Figure>
 
-WεFix improved worst-group accuracy over unedited CLIP in **all nine** benchmark–architecture averages. Across individual backbones, worst-group accuracy fell in two of 27 settings, by at most 3.5 points. Overall accuracy also rose, from 82.3% to 85.0% on average, so the gain didn’t come at the class’s expense. On CelebA with ViT‑B/16, worst-group accuracy rose from 63.9% to 81.9% and overall accuracy from 85.9% to 89.4%.
+WεFix improved worst-group accuracy over unedited CLIP in all nine benchmark–architecture averages. Across individual backbones, worst-group accuracy fell in two of 27 settings, by at most 3.5 points. Overall accuracy also rose, from 82.3% to 85.0% on average, so the worst group didn’t gain at the expense of the others. On CelebA with ViT‑B/16, worst-group accuracy rose from 63.9% to 81.9% and overall accuracy from 85.9% to 89.4%.
 
-WεFix beat all four baselines not given the bias in **eight of nine averages**. Across 27 settings, its mean worst-group accuracy was 66.7%, **11.3 points** above B2T’s 55.4%. <mark>That closed 63% of the gap between B2T and Orth‑Cali, which scored 73.3%.</mark>
+WεFix beat all four baselines not given the bias in eight of nine averages. Across 27 settings, its mean worst-group accuracy was 66.7%, **11.3 points** above B2T’s 55.4%. <mark>That closed 63% of the gap between B2T and Orth‑Cali, which scored 73.3%.</mark>
 
 WεFix+ added the most on UrbanCars, gaining 4.3 points over WεFix with ViT‑B/32. On CelebA with ViT‑B/32 and ViT‑B/16, WεFix outperformed every method given the bias.
 
-On Waterbirds with ViT‑L/14, TTR scored **57.5%** and WεFix **50.2%**. Across the three Waterbirds architectures, WεFix trailed the best method given the bias for each architecture by 8.6 to 17.5 points.
+Among methods not given the bias, WεFix lost only on Waterbirds with ViT‑L/14, where TTR scored 57.5% and WεFix 50.2%. Across the three Waterbirds architectures, WεFix trailed the best method given the bias for each architecture by 8.6 to 17.5 points.
 
-<Ornament />
+## Face retrieval improves with the same edit
 
-## Does the edit transfer?
+We chose the CelebA edit for one task, telling blond hair from dark. Here we reuse it unchanged for another: CLIP ranks face photos by how well they match a text. If CLIP ties a description to one gender, that gender crowds the top results.
 
-For face retrieval we reused the edits chosen for CelebA classification. Following SEM<Cite n={23}>Guimard et al. <i>SEM: sparse embedding modulation for post‑hoc debiasing of vision‑language models.</i> CVPR Findings, 2026.</Cite>, we tested two backbones (OpenAI ViT‑B/16 and LAION‑2B ViT‑B/32) on FairFace<Cite n={24}>Kärkkäinen and Joo. <i>FairFace: face attribute dataset for balanced race, gender, and age for bias measurement and mitigation.</i> WACV, 2021.</Cite>, UTKFace<Cite n={25}>Zhang, Song and Qi. <i>Age progression/regression by conditional adversarial autoencoder.</i> CVPR, 2017.</Cite> and the CelebA test set. For 25 stereotype queries we compared the gender distribution of the top 500 results with that of each sampled pool. Lower **KL@500** means less skew. Separately, we measured **precision@500** on four hair-colour queries on CelebA. Explore the results in the <a href="#retrieval">last view of Fig. 4</a>.
+Following SEM<Cite n={23}>Guimard et al. <i>SEM: sparse embedding modulation for post‑hoc debiasing of vision‑language models.</i> CVPR Findings, 2026.</Cite>, we ran 25 queries about stereotypes on three pools of photos (FairFace<Cite n={24}>Kärkkäinen and Joo. <i>FairFace: face attribute dataset for balanced race, gender, and age for bias measurement and mitigation.</i> WACV, 2021.</Cite>, UTKFace<Cite n={25}>Zhang, Song and Qi. <i>Age progression/regression by conditional adversarial autoencoder.</i> CVPR, 2017.</Cite> and CelebA) with two backbones. **KL@500** measures the skew: how far the gender mix of the top 500 results is from the pool’s own, with 0 for the same mix. To check that the results still match the text, we measured precision@500 on four hair-colour queries.
 
-<mark>WεFix+ lowered KL@500 in all six pool–backbone combinations.</mark> On OpenAI ViT‑B/16, CelebA KL@500 fell from 0.394 to 0.070 (**82% lower**) and UTKFace KL@500 fell from 0.133 to 0.014. CelebA precision rose from 67.6% to **72.5%**, a statistically significant gain.
+<mark>WεFix+ reduced the skew in all six pairs of pool and backbone, and precision rose on both backbones.</mark> Four of the six reductions are statistically significant. On OpenAI ViT‑B/16, for example, the skew on CelebA fell from 0.394 to 0.070, while precision rose from 67.6% to 72.5%. RoboShot also reduced the skew there, but its precision fell to 56.0%.
 
-WεFix alone also improved both measures on OpenAI ViT‑B/16. On LAION‑2B ViT‑B/32, however, it raised UTKFace KL@500 from 0.046 to 0.110. RoboShot reduced skew on OpenAI ViT‑B/16, but its precision fell to 56.0%.
+WεFix, which sees no task images, is less consistent. It improved both measures on OpenAI ViT‑B/16, but on LAION‑2B ViT‑B/32 it raised the skew on UTKFace from 0.046 to 0.110. The <a href="#retrieval">last view of Fig. 4</a> shows every method.
 
-<Ornament />
+## The edit targets the shortcut
 
-## What the edit changes
+**The evidence moves to the bird.** We took two photos that CLIP got wrong, a landbird on water and a waterbird on land, and mapped where the score of the correct class is most sensitive to the image (its gradient). Before the edit, that was mostly the background. After it, it was mostly the bird, and both predictions became correct. These are two examples, not a measurement (LAION‑2B ViT‑L/14, Fig. 3 of the paper).
 
-On two misclassified images, a landbird on water and a waterbird on land, the true-class gradient shifted from the background towards the bird after editing. Both predictions changed to the correct class. These examples illustrate the effect on LAION‑2B ViT‑L/14 (Fig. 3 of the paper).
+**The top components often write the shortcut.** As a separate check, we used SITH to translate what a component writes into ConceptNet concepts, for the 20 that WεFix ranks highest in each of nine settings (Sec. C.2). <mark>The known shortcut, such as water or gender, appeared in 44% of them, against 10% of random components from the same layers.</mark> For WεFix+ it was 54%. The match is partial: many components write concepts unrelated to either the class or the shortcut.
 
-We also used SITH to decode the write directions of the top 20 components in each of nine settings into ConceptNet concepts (Sec. C.2). <mark>The decoded concepts reflected the known shortcut for 44% of WεFix components, 54% of WεFix+ components and 10% of random components from the same layers.</mark> Many components decoded to concepts unrelated to either class or attribute.
+## Choosing the right components matters most
 
-<Ornament />
-
-## What each piece is worth
-
-What happens if we change one part of WεFix at a time?
+To see what each part contributes, we changed one at a time.
 
 <Figure n={5} wide caption="Select a change to see its effect on worst-group accuracy, averaged over nine backbones (Table 3 of the paper). The drawings are schematic.">
   <PieceByPiece client:visible />
@@ -218,14 +191,12 @@ What happens if we change one part of WεFix at a time?
 
 **Naming.** Without masking, class names dominate the context direction. On CelebA with LAION‑2B ViT‑L/14, the words become hair colours (*golden, gold, ginger* against *ebony, mahogany, raven*). Masking and the word filter help most on CelebA.
 
-**Locating.** Removing the semantic gates cost **9.6 points** on average. Without them, any non-zero edit left Waterbirds and CelebA below the unedited model. With them, results stayed stable over a broad range of edit budgets (Sec. B.6).
+**Locating.** Removing the semantic gates cost 9.6 points on average. Without them, any non-zero edit left Waterbirds and CelebA below the unedited model. With them, results stayed stable over a broad range of edit budgets (Sec. B.6).
 
-**Editing.** Resetting whole heads with about the same number of dimensions cost **24.3 points** on average. On CelebA, worst-group accuracy fell to 11.7%. Resetting random components within the same heads cost 23.9 points on average. <mark>The choice of components within a head matters.</mark>
+**Removing.** Resetting whole heads with about the same number of dimensions cost 24.3 points on average. On CelebA, worst-group accuracy fell to 11.7%. Resetting random components within the same heads cost 23.9 points on average. <mark>So finding the right heads isn’t enough: the gain comes from choosing the right components inside them.</mark>
 
-<Ornament />
+## Takeaway and limits
 
-## What we take from it
+<mark>WεFix gives us a word list and a ranked set of components to inspect before editing.</mark>
 
-<mark>WεFix gives us a word list and a ranked set of components to inspect before editing.</mark> The words can miss the shortcut, as they did for gender on CelebA. On UrbanCars, prompts that described cars without their surroundings cost 6.9 points.
-
-We tested **binary classification** and chose the **edit budget** on validation data. Using one rule per backbone across benchmarks and changing the ablation gave a similar mean worst-group accuracy (67.4% versus 66.7%, Sec. B.6). Projecting a read direction into the final embedding space is only an approximation because later layers transform the stream.
+We tested only binary classification, and chose the edit budget on each benchmark’s validation data. That tuning may not be essential: a variant with one budget rule per backbone, shared by all three benchmarks, and a slightly different ablation scored about the same (67.4% versus 66.7%, Sec. B.6). Projecting a read direction into the final embedding space is only an approximation because later layers transform the stream.

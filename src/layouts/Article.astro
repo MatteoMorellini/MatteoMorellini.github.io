@@ -15,6 +15,7 @@ interface Props {
     meta?: { label: string; value: string }[];
     links?: Link[];
     bibtex?: string;
+    acknowledgments?: string; // verbatim from the paper
     references?: string[];
   };
   back: { href: string; label: string };
@@ -60,6 +61,12 @@ const { fm, back } = Astro.props;
         <div class="c">
           <h2 class="label">Citation</h2>
           <pre class="bib">{fm.bibtex.trim()}</pre>
+          {fm.acknowledgments && (
+            <>
+              <h2 class="label ack">Acknowledgments</h2>
+              <p>{fm.acknowledgments}</p>
+            </>
+          )}
         </div>
       )}
       {fm.references && (
@@ -89,6 +96,8 @@ const { fm, back } = Astro.props;
   .refs .c { flex: 999 1 560px; min-width: 0; max-width: var(--text); }
   .refs .r { flex: 1 1 260px; font-size: 15px; line-height: 1.55; color: var(--muted); }
   .refs h2 { margin: 0 0 16px; }
+  .refs h2.ack { margin-top: 40px; }
+  .refs p { margin: 0; font-size: 15px; line-height: 1.55; color: var(--muted); }
   .refs ol { margin: 0; padding-left: 1.4em; }
   .refs li { margin-bottom: 8px; }
 </style>
