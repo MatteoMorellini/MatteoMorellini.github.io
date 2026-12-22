@@ -16,7 +16,6 @@ export const research = [
     links: [
       { label: 'Explore the paper', href: 'research/wefix/' },
       { label: 'arXiv', href: 'https://arxiv.org/abs/2612.18990' },
-      { label: 'Project page', href: 'https://matteomorellini.github.io/WeFix/' },
       { label: 'Code', href: 'https://github.com/MatteoMorellini/WeFix' },
     ],
   },

@@ -233,7 +233,8 @@ file records the decisions and preferences behind it, so new work stays consiste
   story; as a second large title it made three sections in little space. No effects here: the owner finds the site already
   full enough. The margin line ends at `footer h2`.
   The photo is by Anna Marchenkova (Wikimedia Commons, CC BY-SA 4.0): keep the credit, its two links and "cropped".
-- `/research/wefix/`: the flagship explorable (Figs. 1 to 5).
+- `/research/wefix/`: the flagship explorable (Figs. 1 to 5), and the paper's project page. The paper links to `/WeFix/`, which
+  the WeFix repository serves (`docs/index.html`) as a redirect here: keep that page, and update it if this address changes.
 - `/projects/*`: sycophancy, delivery agents, multi-GPU SpMV, audio search, brain MRI.
 - `/about/`: a road walked by scrolling (`AboutRoad.svelte`), deliberately unlike the lists:
   stops on the road, "Off the road" asides with tilted prints and colored-pencil notes, and a
