@@ -135,12 +135,16 @@ file records the decisions and preferences behind it, so new work stays consiste
   column of at most 460 px.
 - Figures of the WεFix page share one shape, set by Figs. 1 and 2: a single calm stage, a serif title with one sentence,
   labels on the marks rather than beside them, one italic line of takeaway, and objects that travel between views.
-  Captions stay compact: what to do, where the numbers come from, what is illustrative.
+  Captions share one pattern, in at most four short sentences: what to do, how to read what the figure doesn't label, and last
+  what is illustrative. No section or table numbers, no measurement details: they read as detached, so they live in each
+  component's first comment, or in the text if they matter to a reader.
 - Fig. 1 (`WordExplorer.svelte`): the result (two classes, the ranked rose words, the photos) leads, so the chrome
   stays quiet: the three controls sit on one line without labels (the buttons name themselves). There is no step rail:
   the prose just above walks the same steps, so a chain of eight named steps (and later numbered dots) repeated it.
-  The caption says where the board sits (the word lists, before the split), and WεFix+ says in the middle column
-  that its words come from task images, with no class names to mask. "pushes toward" is said once, on the arrows (again over each class
+  The middle column only names the
+  known shortcut: a note on how WεFix+ works and one on a CelebA result shared that slot and read as a comparison, and both are in the
+  text. A "Turn off masking" button was dropped too: the paper has those words for one setting only, and Fig. 5's text gives them. CelebA comes last, as the exception: WεFix's words don't name gender there, and
+  its photos can't be shown (the dataset's terms forbid republishing them; the figure says so). "pushes toward" is said once, on the arrows (again over each class
   on a phone, where the arrows are hidden). Each photo strip names its rows on the photo (the class on the left on
   top) and its end ("Lowest", "Highest") underneath; a strip needs `min-width: 0`, or its photo widens the column
   past the figure. On a phone the known shortcut comes first, above the words.
