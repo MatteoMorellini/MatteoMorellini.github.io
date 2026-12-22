@@ -172,7 +172,7 @@
   .more.show { opacity: 1; }
   svg { display: block; overflow: visible; touch-action: pan-y; cursor: ew-resize; }
   svg:focus-visible { outline-offset: 6px; } svg:focus:not(:focus-visible) { outline: none; }
-  .win { fill: #f8edc0; opacity: 0.6; }
+  .win { fill: var(--mark-fig); opacity: 0.6; }
   .win-t { fill: var(--ink-2); }
   .grid { stroke: var(--line-soft); }
   .chance { stroke: var(--faint); stroke-dasharray: 1.5 3; }

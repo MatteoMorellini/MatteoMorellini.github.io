@@ -14,10 +14,10 @@ export const research = [
     authors: [['M. Morellini', true], ['F. Gentile'], ['D. Talon'], ['E. Ricci'], ['L. Vaquero']],
     summary: 'We name the shortcuts CLIP relies on, trace them to read–write components inside its attention heads, and remove them with one closed-form weight edit, without being given the bias.',
     links: [
-      { label: 'Explore the paper →', href: 'research/wefix/' },
-      { label: 'arXiv ↗', href: 'https://arxiv.org/abs/2612.18990' },
-      { label: 'Project page ↗', href: 'https://matteomorellini.github.io/WeFix/' },
-      { label: 'Code ↗', href: 'https://github.com/MatteoMorellini/WeFix' },
+      { label: 'Explore the paper', href: 'research/wefix/' },
+      { label: 'arXiv', href: 'https://arxiv.org/abs/2612.18990' },
+      { label: 'Project page', href: 'https://matteomorellini.github.io/WeFix/' },
+      { label: 'Code', href: 'https://github.com/MatteoMorellini/WeFix' },
     ],
   },
   {
@@ -25,7 +25,7 @@ export const research = [
     title: 'Generalist Models in Specialized Domains: Evaluating Contrastive Language‑image Pre‑training for Zero‑shot Anomaly Detection in Brain MRI',
     authors: [['A. Marzullo'], ['N. Cappa'], ['M. Morellini', true], ['M. B. M. Ranzini']],
     venue: 'Journal of Medical Systems, 2025',
-    links: [{ label: 'Paper ↗', href: 'https://doi.org/10.1007/s10916-025-02272-2' }],
+    links: [{ label: 'Paper', href: 'https://doi.org/10.1007/s10916-025-02272-2' }],
   },
   {
     kind: 'progress',

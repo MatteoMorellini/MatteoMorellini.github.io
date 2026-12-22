@@ -141,7 +141,7 @@
   .calls { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 6px; }
   .calls li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; animation: rise 0.3s ease both; animation-delay: calc(140ms + var(--k) * 100ms); }
   .calls code { font-family: var(--mono); font-size: 12.5px; line-height: 1.45; color: var(--muted); background: var(--surface); border: 1px solid color-mix(in srgb, var(--rose) 25%, transparent); border-radius: 7px; padding: 3px 8px; overflow-wrap: break-word; }
-  .ref { background: #f8edc0; color: var(--ink); border-radius: 3px; padding: 0 2px; }
+  .ref { background: var(--mark-fig); color: var(--ink); border-radius: 3px; padding: 0 2px; }
   .fn { color: var(--rose-ink); font-weight: 500; }
   .res { font-family: var(--mono); font-size: 12.5px; color: var(--ink); }
   .ev { padding-top: 3px; display: flex; flex-direction: column; gap: 8px; }

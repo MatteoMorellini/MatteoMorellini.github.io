@@ -197,7 +197,7 @@
           <h2>{it.title}</h2>
           <p class="text">{@html it.body}</p>
           {#if it.links}
-            <p class="links label">{#each it.links as l}<a href={href(l.href)}>{l.label} →</a>{/each}</p>
+            <p class="links label">{#each it.links as l}<a href={href(l.href)}>{l.label}</a>{/each}</p>
           {/if}
           {#if it.cta}<div class="cta"><ContactCta /></div>{/if}
         {:else}

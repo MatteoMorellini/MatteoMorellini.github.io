@@ -179,8 +179,8 @@
     <p class="key"><span><svg width="10" height="10" aria-hidden="true"><circle cx="5" cy="5" r="2.6" class="pt s hl" /></svg>single component</span><span><svg width="10" height="10" aria-hidden="true"><circle cx="5" cy="5" r="3.4" class="pt l hl" /></svg>listeners</span><span><svg width="10" height="10" aria-hidden="true"><path d="M5 1L8 5L5 9L2 5Z" class="pt r hl" /></svg>re‑checkers</span><span><svg width="10" height="10" aria-hidden="true"><path d="M5 1L9 8H1Z" class="pt d hl" /></svg>letter direction</span><span><svg width="10" height="10" aria-hidden="true"><path d="M5 1L9 8H1Z" class="pt d hl hollow" /></svg>churn ≥ 10%</span></p>
   </div>
   <div class="foot">
-    <button class="nav" disabled={view === 0} onclick={() => go(view - 1)}>← Back</button>
-    <button class="nav" disabled={view === VIEWS.length - 1} onclick={() => go(view + 1)}>Next →</button>
+    <button class="nav" disabled={view === 0} onclick={() => go(view - 1)}>Back</button>
+    <button class="nav" disabled={view === VIEWS.length - 1} onclick={() => go(view + 1)}>Next</button>
   </div>
 </div>
 

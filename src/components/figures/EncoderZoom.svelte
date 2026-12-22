@@ -140,9 +140,9 @@
   </div>
 
   <div class="foot">
-    <button class="nav" disabled={level === 0} onclick={() => go(level - 1)}>← Zoom out</button>
+    <button class="nav" disabled={level === 0} onclick={() => go(level - 1)}>Zoom out</button>
     <span class="dots" aria-hidden="true">{#each LEVELS as _, i}<span class:on={i === level}></span>{/each}</span>
-    <button class="nav" disabled={level === 4} onclick={() => go(level + 1)}>Zoom in →</button>
+    <button class="nav" disabled={level === 4} onclick={() => go(level + 1)}>Zoom in</button>
   </div>
 </div>
 

@@ -306,7 +306,7 @@
   .wk { font-family: var(--serif); font-size: 12.5px; color: var(--muted); white-space: nowrap; font-variant-numeric: lining-nums; }
   .wk.hid { visibility: hidden; }
   .rv { font-family: var(--mono); font-size: 13.5px; color: var(--ink); text-align: right; justify-self: end; padding: 0 2px; }
-  .rv.low { font-weight: 600; background: linear-gradient(transparent 50%, #f8edc0 50%, #f8edc0 95%, transparent 95%); }
+  .rv.low { font-weight: 600; background: linear-gradient(transparent 50%, var(--mark-fig) 50%, var(--mark-fig) 95%, transparent 95%); }
   .rv.off { color: var(--muted); }
   .rule { grid-column: 1 / -1; height: 1px; background: var(--line); margin: 5px 0 1px; }
   .rn.tot { color: var(--ink); }

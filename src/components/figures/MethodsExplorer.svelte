@@ -158,7 +158,7 @@
   const HEAD = [
     ['Worst-group and overall accuracy', 'Each point averages 27 settings.'],
     ['By benchmark and architecture', 'Each row averages three pre-training sources; the tick is unedited CLIP.'],
-    ['Face retrieval', 'CelebA faces retrieved by hair colour: the top 500, and their gender skew.'],
+    ['Face retrieval', 'Photos retrieved from a text: how well the top 500 match it, and how skewed they are by gender.'],
   ];
   const say = (m, v) => {
     if (v === 0) return `${m.wg.toFixed(1)}% worst‑group, ${m.acc.toFixed(1)}% overall accuracy`;

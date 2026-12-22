@@ -25,7 +25,7 @@ const { fm, back } = Astro.props;
   <div class="prog" aria-hidden="true"></div>
   <header class="head wrap">
     <p class="label kicker">
-      <a class="u" href={back.href}>← {back.label}</a>
+      <a class="u back" href={back.href}>{back.label}</a>
       <span aria-hidden="true">·</span>
       <span set:html={fm.kicker} />
     </p>
@@ -45,9 +45,9 @@ const { fm, back } = Astro.props;
       <div class="b"><span class="label">{m.label}</span><span>{m.value}</span></div>
     ))}
     {fm.links && fm.links.length > 0 && (
-      <div class="b"><span class="label">Links</span><span class="ls">{fm.links.map((l) => <a href={l.href}>{l.label} ↗</a>)}</span></div>
+      <div class="b"><span class="label">Links</span><span class="ls">{fm.links.map((l) => <a class="out" href={l.href}>{l.label}</a>)}</span></div>
     )}
-    {fm.bibtex && <div class="b"><span class="label">Cite</span><a href="#cite">BibTeX ↓</a></div>}
+    {fm.bibtex && <div class="b"><span class="label">Cite</span><a href="#cite">BibTeX</a></div>}
   </div>
 
   <article class="prose wrap">
