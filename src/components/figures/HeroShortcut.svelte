@@ -156,14 +156,14 @@
 
   // ---- geometry, in CSS pixels
   const small = $derived(w < 360);
-  const P = $derived(small ? 98 : 136); // the photo
+  const P = $derived(small ? 98 : Math.round(Math.min(176, Math.max(128, w * 0.36)))); // the photo
   const LX = $derived(w - (small ? 72 : 86)); // the words
   const S0 = $derived(P + (small ? 18 : 30)), S1 = $derived(LX - (small ? 14 : 24));
   const pitch = $derived((S1 - S0) / LAYERS), sw = $derived(small ? 6 : 7.5);
   const sx = (l) => S0 + (l + 0.5) * pitch;
   const row = (k) => P / 2 + (k - (ROWS - 1) / 2) * (small ? 13.5 : 18.5); // the components of a layer
   const wy = (i) => row(2 * i);
-  const AY = $derived(P + (small ? 84 : 98)), H = $derived(AY + 32);
+  const AY = $derived(P + 84), H = $derived(AY + 32);
   const ax = (v) => 8 + v * (w - 16);
   const mx = $derived(ax(pos.current)), bird = $derived(ax(E.at[1]));
   const cx = (i) => sx(IN[i]);
@@ -201,9 +201,7 @@
             </div>
           {/key}
         </div>
-        <!-- data-ev-gate: where a line from the homepage lede turns up toward the components, in the drawing's
-             coordinates: right of the photo, in the clear band between its caption and "the bird alone" -->
-        <svg width={w} height={H} data-ev-gate="components" data-gate-x={(P + sx(0) - sw / 2) / 2} data-gate-y={P + 40} role="group" aria-label="This simplified diagram shows four components in the later layers of CLIP. Select a word to reset its component.">
+        <svg width={w} height={H} role="group" aria-label="This simplified diagram shows four components in the later layers of CLIP. Select a word to reset its component.">
           <!-- the encoder: the image in, a few layers, and the many components that are left alone -->
           <rect x={bx0} y="-6" width={Math.max(0, bx1 - bx0)} height={P + 12} rx="8" class="band" />
           <path d="M{bx0} -12 V-17 H{bx1} V-12" class="brace" />
@@ -226,7 +224,7 @@
               onclick={() => toggle(i)} onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(i); } }}
               onpointerenter={(e) => { if (e.pointerType === 'mouse') hover = i; }} onpointerleave={() => (hover = null)}>
               <rect x={cx(i) - 12} y={wy(i) - (small ? 13.5 : 18.5)} width={Math.max(0, w - cx(i) + 12)} height={small ? 27 : 37} class="hit" />
-              <circle cx={cx(i)} cy={wy(i)} r={small ? 4.6 : 5.6} class="core" data-ev-target="components" />
+              <circle cx={cx(i)} cy={wy(i)} r={small ? 4.6 : 5.6} class="core" />
               <text x={LX} y={wy(i) + 5} class="word" in:fade={{ duration: reduce ? 0 : 300, delay: reduce ? 0 : 60 * i }}>{word}</text>
             </g>
           {/each}
@@ -253,12 +251,12 @@
   </div>
 
   <div class="row">
-    <button class="go" class:cue aria-pressed={all} onclick={edit} disabled={busy} data-ev-target="result">{all ? 'Restore' : 'Edit the shortcut out'}</button>
+    <button class="go" class:cue aria-pressed={all} onclick={edit} disabled={busy}>{all ? 'Restore' : 'Edit the shortcut out'}</button>
     <button class="ghost" onclick={next}>Another image</button>
   </div>
 
   <figcaption>
-    <span class="fig">Fig. 0</span><i>A shortcut, and the edit that removes it.</i> Across 27 settings, mean worst‑group accuracy rose <span class="ev-t" data-ev-target="result" data-ev-noline>from <b>53.2%</b> to <b>66.7%</b></span>. The composite images, words and first two outcomes come from the paper. The rest is a sketch. <a class="u" href="{BASE}research/wefix/">How it works →</a>
+    <span class="fig">Fig. 0</span>Across 27 settings, mean worst‑group accuracy rose from <b>53.2%</b> to <b>66.7%</b>. The composite images, words and first two outcomes come from the paper. The rest is a sketch. <a href="{BASE}research/wefix/">How it works</a>
   </figcaption>
 </figure>
 
@@ -306,12 +304,7 @@
   .hit { fill: transparent; }
   .lead { stroke: var(--rose); stroke-width: 1; opacity: 0.45; transition: opacity 0.3s, stroke 0.3s; }
   .core { fill: var(--rose); transition: fill 0.3s, stroke-width 0.3s; }
-  /* evidence for a term in the homepage lede (index.astro): the components get a halo, the result the
-     site's pale-yellow highlighter */
-  .core:global(.ev-on) { stroke: var(--rose-wash); stroke-width: 7px; }
-  .ev-t { background: linear-gradient(transparent 55%, #f8edc0 55%, #f8edc0 92%, transparent 92%) 0 0 / 0% 100% no-repeat; transition: background-size 0.45s cubic-bezier(0.2, 0.7, 0.2, 1); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
-  .ev-t:global(.ev-on) { background-size: 100% 100%; }
-  .go { transition: box-shadow 0.3s, transform 0.2s; } .go:global(.ev-on), .go.cue { box-shadow: 0 0 0 5px #f8edc0; } .go.cue { transform: scale(0.96); }
+  .go { transition: box-shadow 0.3s, transform 0.2s; } .go.cue { box-shadow: 0 0 0 5px var(--mark); } .go.cue { transform: scale(0.96); }
   .word { font-family: var(--serif); font-style: italic; font-size: 19px; fill: var(--rose-ink); transition: fill 0.3s; }
   .comp.off .core { fill: #aeb3b9; } .comp.off .word { fill: var(--faint); text-decoration: line-through; } .lead.off { stroke: var(--faint); }
   .lead.hl { opacity: 1; } .comp.hl .core { stroke: var(--rose-wash); stroke-width: 3; }

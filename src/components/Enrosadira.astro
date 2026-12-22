@@ -1,21 +1,38 @@
 ---
-// The last thing on the homepage: the mountain the site's colours come from. The word for its colour, and
-// what it means, sit just above, in the footer's grid (Footer.astro).
+// The last thing on the homepage: the mountain the site's colours come from. Its caption sits on the rock, so the page
+// ends on the photo and the definition stays apart from the story above.
+// Etymology: De Mauro dictionary ("dal ladino enrosadüra 'il diventare rosa'").
 const base = import.meta.env.BASE_URL;
 ---
-<figure class="enrosadira">
+<figure>
   <img src={`${base}home/catinaccio.webp`} width="2560" height="640" loading="lazy" decoding="async"
     alt="The Catinaccio massif at sunset, its rock lit pink above slate-blue shadows, under a pale blue sky" />
-  <figcaption class="credit">Catinaccio · <a href="https://commons.wikimedia.org/wiki/File:Tramonto_al_rifugio_Bolzano_(cropped).jpg">Anna Marchenkova</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, cropped</figcaption>
+  <figcaption>
+    <div class="wrap">
+      <p class="word"><i lang="it">Enrosadira</i>, from the Ladin for “turning pink”: the Dolomites at sunrise and at sunset, and the colours of this site.</p>
+      <p class="credit">
+        <span>© {new Date().getFullYear()} · <a href="#top">Back to top</a></span>
+        <span>Catinaccio, by <a href="https://commons.wikimedia.org/wiki/File:Tramonto_al_rifugio_Bolzano_(cropped).jpg">Anna Marchenkova</a>, <a class="nw" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, cropped</span>
+      </p>
+    </div>
+  </figcaption>
 </figure>
 <style>
-  .enrosadira { position: relative; margin: 0; }
+  /* the shadow covers the fraction of a pixel the page can leave under the photo, which showed as a white line */
+  figure { position: relative; margin: 0; box-shadow: 0 2px 0 #22282d; }
   /* the sky fades up into the page, so the mountains are the ground the page ends on */
-  img { width: 100%; height: clamp(230px, 25vw, 640px); object-fit: cover; object-position: 50% 100%; mask-image: linear-gradient(transparent, #000 45%); }
-  .credit { position: absolute; right: max(var(--gutter), calc(50% - var(--page) / 2)); bottom: 12px; margin: 0; padding: 3px 8px; border-radius: 4px; background: rgba(21, 26, 31, 0.6); color: #fff; font-size: 13px; line-height: 1.4; font-variant-numeric: lining-nums; }
-  .credit a { color: inherit; text-underline-offset: 2px; }
-  @media (max-width: 760px) {
-    img { object-position: 42% 100%; }
-    .credit { left: 12px; right: 12px; bottom: 10px; text-align: center; font-size: 12.5px; }
+  img { width: 100%; height: clamp(300px, 27vw, 640px); object-fit: cover; object-position: 50% 100%; mask-image: linear-gradient(transparent, #000 45%); }
+  /* the foot of the mountain darkens, as at dusk, so the caption reads without a box behind it */
+  figcaption { position: absolute; inset: auto 0 0; padding: 72px 0 18px; background: linear-gradient(transparent, rgba(21, 26, 31, 0.62) 50%, rgba(21, 26, 31, 0.82)); color: #fff; font-size: 16px; line-height: 1.45; font-variant-numeric: lining-nums; }
+  .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 10px 48px; }
+  p { margin: 0; }
+  .word { flex: 0 1 460px; }
+  .credit { font-size: 13px; display: flex; flex-direction: column; text-align: right; }
+  a { color: inherit; text-underline-offset: 2px; }
+  a:focus-visible { outline-color: #fff; }
+  @media (max-width: 920px) {
+    img { height: 380px; object-position: 42% 100%; }
+    figcaption { padding: 44px 0 14px; font-size: 15px; background: linear-gradient(transparent, rgba(21, 26, 31, 0.58) 36%, rgba(21, 26, 31, 0.8)); }
+    .credit { font-size: 12px; text-align: left; }
   }
 </style>
