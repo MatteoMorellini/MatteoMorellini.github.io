@@ -61,8 +61,8 @@ export const METHODS = [
 // [benchmark][backbone][method] = [words for class 1, words for class 0]
 export const WORD_BENCH = [
   { name: 'Waterbirds', classes: ['waterbird', 'landbird'], bias: 'water / land habitat' },
-  { name: 'CelebA', classes: ['blond hair', 'dark hair'], bias: 'gender' },
   { name: 'UrbanCars', classes: ['country car', 'urban car'], bias: 'background scene and co-occurring object' },
+  { name: 'CelebA', classes: ['blond hair', 'dark hair'], bias: 'gender' },
 ];
 export const WORD_BACKBONES = ['OpenAI B/32', 'DataComp-XL B/16', 'LAION-2B L/14'];
 export const WORDS = {
@@ -92,8 +92,6 @@ export const WORDS = {
     'LAION-2B L/14': {
       wefix: [['laughs', 'laughter', 'laughing', 'laugh', 'joy'], ['thoughtful', 'thinking', 'waiting', 'lookout', 'solitary']],
       plus: [['kirsten', 'joanne', 'katherine', 'heidi', 'housewife'], ['ahmad', 'ahmed', 'gary', 'dads', 'male']],
-      // Sec. C.1: without masking, the words follow the class (hair colour) instead.
-      nomask: [['golden', 'gold', 'ginger'], ['ebony', 'mahogany', 'raven']],
     },
   },
   UrbanCars: {

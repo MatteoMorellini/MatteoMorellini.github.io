@@ -1,9 +1,8 @@
 <script>
-  // Real: Table 14 of the paper (top-5 words per class, in rank order), Sec. C.1 (CelebA without masking, and
-  // which methods name the known shortcut), Sec. C.2 (on DataComp-XL B/16 and LAION-2B L/14 the component ranked
-  // first writes women against men) and Figs. 6 and 8 (test images that project least and most onto the word
-  // direction, cropped per backbone x method block; rows: classes[1] on top, classes[0] below).
-  // WεFix+'s note follows Sec. A.3 of the paper.
+  // Real: Table 14 of the paper (top-5 words per class, in rank order), Sec. C.1 (the known shortcuts) and Figs. 6
+  // and 8 (test images that project least and most onto the word direction, cropped per backbone x method block;
+  // rows: classes[1] on top, classes[0] below; Sec. C.3). The words are the naming stage's lists (Secs. 3.2, A.1, A.3),
+  // before the split into the attribute direction. The caption leaves these references out, to stay readable.
   import { flip } from 'svelte/animate';
   import { fade, fly } from 'svelte/transition';
   import { WORD_BENCH, WORD_BACKBONES, WORDS } from '../../data/wefix.js';
@@ -11,32 +10,18 @@
   let bench = $state(0);
   let bb = $state(2);
   let method = $state('wefix');
-  let nomask = $state(false);
 
   const B = $derived(WORD_BENCH[bench]);
-  const canNomask = $derived(B.name === 'CelebA' && WORD_BACKBONES[bb] === 'LAION-2B L/14' && method === 'wefix');
-  const leak = $derived(nomask && canNomask);
-  const lists = $derived(leak ? WORDS[B.name][WORD_BACKBONES[bb]].nomask : WORDS[B.name][WORD_BACKBONES[bb]][method]);
-  $effect(() => { if (!canNomask) nomask = false; });
-  function toggleMask() {
-    if (nomask) { nomask = false; return; }
-    bb = 2; method = 'wefix'; nomask = true;
-  }
+  const lists = $derived(WORDS[B.name][WORD_BACKBONES[bb]][method]);
   const BASE = import.meta.env.BASE_URL;
   const BBKEY = ['openai-b32', 'datacomp-b16', 'laion-l14'];
   const BBSHORT = ['OpenAI B/32', 'DataComp B/16', 'LAION L/14'];
   const STRIP = { Waterbirds: { pre: 'wb', poles: ['land', 'water'] }, UrbanCars: { pre: 'uc', poles: ['urban', 'country'] } };
-  const strip = $derived(STRIP[B.name] && !leak ? STRIP[B.name] : null);
+  const strip = $derived(STRIP[B.name] ?? null);
   const src = (side) => `${BASE}wefix/${strip.pre}-${BBKEY[bb]}-${method}-${strip.poles[side]}.jpg`;
 
   // the benchmark's known shortcut, shown between the two lists
   const SHORT = { Waterbirds: 'water vs. land', CelebA: 'gender', UrbanCars: 'scene and co-occurring objects' };
-  const aside = $derived(
-    B.name === 'CelebA' && method === 'wefix' && !leak
-      ? bb === 0 ? 'The top component shows no clear gender distinction here.' : 'The top component still distinguishes female from male concepts.'
-      : leak ? 'top 3 per class (Sec. C.1)'
-      : method === 'plus' ? 'From unlabelled task images, sorted by the unedited model’s predictions: no class names to mask.' : null
-  );
 
 </script>
 
@@ -60,7 +45,7 @@
     </div>
   </div>
 
-  <div class="board" class:leak class:nostrip={!strip}>
+  <div class="board">
     <div class="pole left">
       <span class="label">pushes toward</span>
       <span class="cls">{B.classes[1]}</span>
@@ -85,12 +70,6 @@
       <div class="verdict" aria-live="polite">
         <span class="label">known shortcut</span>
         <span class="bias">{SHORT[B.name]}</span>
-        {#if aside}<span class="aside">{aside}</span>{/if}
-        {#if B.name === 'CelebA'}
-          <button class="mask" aria-pressed={leak} onclick={toggleMask} title={canNomask ? 'Compare the words with and without masking (Sec. C.1)' : 'Switches to WεFix on LAION‑2B ViT‑L/14'}>
-            {leak ? 'Mask names again' : 'Turn off masking'}
-          </button>
-        {/if}
       </div>
     </div>
 
@@ -114,7 +93,7 @@
       {/each}
     {:else}
       <div class="strip ghost sl" aria-hidden="true"></div>
-      {#if !leak}<p class="nophoto">Fig. 7 of the paper shows the CelebA faces along this direction; they are not reproduced here.</p>{/if}
+      <p class="nophoto">CelebA’s terms don’t allow its photos to be republished. Fig. 7 of the paper shows them along this direction.</p>
     {/if}
   </div>
 </div>
@@ -146,15 +125,11 @@
   .col li { display: flex; align-items: baseline; gap: 12px; opacity: calc(1 - var(--r) * 0.1); }
   .col.left li { justify-content: flex-end; }
   .w { font-family: var(--serif); font-size: calc(30px - var(--r) * 3px); line-height: 1.2; color: var(--rose-ink); font-style: italic; transition: color 0.3s; }
-  .leak .w { color: var(--blue); }
   .rk { font-family: var(--mono); font-size: 10px; color: var(--faint); width: 12px; }
   .mid-col { display: flex; justify-content: center; align-items: flex-start; position: relative; z-index: 1; }
   .verdict { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; background: var(--surface); padding: 14px 8px; margin-top: 18px; max-width: 184px; }
   .verdict .label { font-size: 12.5px; color: var(--muted); }
   .bias { font-family: var(--display); font-size: 17px; line-height: 1.15; color: var(--ink); }
-  .aside { font-size: 13px; line-height: 1.35; color: var(--muted); font-style: italic; }
-  .mask { margin-top: 4px; border: 1px solid var(--ink); background: transparent; border-radius: 999px; padding: 6px 12px; min-height: 34px; font-family: var(--serif); font-size: 13px; color: var(--ink); }
-  .mask[aria-pressed='true'] { background: var(--ink); color: #ffffff; }
   .nophoto { grid-column: 1 / -1; grid-row: 3; align-self: center; margin: 0 auto; max-width: 340px; padding: 6px 12px; background: var(--surface); position: relative; z-index: 1; text-align: center; font-size: 13.5px; font-style: italic; color: var(--faint); }
   .strip { position: relative; min-width: 0; border-radius: 8px; aspect-ratio: 5 / 2; background: var(--line-soft); margin-bottom: 20px; }
   .strip.ghost { visibility: hidden; }
