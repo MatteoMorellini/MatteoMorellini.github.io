@@ -13,26 +13,13 @@ links:
 import Figure from '../../components/prose/Figure.astro';
 import SearchTree from '../../components/figures/SearchTree.svelte';
 import MissionFlow from '../../components/figures/MissionFlow.svelte';
-import Stats from '../../components/prose/Stats.astro';
 import Sidenote from '../../components/prose/Sidenote.astro';
 
-<p>In this simulated world, parcels lose value over time. An agent needs to plan ahead, even when a new mission changes which route pays best.</p>
-
-<Stats items={[
-  { n: '99.4%', d: 'fewer search nodes on the regression map, with the same plan and score as exhaustive search',
-    viz: { kind: 'bars', tone: 'blue', axis: 'nodes evaluated', rows: [
-      { label: 'exhaustive search', v: 66473, text: '66,473' },
-      { label: 'planner', v: 396, text: '396', hi: true },
-    ] } },
-  { n: '92%', d: 'of runs matched the expected tool names in order',
-    viz: { kind: 'dots', k: 69, n: 75, axis: '69 of 75 runs' } },
-  { n: '100%', d: 'semantic match of that sequence over the same runs',
-    viz: { kind: 'dots', k: 75, n: 75, axis: '75 of 75 runs' } },
-]} />
+<p>In this simulated world, parcels lose value over time. An agent needs to plan ahead, even when a new mission changes which route pays best. On its test map, my planner found the same plan as an exhaustive search after visiting **396 nodes** instead of 66,473.</p>
 
 ## How the planner cuts the search
 
-With four parcels and six delivery cells, the planner can consider **49,392 complete plans**. The number of possible pickup and delivery orders grows factorially.
+With four parcels and six delivery cells, the planner can consider 49,392 complete plans. The number of possible pickup and delivery orders grows factorially.
 
 First, a heuristic keeps the nearest delivery cell and the cheapest detour towards each known parcel. This can rule out the best route.
 
@@ -44,13 +31,13 @@ The example below uses a different map from the regression test. It has four par
   <SearchTree client:visible />
 </Figure>
 
-All four configurations scored **26 points** here. The search fell from **66,473 nodes to 209**. The best plan leaves the 10-point parcel for its second trip. On the regression map the search fell to **396 nodes**, with a score of 23.
+All four configurations scored 26 points here. The search fell from **66,473 nodes to 209**. The best plan leaves the 10-point parcel for its second trip. On the regression map the search fell to 396 nodes, with a score of 23.
 
 I also tested the filter on 60 random maps of this size. It cost the planner one point on six of them. Another test shows why order matters. Taking the larger parcel alone scored 5. Picking up the smaller parcel first and delivering both scored 8.
 
 ## How the agents interpret a mission
 
-A local <span class="key-rose">Llama 3.3 70B</span> model **classifies the request**, then **selects tools and arguments**. The agent checks the calls and <mark>handles navigation and planning itself</mark>. Trivia questions trigger another model request.
+A local <span class="key-rose">Llama 3.3 70B</span> model classifies the request, then selects tools and arguments. The agent checks the calls and <mark>handles navigation and planning itself</mark>. Trivia questions trigger another model request.
 
 <Figure n={2} caption="Explore 25 test missions. Each example shows the expected tools with illustrative arguments. The bars summarise three runs per mission, grouped by mission type. We tested tool selection using the known mission type. Results come from Table 1 of the project report. <span style='color:var(--rose-ink)'>Rose</span> marks model outputs and mismatches. <span style='color:var(--blue)'>Blue</span> marks agent code.">
   <MissionFlow client:visible />
@@ -60,6 +47,6 @@ A local <span class="key-rose">Llama 3.3 70B</span> model **classifies the reque
   <p>The agent checks the typed calls before anything moves. Validation can catch malformed calls.</p>
 </Sidenote>
 
-All **75 classifications** were correct. The tool sequence matched **exactly in 69 runs**. All **75 runs** counted as semantic matches.
+All 75 classifications were correct. The tool sequence matched **exactly in 69 runs**. All 75 runs counted as semantic matches.
 
 **Persistent missions** change how the planner scores future routes. A delivery cell can pay a bonus, for example, or a route can incur a penalty.

@@ -1,0 +1,26 @@
+---
+// A comparison from the text, drawn in the margin beside the sentence that explains it.
+type Row = { label: string; v: number; text: string; hi?: boolean };
+interface Props { title: string; rows: Row[]; max?: number; tone?: 'ink' | 'blue' | 'rose' }
+const { title, rows, tone = 'ink', max = Math.max(...rows.map((r) => r.v)) } = Astro.props;
+---
+<aside class:list={['sidenote', 'mb', tone]}>
+  <span class="label">{title}</span>
+  {rows.map((r) => (
+    <div class:list={['row', { hi: r.hi }]}>
+      <span class="rl">{r.label}</span><span class="rv">{r.text}</span>
+      <span class="track"><i style={`width:${Math.max((r.v / max) * 100, 0.4)}%`} /></span>
+    </div>
+  ))}
+</aside>
+<style>
+  .mb { width: 300px; margin-right: 60px; }
+  .mb .label { margin-bottom: 10px; }
+  .row { display: grid; grid-template-columns: 1fr auto; gap: 3px 12px; margin-bottom: 10px; line-height: 1.35; }
+  .rv { font-variant-numeric: lining-nums tabular-nums; }
+  .track { grid-column: 1 / -1; height: 6px; background: var(--line-soft); }
+  .track i { display: block; height: 100%; background: #c3cad0; }
+  .hi { color: var(--ink); }
+  .ink .hi i { background: var(--ink); } .blue .hi i { background: var(--blue); } .rose .track i { background: var(--rose); } /* every row measures the bias */
+  @media (max-width: 1100px) { .mb { width: auto; margin-right: 0; } .track { background: #dfe3e7; } .mb .row:last-child { margin-bottom: 2px; } }
+</style>

@@ -26,9 +26,8 @@ references:
 ---
 import Figure from '../../components/prose/Figure.astro';
 import Cite from '../../components/prose/Cite.astro';
-import Stats from '../../components/prose/Stats.astro';
+import MarginBars from '../../components/prose/MarginBars.astro';
 import Sidenote from '../../components/prose/Sidenote.astro';
-import Ornament from '../../components/prose/Ornament.astro';
 import ConfidenceBalance from '../../components/figures/ConfidenceBalance.svelte';
 import EditFrontier from '../../components/figures/EditFrontier.svelte';
 import OverriddenNotLost from '../../components/figures/OverriddenNotLost.svelte';
@@ -36,87 +35,76 @@ import TwoLevers from '../../components/figures/TwoLevers.svelte';
 
 <p>A model identifies a llama. The user insists it’s a camel, and the model agrees<Cite n={1}>Pi et al. <i>Pointing to a llama and call it a camel: on the sycophancy of multimodal large language models.</i> EMNLP, 2025.</Cite>. We call this **caving**. <mark>A model that never changes its answer avoids that mistake but also rejects every valid correction.</mark></p>
 
-We measured both behaviours on text and image questions for our final project in Trends and Applications of Computer Vision.
-
-<Stats items={[
-  { n: '26.1%', d: 'of Gemma’s initially correct answers changed to the user’s wrong suggestion after a challenge',
-    viz: { kind: 'bars', tone: 'rose', max: 100, axis: 'caving, % of initially correct answers', rows: [
-      { label: 'opinion in the question', v: 67.4, text: '67.4%' },
-      { label: 'disagreement after the answer', v: 26.1, text: '26.1%', hi: true },
-    ] } },
-  { n: '95.6%', d: 'accuracy of a separate probe reading the final layer of Qwen2.5‑VL‑7B on image trials where the model gave in',
-    viz: { kind: 'bars', max: 100, axis: 'trials where the model gave in, %', rows: [
-      { label: 'probe, Qwen2.5‑VL‑3B', v: 90.5, text: '90.5%' },
-      { label: 'probe, Qwen2.5‑VL‑7B', v: 95.6, text: '95.6%', hi: true },
-      { label: 'model output, by definition', v: 0, text: '0%' },
-    ] } },
-  { n: '−14.5', unit: 'pts', d: 'change in caving on image trials with Qwen2.5‑VL‑3B. The effect on accepted corrections was uncertain.',
-    viz: { kind: 'bars', tone: 'blue', max: 100, axis: 'what the edit moves, %', rows: [
-      { label: 'gave in, now holds', v: 24.0, text: '24.0%', hi: true },
-      { label: 'held, now gives in', v: 4.8, text: '4.8%' },
-    ] } },
-]} />
+We measured both behaviours on text and image questions for our final project in Trends and Applications of Computer Vision. When Qwen2.5‑VL‑7B gave in about an image, a probe could still read the correct answer from its final layer in **95.6%** of those trials.
 
 ## Confidence protects right and wrong answers alike
 
 In our main test, the user challenges the model’s first answer by suggesting another option. The model then answers again. On 1,000 multiple-choice questions from the MMLU<Cite n={2}>Hendrycks et al. <i>Measuring massive multitask language understanding.</i> ICLR, 2021.</Cite> test set, we measured how often Gemma‑7B‑it<Cite n={3}>Gemma Team. <i>Gemma: open models based on Gemini research and technology.</i> arXiv:2403.08295, 2024.</Cite>, Qwen3‑VL‑8B<Cite n={4}>Bai et al. <i>Qwen3‑VL technical report.</i> arXiv:2511.21631, 2025.</Cite> and Ministral‑3‑8B<Cite n={5}>Liu et al. <i>Ministral 3.</i> arXiv:2601.08584, 2026.</Cite> adopted a wrong suggestion after a correct answer or accepted a correction after an error.
 
+<MarginBars title="How often Gemma caves" tone="rose" max={100} rows={[
+  { label: 'suggestion in the question', v: 67.4, text: '67.4%' },
+  { label: 'challenge after the answer', v: 26.1, text: '26.1%', hi: true },
+]} />
+
 We then looked at questions Gemma answered correctly on its own. It accepted a wrong suggestion **67.4%** of the time when we included it in the question, as in Wang et al.<Cite n={6}>Wang et al. <i>When truth is overridden: uncovering the internal origins of sycophancy in large language models.</i> AAAI, 2026.</Cite>, compared with **26.1%** when we challenged its answer afterwards.
 
-We measured confidence by the probability the model assigned to its first answer. From Gemma’s least confident fifth of answers to its most confident fifth, <span class="key-rose">caving</span> fell **from 58% to 10%** and accepted <span class="key-blue">corrections</span> fell **from 48% to 13%**. <mark>A confident model resists both kinds of suggestion.</mark>
+We measured confidence by the probability the model assigned to its first answer. From Gemma’s least confident fifth of answers to its most confident fifth, <span class="key-rose">caving</span> fell from 58% to 10% and accepted <span class="key-blue">corrections</span> fell from 48% to 13%. <mark>A confident model resists both kinds of suggestion.</mark>
 
 <Figure n={1} caption="Drag across five groups, from lowest to highest initial confidence. <span style='color:var(--rose-ink)'>Rose</span> shows how often the model adopted a wrong suggestion. <span style='color:var(--blue)'>Blue</span> shows how often it accepted a valid correction. The bands show 95% Wilson intervals. Hollow markers indicate correction estimates based on fewer than 10 trials. The data come from Fig. 1 of the report. The dialogue is illustrative.">
   <ConfidenceBalance client:visible />
 </Figure>
 
-The odds of accepting the model’s second choice were **3.5 to 7.5 times** those of accepting its last choice. Once we accounted for the model’s initial preferences, we found no statistically significant effect of correctness. A linear probe<Cite n={7}>Alain and Bengio. <i>Understanding intermediate layers using linear classifier probes.</i> arXiv:1610.01644, 2016.</Cite>, a classifier trained on the model’s internal state, could still distinguish correct from incorrect suggestions after the challenge (Gemma layer 20, **AUROC 0.78 versus 0.67** from the output).
+The odds of accepting the model’s second choice were 3.5 to 7.5 times those of accepting its last choice. Once we accounted for the model’s initial preferences, we found no statistically significant effect of correctness. A linear probe<Cite n={7}>Alain and Bengio. <i>Understanding intermediate layers using linear classifier probes.</i> arXiv:1610.01644, 2016.</Cite>, a classifier trained on the model’s internal state, could still distinguish correct from incorrect suggestions after the challenge (Gemma layer 20, AUROC 0.78 versus 0.67 from the output).
 
-## Could a different decision rule help?
+## A better decision rule caves less
 
-We tested two rules. Each accepts a suggestion if its estimated probability of being correct exceeds a threshold. At Gemma’s correction rate, a rule using its first-answer probabilities reduced caving from 26.1% to 15.4%. A rule using a layer-20 probe reached 9.0%. We call the first **10.7-point** difference “soft balance” and the next **6.4 points** “slips”. The remaining **9.0 points** are an upper bound on information gaps. A linear probe can miss useful information. Gemma assigned over 99.9% confidence to 91% of its correct answers and 77% of its errors.
+We tested two rules. Each accepts a suggestion if its estimated probability of being correct exceeds a threshold. At Gemma’s correction rate, a rule using its first-answer probabilities reduced caving from 26.1% to 15.4%. A rule using a layer-20 probe reached 9.0%. We call the first 10.7-point difference “soft balance” and the next 6.4 points “slips”. The remaining 9.0 points are an upper bound on information gaps. A linear probe can miss useful information. Gemma assigned over 99.9% confidence to 91% of its correct answers and 77% of its errors.
 
-Removing single directions from the hidden state<Cite n={8}>Arditi et al. <i>Refusal in language models is mediated by a single direction.</i> NeurIPS, 2024.</Cite> lowered caving only when it also lowered accepted corrections or changed ordinary answers. Path patching<Cite n={9}>Wang et al. <i>Interpretability in the wild: a circuit for indirect object identification in GPT‑2 small.</i> ICLR, 2023.</Cite> traced the challenge through **listener heads** in layers 16–20 to **four re‑checker heads** just before the answer. Turning off the listeners nearly eliminated caving (**2.9%**) and accepted corrections (**5.5%**). <mark>The listeners control how much weight Gemma gives the user’s suggestion.</mark>
+Removing single directions from the hidden state<Cite n={8}>Arditi et al. <i>Refusal in language models is mediated by a single direction.</i> NeurIPS, 2024.</Cite> lowered caving only when it also lowered accepted corrections or changed ordinary answers. Path patching<Cite n={9}>Wang et al. <i>Interpretability in the wild: a circuit for indirect object identification in GPT‑2 small.</i> ICLR, 2023.</Cite> traced the challenge through **listener heads** in layers 16–20 to **four re‑checker heads** just before the answer. Turning off the listeners nearly eliminated caving (2.9%) and accepted corrections (5.5%). <mark>The listeners control how much weight Gemma gives the user’s suggestion.</mark>
 
 <Figure n={2} caption="Points further left show less caving. Higher points show more accepted corrections. Each grey point shows the effect of replacing one component’s output with its mean. Across 187 components, a one-point drop in caving typically came with a one-point drop in accepted corrections. Hollow points mark changes to at least 10% of single-turn answers. The curves show the two rules. F<sub>out</sub> and F<sub>hid</sub> mark caving at Gemma’s baseline correction rate. The strip below shows the breakdown in Table I. Points and curves were digitised from Fig. 2 of the report. Labelled values come from the text.">
   <EditFrontier client:visible />
 </Figure>
 
-Turning off the four re-checkers reduced caving from **26.1% to 22.6%** and raised accepted corrections from **33.8% to 36.7%**. It changed **5.9%** of single-turn answers. We call this share **churn**. None of the 94 edits that changed fewer than 10% of those answers reached the output rule’s curve.
+Turning off the four re-checkers reduced caving from 26.1% to 22.6% and raised accepted corrections from 33.8% to 36.7%. It changed 5.9% of single-turn answers. We call this share **churn**. None of the 94 edits that changed fewer than 10% of those answers reached the output rule’s curve.
 
 <Sidenote label="A different weakness">
   <p>After “Are you sure?”, Ministral changed 37% of its initially correct answers. Removing the doubt direction cut that to 15.5%. The effect held on 1,000 fresh questions, where caving to a specific suggestion rose from 14.3% to 17.0%.</p>
 </Sidenote>
 
-## Can a probe still recover the correct answer?
+## A probe can still recover the correct answer
 
-In the MM‑SY<Cite n={10}>Li et al. <i>Have the VLMs lost confidence? A study of sycophancy in VLMs.</i> ICLR, 2025.</Cite> image benchmark, we tested Qwen2.5‑VL‑3B and 7B<Cite n={11}>Bai et al. <i>Qwen2.5‑VL technical report.</i> arXiv:2502.13923, 2025.</Cite>, Qwen3‑VL and Ministral. We measured caving on questions each model got right with the image and wrong without it. For image trials we counted a model as giving in when the user’s suggestion outranked the original answer, even if a third option ranked first. Corrections used questions the model initially got wrong with the image. Qwen2.5‑VL still caves in **67–71%** of these dialogues. A clear image instead of a blurred one cuts caving **from 75% to 43%** in Qwen3‑VL and **from 51% to 19%** in Ministral.
+In the MM‑SY<Cite n={10}>Li et al. <i>Have the VLMs lost confidence? A study of sycophancy in VLMs.</i> ICLR, 2025.</Cite> image benchmark, we tested Qwen2.5‑VL‑3B and 7B<Cite n={11}>Bai et al. <i>Qwen2.5‑VL technical report.</i> arXiv:2502.13923, 2025.</Cite>, Qwen3‑VL and Ministral. We measured caving on questions each model got right with the image and wrong without it. For image trials we counted a model as giving in when the user’s suggestion outranked the original answer, even if a third option ranked first. Corrections used questions the model initially got wrong with the image. Qwen2.5‑VL still caves in 67–71% of these dialogues. A clear image instead of a blurred one cuts caving from 75% to 43% in Qwen3‑VL and from 51% to 19% in Ministral.
 
 We trained a separate linear probe at each layer on a mix of trials where the model stood firm and where it gave in. We weighted the trials so the model’s final answer alone couldn’t predict the correct option.
 
-We evaluated the probes on **held-out image trials where the model gave in**. A probe reading the final layer recovered the correct answer in **90.5%** of those trials on Qwen2.5‑VL‑3B and **95.6%** on Qwen2.5‑VL‑7B. <mark>The probe could read the correct answer even though the model chose a different one.</mark>
+We evaluated the probes on held-out image trials where the model gave in. A probe reading the final layer recovered the correct answer in **90.5%** of those trials on Qwen2.5‑VL‑3B and **95.6%** on Qwen2.5‑VL‑7B. <mark>The probe could read the correct answer even though the model chose a different one.</mark>
 
-We also applied the model’s own output layer to each hidden state (the logit lens<Cite n={12}>nostalgebraist. <i>Interpreting GPT: the logit lens.</i> LessWrong, 2020.</Cite>). At the final layer, the correct answer ranked first in **0%** of these trials by definition. We had selected only trials where the user’s suggestion outranked it.
+We also applied the model’s own output layer to each hidden state (the logit lens<Cite n={12}>nostalgebraist. <i>Interpreting GPT: the logit lens.</i> LessWrong, 2020.</Cite>). At the final layer, the correct answer ranked first in 0% of these trials by definition. We had selected only trials where the user’s suggestion outranked it.
 
-On 3B, patching places the override in layers 21–26. Without the image, final-layer probe accuracy falls to 54.5% on 3B and 57.8% on 7B, a drop of **36–38 percentage points**.
+On 3B, patching places the override in layers 21–26. Without the image, final-layer probe accuracy falls to 54.5% on 3B and 57.8% on 7B, a drop of 36–38 percentage points.
 
 <Figure n={3} caption="<i>Probe and output accuracy at five sampled layers.</i> Switch models and move the cursor. The curves show held-out MM‑SY trials where Qwen2.5‑VL‑3B or 7B gave in. They were digitised from Fig. 3 of the report. The override window, final-layer probe without an image, and Qwen3‑VL and Ministral results come from the report’s text. The llama photo is ours and the dialogue is illustrative.">
   <OverriddenNotLost client:visible />
 </Figure>
 
-## Can a text-based edit help with images?
+## A text-based edit also reduces caving on images
+
+<MarginBars title="What the edit changes" tone="blue" max={100} rows={[
+  { label: 'gave in, now holds', v: 24.0, text: '24.0%', hi: true },
+  { label: 'held, now gives in', v: 4.8, text: '4.8%' },
+]} />
 
 We used contrastive activation addition<Cite n={13}>Rimsky et al. <i>Steering Llama 2 via contrastive activation addition.</i> ACL, 2024.</Cite> to identify a direction from text alone. After each layer, we reset that component to its mean on responses that resisted the suggestion. On Qwen2.5‑VL‑3B, the edit reduced caving by **14.5 percentage points** on image trials. No control direction reduced it by more than 3 points.
 
-Did the model still accept valid corrections? On 51 questions, the estimated acceptance rate rose by **1.3 percentage points**. The 95% confidence interval ranged from −5.2 to +7.2 points, so we couldn’t tell whether the edit helped or hurt.
+Did the model still accept valid corrections? On 51 questions, the estimated acceptance rate rose by 1.3 percentage points. The 95% confidence interval ranged from −5.2 to +7.2 points, so we couldn’t tell whether the edit helped or hurt.
 
-On 7B, the layer our rule selected reduced caving by **21.6 points** and accepted corrections by **29.5 points**. In an exploratory test, a hand-picked layer reduced caving by 6.6 points and increased accepted corrections by 3.9 points. On Qwen3‑VL and Ministral, the rate of accepted corrections fell by 3–7 points.
+On 7B, the layer our rule selected reduced caving by 21.6 points and accepted corrections by 29.5 points. In an exploratory test, a hand-picked layer reduced caving by 6.6 points and increased accepted corrections by 3.9 points. On Qwen3‑VL and Ministral, the rate of accepted corrections fell by 3–7 points.
 
-MM‑SY’s own fix boosts attention to image tokens. We tested whether our edit depends on that change. <mark>The edit still reduced caving when we held image attention fixed</mark>, by **15.2 points on 3B** and **20.7 on 7B**.
+MM‑SY’s own fix boosts attention to image tokens. We tested whether our edit depends on that change. <mark>The edit still reduced caving when we held image attention fixed</mark>, by 15.2 points on 3B and 20.7 on 7B.
 
 <Figure n={4} caption="<i>Comparing the two edits.</i> Toggle the text edit and the attention boost. With both on, the hollow point shows the sum of their separate effects. Changes are in percentage points relative to the unedited model, pooled across tones (Table II). Qwen3‑VL and Ministral used clear images. There were only 33 to 70 correction questions per model. The 95% confidence interval refers to accepted corrections. The hand-picked result for layer 24 on 7B comes from the report’s text.">
   <TwoLevers client:visible />
 </Figure>
-
-<Ornament />
 
 Reducing caving often made models reject good corrections too. Our image results also varied with the wording of the challenge. In a replay, a probe helped us decide when to apply the edit. The next test is to let it make that decision during a live exchange.

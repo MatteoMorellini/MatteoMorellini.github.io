@@ -15,38 +15,18 @@ references:
 ---
 import Figure from '../../components/prose/Figure.astro';
 import Cite from '../../components/prose/Cite.astro';
-import Stats from '../../components/prose/Stats.astro';
 import Sidenote from '../../components/prose/Sidenote.astro';
-import Ornament from '../../components/prose/Ornament.astro';
 import WarpToy from '../../components/figures/WarpToy.svelte';
 import KernelExplorer from '../../components/figures/KernelExplorer.svelte';
 import PartitionExplorer from '../../components/figures/PartitionExplorer.svelte';
 import ScalingExplorer from '../../components/figures/ScalingExplorer.svelte';
 import PartitionToy from '../../components/figures/PartitionToy.svelte';
 
-<p>Each non-zero entry requires a multiply and an add, but the GPU must also read the value, its column index and a vector entry. <mark>Row length and memory access patterns can matter more than arithmetic.</mark> For sparse matrix–vector multiplication (SpMV), I stored the matrices in compressed sparse row (CSR) format.</p>
-
-<Stats items={[
-  { n: '18×', d: 'the throughput of my baseline CSR-Adaptive kernel on FullChip, using one GPU',
-    viz: { kind: 'bars', tone: 'blue', axis: 'throughput on FullChip, relative', rows: [
-      { label: 'CSR-Adaptive baseline', v: 1, text: '1' },
-      { label: 'revised CSR-Adaptive', v: 18, text: '18', hi: true },
-    ] } },
-  { n: '1.96×', d: 'the speed of host-staged MPI when using CUDA-aware MPI on four GPUs with cyclic ownership',
-    viz: { kind: 'bars', axis: 'geometric mean over nine matrices', rows: [
-      { label: 'staged through the host', v: 1, text: '1' },
-      { label: 'CUDA-aware MPI', v: 1.96, text: '1.96', hi: true },
-    ] } },
-  { n: '6.4×', d: 'the throughput of cyclic ownership with 2D graph partitioning on four GPUs',
-    viz: { kind: 'bars', axis: 'geometric mean over nine matrices', rows: [
-      { label: 'cyclic ownership', v: 1, text: '1' },
-      { label: '2D graph partitioning', v: 6.4, text: '6.4', hi: true },
-    ] } },
-]} />
+<p>Each non-zero entry requires a multiply and an add, but the GPU must also read the value, its column index and a vector entry. <mark>Row length and memory access patterns can matter more than arithmetic.</mark> For sparse matrix–vector multiplication (SpMV), I stored the matrices in compressed sparse row (CSR) format. Splitting very long rows made my kernel **18× as fast** on a matrix called FullChip.</p>
 
 ## How one long row slows a GPU
 
-NVIDIA GPUs group 32 threads into a warp. The simplest kernels give each row to one thread or one warp. If one thread or warp gets an unusually long row, others can finish long before it. FullChip has a row with about **2.3 million non-zero entries**.
+NVIDIA GPUs group 32 threads into a warp. The simplest kernels give each row to one thread or one warp. If one thread or warp gets an unusually long row, others can finish long before it. FullChip has a row with about 2.3 million non-zero entries.
 
 <mark>Splitting the long row into chunks lets several warps work on it at once.</mark>
 
@@ -54,7 +34,7 @@ NVIDIA GPUs group 32 threads into a warp. The simplest kernels give each row to 
   <WarpToy client:visible />
 </Figure>
 
-My baseline implementation of CSR-Adaptive<Cite n={1}>Greathouse and Daga. <i>Efficient sparse matrix–vector multiplication on GPUs using the CSR storage format.</i> SC, 2014.</Cite> groups short rows but gives a very long row to one warp. In the revised kernel, rows longer than 1,024 entries are split into **chunks of up to 1,024**. Each block adds its partial sum with `atomicAdd`. The addition order can vary between runs.
+My baseline implementation of CSR-Adaptive<Cite n={1}>Greathouse and Daga. <i>Efficient sparse matrix–vector multiplication on GPUs using the CSR storage format.</i> SC, 2014.</Cite> groups short rows but gives a very long row to one warp. In the revised kernel, rows longer than 1,024 entries are split into chunks of up to 1,024. Each block adds its partial sum with `atomicAdd`. The addition order can vary between runs.
 
 I compared five kernels with cuSPARSE on ten SuiteSparse matrices using an NVIDIA A30.
 
@@ -62,9 +42,7 @@ I compared five kernels with cuSPARSE on ten SuiteSparse matrices using an NVIDI
   <KernelExplorer client:visible />
 </Figure>
 
-In the runs shown here, throughput rose from **5.6 to 102.0 GFLOP/s** on FullChip and from **7.3 to 61.8** on boyd2. The revised kernel lost **19% on ASIC_680ks and 26% on webbase-1M**. On FullChip it came within 10% of cuSPARSE’s 111.2 GFLOP/s.
-
-<Ornament />
+In the runs shown here, throughput rose from **5.6 to 102.0 GFLOP/s** on FullChip and from 7.3 to 61.8 on boyd2. The revised kernel lost 19% on ASIC_680ks and 26% on webbase-1M. On FullChip it came within 10% of cuSPARSE’s 111.2 GFLOP/s.
 
 ## Why GPUs exchange data
 
@@ -86,9 +64,9 @@ I tested six partitions on nine matrices. The long-row-aware (LRA) split balance
   <PartitionExplorer client:visible />
 </Figure>
 
-<mark>No partition wins everywhere.</mark> **1D graph** was fastest on five of nine matrices. **2D graph** had the highest geometric mean throughput. On FullChip, **2D block** was fastest.
+<mark>No partition wins everywhere.</mark> 1D graph was fastest on five of nine matrices. 2D graph had the highest geometric mean throughput, **6.4×** that of cyclic assignment. On FullChip, 2D block was fastest.
 
-## How far does it scale?
+## Communication limits how far it scales
 
 With the default configuration (CUDA-aware MPI, 1D graph partitioning), adding GPUs helps some matrices and hurts others.
 
@@ -96,6 +74,6 @@ With the default configuration (CUDA-aware MPI, 1D graph partitioning), adding G
   <ScalingExplorer client:visible />
 </Figure>
 
-On four GPUs, communication took **41.9%** of each iteration (geometric mean across matrices). On FullChip it reached **97%**. The four matrices that achieved more than half of ideal efficiency spent the least time communicating (20–33%). The report estimates that even perfect overlap between communication and computation would bring mean efficiency to at most 44.2% with this configuration.
+On four GPUs, communication took **41.9%** of each iteration (geometric mean across matrices). On FullChip it reached 97%. The four matrices that achieved more than half of ideal efficiency spent the least time communicating (20–33%). The report estimates that even perfect overlap between communication and computation would bring mean efficiency to at most 44.2% with this configuration.
 
 <mark>In these tests, changing the partition helped more than changing the transport.</mark>

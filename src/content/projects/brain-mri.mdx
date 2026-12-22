@@ -24,40 +24,21 @@ references:
 ---
 import Figure from '../../components/prose/Figure.astro';
 import Cite from '../../components/prose/Cite.astro';
-import Stats from '../../components/prose/Stats.astro';
-import Ornament from '../../components/prose/Ornament.astro';
+import MarginBars from '../../components/prose/MarginBars.astro';
 import WindowPipeline from '../../components/figures/WindowPipeline.svelte';
 import InflationToy from '../../components/figures/InflationToy.svelte';
 import FewShotExplorer from '../../components/figures/FewShotExplorer.svelte';
 import FewShotCurves from '../../components/figures/FewShotCurves.svelte';
 
-<p>Each BraTS‑MET<Cite n={1}>Moawad et al. <i>The Brain Tumor Segmentation (BraTS‑METS) Challenge 2023: brain metastasis segmentation on pre‑treatment MRI.</i> arXiv:2306.00838, 2023.</Cite> scan in this project contains **155 slices**. Experts outline the lesions to create training masks.</p>
+<p>Each BraTS‑MET<Cite n={1}>Moawad et al. <i>The Brain Tumor Segmentation (BraTS‑METS) Challenge 2023: brain metastasis segmentation on pre‑treatment MRI.</i> arXiv:2306.00838, 2023.</Cite> scan in this project contains 155 slices. Experts outline the lesions to create training masks.</p>
 
-During my Humanitas internship and bachelor’s thesis, I used **weight inflation** to adapt a 2D segmentation network to <mark>read five slices at a time</mark> and outline brain metastases.
-
-<Stats items={[
-  { n: '0.60', d: 'Dice score on brain-tumour segmentation after adapting the model to 3D. Dice measures overlap with the expert mask: 0 is none, 1 is perfect.',
-    viz: { kind: 'bars', max: 1, axis: 'Dice, 0 to 1', rows: [
-      { label: 'before adapting', v: 0.35, text: '0.35' },
-      { label: 'adapted to 3D', v: 0.60, text: '0.60', hi: true },
-    ] } },
-  { n: '11,394', d: 'trainable parameters in the patch embedding and classifier in the public notebook. The rest of the network was frozen.',
-    viz: { kind: 'stack', tone: 'blue', axis: 'parameters', segs: [
-      { label: 'trained', v: 0.0114, text: '0.01 M', hi: true },
-      { label: 'frozen', v: 121.4, text: '121 M' },
-    ] } },
-  { n: '0.93', d: 'pixel AUROC on one reconstructed slice with one training patient. The highest Dice score shown was 0.44.',
-    viz: { kind: 'bars', max: 1, axis: 'same slice, same model (Fig. 3)', rows: [
-      { label: 'pixel AUROC', v: 0.93, text: '0.93' },
-      { label: 'best Dice shown', v: 0.44, text: '0.44', hi: true },
-    ] } },
-]} />
+During my Humanitas internship and bachelor’s thesis, I used **weight inflation** to adapt a 2D segmentation network to <mark>read five slices at a time</mark> and outline brain metastases. On brain-tumour segmentation, adapting the model to 3D raised its Dice score from **0.35 to 0.60**. Dice measures overlap with the expert mask: 0 is none, 1 is perfect.
 
 ## Five slices, one grid of tokens
 
 A lesion can span several slices. Weight inflation<Cite n={2}>Zhang et al. <i>Adapting pre‑trained vision transformers from 2D to 3D through weight inflation improves medical image segmentation.</i> ML4H, 2022.</Cite> gives the model access to that context by widening its first layer.
 
-I widened the patch embedding of a Swin Transformer<Cite n={3}>Liu et al. <i>Swin Transformer: hierarchical vision transformer using shifted windows.</i> ICCV, 2021.</Cite> with a UPerNet decoder<Cite n={4}>Xiao et al. <i>Unified perceptual parsing for scene understanding.</i> ECCV, 2018.</Cite>. Five neighbouring slices produce **the same grid of tokens as a single image**. The network outlines the middle slice, then the window moves on by one. I trained the patch embedding and classifier on slices 80 to 120, where metastases are most often found. I combined Dice loss and focal loss.
+I widened the patch embedding of a Swin Transformer<Cite n={3}>Liu et al. <i>Swin Transformer: hierarchical vision transformer using shifted windows.</i> ICCV, 2021.</Cite> with a UPerNet decoder<Cite n={4}>Xiao et al. <i>Unified perceptual parsing for scene understanding.</i> ECCV, 2018.</Cite>. Five neighbouring slices produce **the same grid of tokens as a single image**. The network outlines the middle slice, then the window moves on by one. I trained the patch embedding and classifier on slices 80 to 120, where metastases are most often found. In the public notebook these two parts have 11,394 parameters, and the other 121.4 million stay frozen. I combined Dice loss and focal loss.
 
 <Figure n={1} caption="<i>A 2D network that reads a volume.</i> Drag the window along the scan, or let it slide; switch to the 2D model to see what changes. The layer shapes, the frozen and trained parts and the slice range are those of the project’s code and thesis. The scan and its lesion are synthetic, and the token grid is drawn with 8 × 8 cells instead of 128 × 128.">
   <WindowPipeline client:visible />
@@ -71,7 +52,7 @@ One approach, borrowed from video models<Cite n={5}>Carreira and Zisserman. <i>Q
 
 ## What more patients buy
 
-I trained the same model on scans from **1, 8, 16 and 91 patients**. Compare the masks at the same threshold.
+I trained the same model on scans from 1, 8, 16 and 91 patients. Compare the masks at the same threshold.
 
 <Figure n={3} caption="<i>The same two slices, seen by four models.</i> Choose the number of training patients, then drag the threshold above which a pixel counts as tumour. Real predictions from the thesis (Figs. 4.4 to 4.7), on T2‑weighted slices from BraTS‑MET. The probabilities are read back from the colours of those figures, and the scores are computed here on the slice shown, so they are not the averages over the test set.">
   <FewShotExplorer client:visible />
@@ -81,7 +62,12 @@ With **one patient**, the model struggles to distinguish the brain from the back
 
 ## A good score for a bad mask
 
-With one training patient, **pixel AUROC** on the large-lesion example is **0.93**, yet the best Dice score rounds to **0.44**. AUROC measures how often a randomly chosen tumour pixel ranks above a non-tumour pixel, with half credit for ties. The lesion covers about 6% of this slice. Many background pixels are easy to rank. A mask can still include too many false positives to overlap the lesion well. During training with eight patients, validation pixel AUROC was already around 0.9 while the masks were still coarse. <mark>I used AUROC to follow training, then checked Dice and inspected the masks.</mark>
+<MarginBars title="One model, two scores" max={1} rows={[
+  { label: 'pixel AUROC', v: 0.93, text: '0.93' },
+  { label: 'best Dice', v: 0.44, text: '0.44', hi: true },
+]} />
+
+With one training patient, pixel AUROC on the large-lesion example is 0.93, yet the best Dice score rounds to 0.44. AUROC measures how often a randomly chosen tumour pixel ranks above a non-tumour pixel, with half credit for ties. The lesion covers about 6% of this slice. Many background pixels are easy to rank. A mask can still include too many false positives to overlap the lesion well. During training with eight patients, validation pixel AUROC was already around 0.9 while the masks were still coarse. <mark>I used AUROC to follow training, then checked Dice and inspected the masks.</mark>
 
 <Figure n={4} caption="Explore validation AUROC by training set size and epoch. The curves approximate the means in thesis Fig. 4.3 to about 0.01. Where lines overlap, a few values are interpolated. Some runs stopped early when validation loss stopped improving.">
   <FewShotCurves client:visible />
@@ -89,8 +75,6 @@ With one training patient, **pixel AUROC** on the large-lesion example is **0.93
 
 Before weight inflation, I tested two anomaly detectors based on CLIP<Cite n={6}>Radford et al. <i>Learning transferable visual models from natural language supervision.</i> ICML, 2021.</Cite>, MediCLIP<Cite n={7}>Zhang et al. <i>MediCLIP: adapting CLIP for few‑shot medical image anomaly detection.</i> MICCAI, 2024.</Cite> and PromptAD<Cite n={8}>Li et al. <i>PromptAD: learning prompts with only normal samples for few‑shot anomaly detection.</i> CVPR, 2024.</Cite>, using 1, 5 or 10 patients. I adapted PromptAD to compare each query with individual slice representations instead of one average per patient. Even with high AUROC, the predicted regions often overlapped poorly with the expert masks. PMC-CLIP<Cite n={9}>Lin et al. <i>PMC‑CLIP: contrastive language‑image pre‑training using biomedical documents.</i> MICCAI, 2023.</Cite> slightly improved the maps in visual comparisons.
 
-I co-authored a [related study of zero-shot anomaly detection in brain MRI ↗](https://doi.org/10.1007/s10916-025-02272-2) in the *Journal of Medical Systems*<Cite n={10}>Marzullo, Cappa, Morellini and Ranzini. <i>Generalist Models in Specialized Domains: Evaluating Contrastive Language‑image Pre‑training for Zero‑shot Anomaly Detection in Brain MRI.</i> Journal of Medical Systems, 2025.</Cite>.
-
-<Ornament />
+I co-authored a [related study of zero-shot anomaly detection in brain <span class="out">MRI</span>](https://doi.org/10.1007/s10916-025-02272-2) in the *Journal of Medical Systems*<Cite n={10}>Marzullo, Cappa, Morellini and Ranzini. <i>Generalist Models in Specialized Domains: Evaluating Contrastive Language‑image Pre‑training for Zero‑shot Anomaly Detection in Brain MRI.</i> Journal of Medical Systems, 2025.</Cite>.
 
 Reading five slices gave the network local context. To judge the result, I needed to compare its masks with the expert outlines.

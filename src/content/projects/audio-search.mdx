@@ -15,39 +15,21 @@ references:
 ---
 import Figure from '../../components/prose/Figure.astro';
 import Cite from '../../components/prose/Cite.astro';
-import Stats from '../../components/prose/Stats.astro';
-import Ornament from '../../components/prose/Ornament.astro';
 import ConstellationToy from '../../components/figures/ConstellationToy.svelte';
 import ConditionExplorer from '../../components/figures/ConditionExplorer.svelte';
 import HashBudget from '../../components/figures/HashBudget.svelte';
 
 <p>A song-recognition system turns audio into a fingerprint and looks for a match in a database. Background noise and echoes can make a recording sound very different from the original.</p>
 
-We built SongFinder, a FastAPI service with two recognisers. Both search an index of known songs, but they build their fingerprints differently.
+We built SongFinder, a FastAPI service with two recognisers that build their fingerprints differently. On clips with both reverb and noise, the learned one identified **98.0%** and our hand-built one **80.4%**.
 
-Our **Shazam-style recogniser** follows Wang’s method<Cite n={1}>Wang. <i>An industrial‑strength audio search algorithm.</i> ISMIR, 2003.</Cite>. It uses fixed rules to turn peaks in a spectrogram into hashes. It needs no training. For the second recogniser, we used GraFPrint<Cite n={2}>Bhattacharjee et al. <i>GraFPrint: a GNN‑based approach for audio identification.</i> ICASSP, 2025.</Cite> (GraFP), a pretrained **graph neural network** that maps clean and distorted versions of the same audio to nearby embeddings.
+Our Shazam-style recogniser follows Wang’s method<Cite n={1}>Wang. <i>An industrial‑strength audio search algorithm.</i> ISMIR, 2003.</Cite>. It uses fixed rules to turn peaks in a spectrogram into hashes. It needs no training. For the second recogniser, we used GraFPrint<Cite n={2}>Bhattacharjee et al. <i>GraFPrint: a GNN‑based approach for audio identification.</i> ICASSP, 2025.</Cite> (GraFP), a pretrained graph neural network that maps clean and distorted versions of the same audio to nearby embeddings.
 
-<Stats items={[
-  { n: '1,185', d: 'songs in the hand-built index. GraFP indexed 1,174 songs from the same collection.',
-    viz: { kind: 'bars', axis: 'storage', rows: [
-      { label: 'hand-built hashes', v: 2.86, text: '2.86 GB' },
-      { label: 'GraFP: embeddings', v: 1.8, text: '1.8 GB' },
-    ] } },
-  { n: '98.0%', d: 'adjusted accuracy for GraFP with reverb and noise at a signal-to-noise ratio of 5 dB',
-    viz: { kind: 'bars', max: 100, axis: 'adjusted accuracy, 0 to 100%', rows: [
-      { label: 'hand-built', v: 80.4, text: '80.4%' },
-      { label: 'GraFP', v: 98.0, text: '98.0%', hi: true },
-    ] } },
-  { n: '63×', d: 'the query speed of our first hand-built recogniser',
-    viz: { kind: 'bars', axis: 'query speed, relative', rows: [
-      { label: 'first implementation', v: 1, text: '1' },
-      { label: 'optimised', v: 63, text: '63', hi: true },
-    ] } },
-]} />
+Both search the same collection. The hand-built index holds 1,185 songs in 2.86 GB of hashes, and GraFP’s holds 1,174 in 1.8 GB of embeddings.
 
 ## A fingerprint made of peaks
 
-For each frame we keep the strongest frequency in each of **six bands**. We pair each peak with nearby peaks that come later. **A hash** records the two frequencies and the time between them. <mark>A song is a good match when many hashes agree on the same time offset.</mark>
+For each frame we keep the strongest frequency in each of six bands. We pair each peak with nearby peaks that come later. A **hash** records the two frequencies and the time between them. <mark>A song is a good match when many hashes agree on the same time offset.</mark>
 
 Move the noise slider. Changing either peak can break a hash.
 
@@ -55,28 +37,26 @@ Move the noise slider. Changing either peak can break a hash.
   <ConstellationToy client:visible />
 </Figure>
 
-<Ornament />
+## The learned recogniser handles noise better
 
-## Which recogniser handles noise better?
+We took short clips from our reference collection and asked each recogniser to identify the song. We tested 500 queries per condition. Clean clips lasted 3, 5 or 10 seconds. For the 10-second clips, we tested background noise at signal-to-noise ratios of 10, 5 and 0 dB, simulated room reverb, and both together.
 
-We took short clips from our reference collection and asked each recogniser to identify the song. We tested **500 queries per condition**. Clean clips lasted 3, 5 or 10 seconds. For the 10-second clips, we tested background noise at signal-to-noise ratios of 10, 5 and 0 dB, simulated room reverb, and both together.
-
-With reverb and noise at 5 dB, GraFP matched the exact track on **487 of 500 queries (97.4%)**. Some tracks share audio, such as a song and its remix. A manual review of shared audio added three correct matches. That brought GraFP to **490 of 500 (98.0%)**. The hand-built recogniser scored **402 of 500 (80.4%)** under both rules.
+With reverb and noise at 5 dB, GraFP matched the exact track on 487 of 500 queries (97.4%). Some tracks share audio, such as a song and its remix. A manual review of shared audio added three correct matches. That brought GraFP to **490 of 500 (98.0%)**. The hand-built recogniser scored **402 of 500 (80.4%)** under both rules.
 
 <Figure n={2} caption="Each dot represents one query. <span style='color:var(--rose-ink)'>Rose</span> marks a miss. Counts include matches to shared audio, as in Table 3 of the report. Dot positions are illustrative. The song titles show actual errors involving different artists. Query times come from the benchmark logs and exclude audio loading.">
   <ConditionExplorer client:visible />
 </Figure>
 
-After adjustment, the hand-built recogniser identified every clean clip. <mark>GraFP was more accurate in every test with noise or reverb.</mark> In the combined test, GraFP took **233 ms** per query and the hand-built recogniser took **407 ms**, excluding audio loading.
+After adjustment, the hand-built recogniser identified every clean clip. <mark>GraFP was more accurate in every test with noise or reverb.</mark> In the combined test, GraFP took 233 ms per query and the hand-built recogniser took 407 ms, excluding audio loading.
 
 ## Fewer hashes, faster answers
 
-In the hand-built recogniser, common hashes can match **thousands of positions** in the index. To limit the search, we split the clip into time intervals and **favour hashes with fewer matches** in each interval.
+In the hand-built recogniser, common hashes can match thousands of positions in the index. To limit the search, we split the clip into time intervals and favour hashes with fewer matches in each interval.
 
 <Figure n={3} caption="<i>Confidence and query time for ten clean 10-second clips.</i> <span style='color:var(--blue)'>Blue</span> points use a limited sample. <span style='color:var(--rose-ink)'>Rose</span> uses every hash. The entropy-based confidence score reaches 1 when one song gets all the votes. Times exclude audio loading (Table 6 of the report).">
   <HashBudget client:visible />
 </Figure>
 
-Every tested budget identified all ten clean clips. Keeping 2,000 hashes raised the confidence score from 0.34 to 0.62 and <mark>cut average query time from about 33 minutes to 2.24 seconds.</mark>
+Every tested budget identified all ten clean clips. Keeping 2,000 hashes raised the confidence score from 0.34 to 0.62 and <mark>cut average query time from about 33 minutes to 2.24 seconds.</mark> The optimised recogniser answers **63×** as fast as our first version.
 
 The hand-built recogniser worked well on clean clips. GraFP was more reliable in noisy rooms.
