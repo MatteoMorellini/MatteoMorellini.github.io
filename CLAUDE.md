@@ -190,6 +190,10 @@ file records the decisions and preferences behind it, so new work stays consiste
   to the window's edge when the margin is narrow) from the headline to the footer's name. Each research entry and each row of cards writes into it
   through a ⊕ with a faint branch from its title; a ⊕, and the stream above it, darken once the entry has been read.
   Cool greys only, never undone by scrolling back.
+- The homepage ends on the mountain its colours come from (`Enrosadira.astro`, below the copyright line, homepage only): the
+  word, its meaning and Ladin origin (De Mauro dictionary), and the Catinaccio at sunset, its sky fading up into the page.
+  The photo is by Anna Marchenkova (Wikimedia Commons, CC BY-SA 4.0): keep the credit, its two links and "cropped".
+  The word stays in ink, since rose means the shortcut.
 - `/research/wefix/`: the flagship explorable (Figs. 1 to 5).
 - `/projects/*`: sycophancy, delivery agents, multi-GPU SpMV, audio search, brain MRI.
 - `/about/`: a road walked by scrolling (`AboutRoad.svelte`), deliberately unlike the lists:
