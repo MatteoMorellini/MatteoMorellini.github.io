@@ -33,8 +33,11 @@ file records the decisions and preferences behind it, so new work stays consiste
   came from two fonts.
 - Every named method or tool on a write-up gets a `Cite` and a `references` entry, verified against
   a bibliographic index; never cite from memory.
-- Headline (homepage): "Models take shortcuts. I trace them to the source, and edit them out."
-  An earlier "I find where they live" was rejected as creepy.
+- Headline (homepage): "I trace a model’s mistakes to the mechanisms behind them." It covers all the work, not one paper: the earlier
+  "Models take shortcuts…" made WεFix look like everything the owner does. "I find where they live" was rejected as creepy. Beside
+  Fig. 0 it breaks so that it widens downwards (`br.step`): the natural break narrowed and pushed "mistakes" against the figure. The intro is
+  four lines: the field, then the first paper led. The text by the portrait is professional and specific (degree, lab, fellowship and its
+  benchmark): hobbies and a personal motto were rejected there. The fellowship runs to March 2027: update that text then.
 - The About page avoids "me in …" captions and anything too intimate (a Steinbeck epigraph line was
   removed). Photo notes name places: "Appennino Reggiano, my local gem", "Snæfellsnes, Iceland, wind
   included", "Catan, everywhere we go".
@@ -64,7 +67,7 @@ file records the decisions and preferences behind it, so new work stays consiste
   code. A sentence, note, legend, control or line of dialogue is in Newsreader, even inside a figure. No uppercase labels
   anywhere, no "01 — Research" or "01 / 05" numbering, no drop caps. This replaced Instrument Serif with uppercase mono
   labels, which read as the usual AI-made look; Schibsted and Hanken Grotesk headlines were compared and looked like a tech
-  landing page. No italic word in a headline: "shortcuts." is upright, and rose because Fig. 0 uses the same rose for the shortcut
+  landing page. No italic word in a headline: "mistakes" is upright, and rose because Fig. 0 uses the same rose for the shortcut
   (in italics it read as the usual AI-made look).
   Caveat appears only in the About page's colored-pencil photo notes. Newsreader lacks U+2011, so use `keepHyphens()`
   (`src/lib/text.ts`) for titles with hyphens; numbers in labels and controls are lining, in prose oldstyle.

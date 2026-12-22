@@ -11,8 +11,8 @@ const base = import.meta.env.BASE_URL;
 const href = (h: string) => (h.startsWith('http') ? h : base + h);
 ---
 <Base
-  title="Matteo Morellini — interpretability research"
-  description="I study why vision-language models rely on shortcuts and how to edit the weights responsible."
+  title="Matteo Morellini — mechanistic interpretability and AI safety"
+  description="I trace a model’s mistakes to the mechanisms behind them. MSc student at the University of Trento, working on mechanistic interpretability and AI safety, mostly in computer vision."
 >
   <!-- the residual stream: a hairline down the left margin that each entry writes into (script below) -->
   <svg class="stream" aria-hidden="true"></svg>
@@ -20,8 +20,8 @@ const href = (h: string) => (h.startsWith('http') ? h : base + h);
   {skyUrl && <HeroSky client:idle url={skyUrl} avoid=".figure-slot" />}
   <header class="hero wrap">
     <div class="intro">
-      <h1 class="in" style="animation-delay: .08s">Models take <span class="sc">shortcuts.</span><br />I trace them to their source and edit them out.</h1>
-      <p class="lede in" style="animation-delay: .16s">I’m an MSc student in Artificial Intelligence Systems at the University of Trento. I use mechanistic interpretability to find the components behind these shortcuts in vision-language models. Then I edit those components directly.</p>
+      <h1 class="in" style="animation-delay: .08s">I trace a model’s <br class="step" /><span class="sc">mistakes</span> to the <br class="step" />mechanisms behind them.</h1>
+      <p class="lede in" style="animation-delay: .16s">I’m an MSc student at the University of Trento, working on mechanistic interpretability and AI safety, mostly in computer vision. My first paper as lead author finds the components behind CLIP’s shortcuts and edits them out.</p>
       <p class="avail in" style="animation-delay: .24s">I’m looking for <mark class="keep">a PhD position or a research engineer role</mark> starting in autumn 2027.</p>
       <div class="ctaslot in" style="animation-delay: .3s"><ContactCta client:visible /></div>
     </div>
@@ -179,8 +179,9 @@ const href = (h: string) => (h.startsWith('http') ? h : base + h);
      the top (centring against the taller Fig. 0 pushed the text down) and type scales with height too */
   .hero { display: grid; gap: 56px; align-items: start; padding-top: clamp(20px, 4vh, 40px); padding-bottom: 48px; }
   .intro { min-width: 0; }
-  h1 { font-family: var(--display); font-weight: 400; font-size: clamp(38px, min(4.5vw, 7.6vh), 56px); line-height: 1.06; letter-spacing: -0.025em; margin: 0; }
+  h1 { font-family: var(--display); font-weight: 400; font-size: clamp(38px, min(4.2vw, 7.4vh), 54px); line-height: 1.06; letter-spacing: -0.025em; margin: 0; }
   .sc { color: var(--rose); }
+  .step { display: none; } /* beside Fig. 0 the headline widens downwards, onto the text */
   .lede { font-size: 20px; line-height: 1.55; color: var(--ink-2); margin: 35px 0 0; max-width: 540px; }
   /* the same voice as the lede, one breath later: the intro has three layers (headline, text, contact) */
   .avail { font-size: 20px; line-height: 1.55; color: var(--ink-2); margin: 14px 0 0; max-width: 540px; }
@@ -188,10 +189,10 @@ const href = (h: string) => (h.startsWith('http') ? h : base + h);
   .avail mark { color: var(--ink); background-size: 0% 100%; background-repeat: no-repeat; animation: hl 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.9s forwards; }
   @keyframes hl { to { background-size: 100% 100%; } }
   @media (prefers-reduced-motion: reduce) { .avail mark { animation: none; background-size: 100% 100%; } }
-  .ctaslot { margin-top: 40px; } /* level with Fig. 0's buttons on a laptop */
+  .ctaslot { margin-top: 44px; } /* level with Fig. 0's buttons on a laptop */
   .figure-slot { min-width: 0; max-width: 640px; }
   /* 600 px for the headline, 40 between, 520 for the figure; the same shares on a small laptop or a tablet */
-  @media (min-width: 960px) { .hero { grid-template-columns: minmax(0, 1fr) clamp(400px, 44.8%, 520px); gap: 40px; } }
+  @media (min-width: 960px) { .hero { grid-template-columns: minmax(0, 1fr) clamp(400px, 44.8%, 520px); gap: 40px; } .step { display: inline; } }
   /* on a phone the whole intro, Get in touch and the address included, fits the first screen: type
      and gaps scale with the small viewport height (svh: the height with Safari's bars showing) */
   @media (max-width: 640px) {
