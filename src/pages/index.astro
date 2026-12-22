@@ -200,7 +200,7 @@ const href = (h: string) => (h.startsWith('http') ? h : base + h);
     stream.classList.toggle('on', innerWidth >= 900);
     const intro = document.querySelector('.intro h1')!, name = document.querySelector('footer h2');
     top = mid(intro); bottom = name ? mid(name) : document.documentElement.scrollHeight - 80;
-    stream.setAttribute('height', String(document.documentElement.scrollHeight));
+    stream.setAttribute('height', String(Math.ceil(bottom))); // its own end: the page's height would include this svg, and never shrink
     base.setAttribute('d', `M${x} ${top}V${bottom}`);
     head.setAttribute('cx', String(x)); head.setAttribute('cy', String(top));
     tail.setAttribute('cx', String(x)); tail.setAttribute('cy', String(bottom));
