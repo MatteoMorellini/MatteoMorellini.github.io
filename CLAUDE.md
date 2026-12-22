@@ -133,6 +133,14 @@ file records the decisions and preferences behind it, so new work stays consiste
   arrow lands. In head 11 the softmax is two short steps (s_j = q · k_j / √64, then a = softmax(s)), and a has one
   path: from the QK box onto the photo, then along the rose arrows, labelled Σ_j a_j LN(x_j), into z̄. Below 940 px of figure width it stacks into one
   column of at most 460 px.
+- The last level of Fig. 2 (`encoder/EzComponent.svelte`) is a diagram like the other four, read left to right: the photo, the
+  component as a band whose thickness is how much it reads, and Fig. 0's landbird–waterbird scale. It replaced a column of text
+  beside a line chart, which was convoluted and left the zoom's story. Each text sits with what it describes: what happens to
+  the photo under that photo, what the scale shows beside the control at the bottom, both ablations defined in the subtitle
+  (on a phone, in the line under the control). Clicking a photo plays one chain (it flies to the input, the band fills, it
+  slides out to its place). The rose line, "moved by the water", is the gap between the same kind of bird on land and on water.
+  Zero ablation is an alternative to choose ("WεFix doesn’t do this"), never a mark on the scale: a tick "without the component"
+  made this discarded technique look like a step of the method.
 - Figures of the WεFix page share one shape, set by Figs. 1 and 2: a single calm stage, a serif title with one sentence,
   labels on the marks rather than beside them, one italic line of takeaway, and objects that travel between views.
   Captions share one pattern, in at most four short sentences: what to do, how to read what the figure doesn't label, and last

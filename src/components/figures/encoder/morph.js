@@ -292,7 +292,7 @@ export function createMove(from, { stage, parent, child, mid, over, head, vertic
   }
 
   // ---- 3 -> 4: the bar of component 7 opens; its two vectors become what it reads and what it writes, and the
-  // amount it writes on this photo, a landbird on water, becomes that photo's point on the chart
+  // amount it writes on this photo, a landbird on water, becomes that photo's point on the decision scale
   function svdToComponent() {
     const OPEN = 0.48;
     const door = portal($(parent, '.zt .b'), 0, OPEN, 0.26);
