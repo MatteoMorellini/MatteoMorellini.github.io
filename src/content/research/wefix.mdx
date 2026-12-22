@@ -101,7 +101,7 @@ On Waterbirds<Cite n={7}>Sagawa et al. <i>Distributionally robust neural network
 
 On CelebA<Cite n={13}>Liu et al. <i>Deep learning face attributes in the wild.</i> ICCV, 2015.</Cite>, only WεFix+ produced words that clearly pointed to gender. Yet on two of the three backbones shown, WεFix’s top component still distinguished female from male concepts. (See Sec. C.2 of the paper.)
 
-<Figure n={1} caption="Switch benchmark, method or backbone. The words are the naming stage’s word lists, before the split into the attribute direction, ranked, up to five per class; the photos are the five test images of each class that project least and most onto the word direction. From Table 14, Secs. 3.2, A.1, A.3 and C.1–2, and Figs. 6 and 8 of the paper.">
+<Figure n={1} caption="Choose a benchmark, a method and a backbone. The words are the five ranked highest for each class. The photos are the test images of each class that align least (left) and most (right) with the word direction.">
   <WordExplorer client:visible />
 </Figure>
 
@@ -111,7 +111,7 @@ To locate the shortcut, we look inside the attention heads of CLIP’s image enc
 
 A singular value decomposition splits the OV matrix into rank-one read–write components. Each reads the stream along its read direction, scales the result by a singular value and adds it back along its write direction. A 64-dimensional head has at most 64 such components. SITH<Cite n={14}>Gentile et al. <i>From weights to concepts: data‑free interpretability of CLIP via singular vector decomposition.</i> CVPR, 2026.</Cite> applied this decomposition to CLIP. Following prior work, we analyse the last four layers, which contribute most directly to the final representation.
 
-<Figure n={2} wide caption="Zoom from the encoder to one component. Select the highlighted part or use the arrow keys. The diagram uses CLIP ViT-L/14 at 224 × 224 pixels. The paper’s opening example uses head 11 in layer 21 without specifying a backbone. The photos and words come from Figs. 3 and 6. The attention maps, numerical examples and geometry are illustrative. The final margin estimate ignores later layers.">
+<Figure n={2} wide caption="Select the highlighted part to zoom in, from the whole encoder down to one component. The photos and words come from the paper. The attention maps, example values and geometry are illustrative.">
   <EncoderZoom client:visible />
 </Figure>
 
@@ -125,7 +125,7 @@ A component that responds to the shortcut may also carry useful evidence about t
 
 *Strength × read alignment × read gate × write alignment × write gate*
 
-<Figure n={3} wide caption="Drag a direction or change the strength to see how a component ranks against 4,096 simulated components. The score follows Sec. 3.3 of the paper. The 2D geometry, reference values and 5% cut-off are illustrative. The attribute words come from Fig. 3. Bird names illustrate subclasses.">
+<Figure n={3} wide caption="Drag a direction or change the strength to see how the component ranks against 4,096 others. The attribute words come from the paper. The geometry, the other components and the 5% cut-off are illustrative.">
   <ScoreExplorer client:visible />
 </Figure>
 
@@ -154,7 +154,7 @@ We compared methods on the same checkpoints, class prompts and test splits.
 
 Fig. 4 starts from the average over all 27 settings, then splits it by benchmark and architecture, and ends on face retrieval.
 
-<Figure n={4} wide caption="Hover over a point to follow a method across views. Classification results come from Table 1, averaged over three pre-training sources per architecture. Retrieval results come from Table 2. The selected pool determines the skew measurement. Precision always uses CelebA.">
+<Figure n={4} wide caption="Choose a view, or hover over a point to follow one method through all three. In every view, the further right, the less the shortcut matters.">
   <MethodsExplorer client:visible />
 </Figure>
 
@@ -186,7 +186,7 @@ WεFix, which sees no task images, is less consistent. It improved both measures
 
 To see what each part contributes, we changed one at a time.
 
-<Figure n={5} wide caption="Select a change to see its effect on worst-group accuracy, averaged over nine backbones (Table 3 of the paper). The drawings are schematic.">
+<Figure n={5} wide caption="Select a change to see what it does to worst-group accuracy, averaged over nine backbones. The drawings are schematic.">
   <PieceByPiece client:visible />
 </Figure>
 

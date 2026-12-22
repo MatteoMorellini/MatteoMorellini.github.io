@@ -3,7 +3,8 @@
   // Real: the ViT-L/14 architecture (14 px patches, 256 + 1 tokens, width 1024, 24 blocks of 16 heads with
   // 64-d heads, MLP 4096, ln_pre / ln_post, a 1024 -> 768 projection P), the OV decomposition and the
   // mean ablation of Sec. 3 of the paper, that WεFix analyses the heads of the last four layers, and the
-  // example of the paper's Fig. 1 (layer 21, head 11: reads "lake", writes "waterbird").
+  // example of the paper's Fig. 1 (layer 21, head 11: reads "lake", writes "waterbird"; the paper doesn't name its
+  // backbone). The photos and words are from its Figs. 3 and 6. The last level's margin ignores later layers.
   // Illustrative: every matrix entry, attention weight, singular value, coefficient and margin.
   // Each level is drawn in CSS pixels from the measured width. Moving between two levels is one continuous move,
   // never a cross-fade: see encoder/morph.js.

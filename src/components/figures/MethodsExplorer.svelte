@@ -1,5 +1,6 @@
 <script>
-  // Real: Table 1 (classification) and Table 2 (retrieval) of the paper, every method.
+  // Real: Table 1 (classification, averaged over three pre-training sources per architecture) and Table 2 (retrieval;
+  // skew on the chosen pool, precision always on CelebA) of the paper, every method.
   // Every method is nine dots, one per benchmark x architecture. On average they sit on top of each other; setting
   // by setting they part, one per row; for retrieval they meet again. Nothing is cross-faded: one `layout` per view
   // gives the place of every mark, and the marks move from one layout to the next.
