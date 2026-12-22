@@ -21,7 +21,7 @@ npm run build    # static site in dist/
 | `src/data/wefix.js` | Data behind the WεFix figures, copied from the paper's tables. |
 | `src/data/about.js` | The stops, asides and photos of the About page. |
 | `src/components/figures/` | Interactive figures (Svelte). |
-| `src/components/prose/` | Sidenote, Cite (hover card), Figure, Stats, Compare, Ornament. |
+| `src/components/prose/` | Sidenote, Cite (hover card), Figure, MarginBars, Compare. |
 | `src/styles/global.css` | Design tokens and article styles. |
 
 Colour carries meaning across the site: **rose** marks a shortcut or bias, **blue** marks the model working as intended.

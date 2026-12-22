@@ -22,13 +22,18 @@ file records the decisions and preferences behind it, so new work stays consiste
 
 - First person, plain, concrete; short sentences. No hype words. Contractions ("I’m"), curly
   apostrophes, British spelling (colour, analyse, labelled).
+- Section titles are statements, never questions. A results title states its finding ("Worst-group accuracy rises on every benchmark"), so it
+  has to be true of the whole section; the stages of a method are named (Naming, Locating, Removing, as in the paper and Fig. 5).
 - One term per idea. Methods that know the bias are "given the bias" (not "told", not "bias prior").
   The nine CLIP models are "backbones". GraFPrint is introduced once, then "GraFP".
 - Dates: "Oct. 2024 – Sep. 2025", "Since Dec. 2026". Avoid month-precise "now" labels that go stale.
-- Arrows: → for links within the site, ↗ for external ones, ↓ for in-page.
+- Arrows only where they say something the words don't: ↗ on a link that leaves the site, ↓ on the CV download, ← on the link
+  back to the list, and on arrow-only buttons. None on internal links, "Back to top" or buttons that name their action.
+  On links they are drawn by the classes `.out`, `.down` and `.back` (`global.css`), never typed: Newsreader has ↓ but not ↗ or ←, so typed ones
+  came from two fonts.
 - Every named method or tool on a write-up gets a `Cite` and a `references` entry, verified against
   a bibliographic index; never cite from memory.
-- Headline (homepage): "Models take *shortcuts.* I trace them to the source, and edit them out."
+- Headline (homepage): "Models take shortcuts. I trace them to the source, and edit them out."
   An earlier "I find where they live" was rejected as creepy.
 - The About page avoids "me in …" captions and anything too intimate (a Steinbeck epigraph line was
   removed). Photo notes name places: "Appennino Reggiano, my local gem", "Snæfellsnes, Iceland, wind
@@ -59,12 +64,18 @@ file records the decisions and preferences behind it, so new work stays consiste
   code. A sentence, note, legend, control or line of dialogue is in Newsreader, even inside a figure. No uppercase labels
   anywhere, no "01 — Research" or "01 / 05" numbering, no drop caps. This replaced Instrument Serif with uppercase mono
   labels, which read as the usual AI-made look; Schibsted and Hanken Grotesk headlines were compared and looked like a tech
-  landing page. The only italic word in a headline is "shortcuts.", because its rose means something.
+  landing page. No italic word in a headline: "shortcuts." is upright, and rose because Fig. 0 uses the same rose for the shortcut
+  (in italics it read as the usual AI-made look).
   Caveat appears only in the About page's colored-pencil photo notes. Newsreader lacks U+2011, so use `keepHyphens()`
   (`src/lib/text.ts`) for titles with hyphens; numbers in labels and controls are lining, in prose oldstyle.
-- Scannable prose: **bold** for the few key words and numbers of a paragraph, and one `<mark>`
-  (a pale-yellow highlighter stroke) for the sentence per section worth keeping. Started on the
-  multi-GPU page.
+- Scannable prose, with little **bold**: labels that structure a list or a run of parallel paragraphs, a term where it is
+  defined, and at most the main result of a section. A number gets none when the paragraph has a `<mark>` that says it or a
+  chart beside it draws it (WεFix went from 48 bold phrases to 19: when everything is bold, nothing is). One `<mark>` (a
+  highlighter stroke) for the sentence per section worth keeping. The highlighter is the palette's pale sky (`--mark`);
+  inside a figure it is a neutral grey (`--mark-fig`), since blue there means our method. Pale yellow was dropped as foreign
+  to the palette, and apricot looked like terracotta.
+- No ornaments between sections (three coloured dots were dropped: they used rose and blue as decoration). A heading and the
+  space above it mark the break.
 
 ## Figures
 
@@ -88,16 +99,8 @@ file records the decisions and preferences behind it, so new work stays consiste
   figure's text: an extra line made the card jump. Nor does a hover or a single reset: the subtitle changes only
   with the outcome of the whole edit. The Fig. 6 photos have no real map, so no lens. The lens
   glides after the mouse, its ring replaces the cursor, and the rest of the photo mutes slightly while it is open.
-- Two terms in the homepage lede point at their evidence in Fig. 0 (`.ev` with `data-ev`; targets carry
-  `data-ev-target`): "find the components" rings the four components, "fix those components directly" rings
-  "Edit the shortcut out" and highlights 53.2% → 66.7% in pale yellow. A single light hairline (`--faint`) leaves the lede's
-  right margin (never crossing text). To the components it comes in level below the photo, rises in the gap
-  beside it and ends in a thin bracket with a tick per component, like "searched by WεFix"; it never enters the
-  layers (four lines through them read as a mesh, and the owner found it horrible). The turn point comes from
-  the drawing's own coordinates (`data-ev-gate`, `data-gate-x/y` on Fig. 0's svg): a zero-size SVG marker was
-  measured in the wrong place by the owner's browser. Lines are drawn only to
-  evidence beside the text and on screen; on a phone a tap scrolls Fig. 0 into view and marks the evidence.
-  Keep it to two or three terms: more would turn the lede into a diagram.
+- The lede is plain text. Two of its terms used to point at their evidence in Fig. 0 (dotted underline, a hairline to the
+  figure, highlights there): they read as glossary links and made the intro busier, and Fig. 0's own demo tells the same story.
 - Svelte 5 runes. Don't name a variable `state` (it clashes with `$state`). Segmented controls
   (`.seg`) mark the selected option with `aria-pressed`. In SVG, write subscripts as `tspan`s.
 - Data: `src/data/wefix.js` (Tables 1, 2, 3, 14 of the paper, transcribed and checked),
@@ -147,7 +150,7 @@ file records the decisions and preferences behind it, so new work stays consiste
   direction ends in an arrowhead that is itself the drag handle (a dot plus an arrowhead read as two marks). The right
   column is one product read downwards, like a receipt: strength with its slider, × the four factors the circles set,
   a rule, = score as the one large number in the figure (blue once removed), every number on one right edge; the
-  weakest factor, when below .50, is marked in pale yellow with "weakest" beside it (unexplained, the highlight read as a warning;
+  weakest factor, when below .50, is highlighted with "weakest" beside it (unexplained, the highlight read as a warning;
   on the slider's row the note's space is always kept, so the track never jumps mid-drag); the rank comes last. Tried and dropped: five
   symbol-labelled bars with each value printed twice (daunting), separate Strength and Score blocks with the factors
   in a row beneath (no coherence: three layouts in one column), an italic takeaway line (the marked factor says it).
@@ -162,25 +165,37 @@ file records the decisions and preferences behind it, so new work stays consiste
   below are in mono, so the chart stays the largest thing. Phone layouts use container queries, so that the
   page is right before the figures load.
 - `ResultsExplorer.svelte` is unused, kept from an earlier version of Fig. 4.
-- Project cards show `LiveThumb.svelte`: a small live version of one of the project's own figures, from the same data
+- No strip of three big numbers at the top of a write-up: it repeated the text and read as the usual AI-made look. The main
+  result is a sentence in the introduction, and the other numbers sit where they are explained. A comparison is drawn in the
+  margin (`MarginBars.astro`) only where seeing it teaches something the next figure doesn't show. `Stats.astro`, the old
+  strip, is now unused.
+- Projects are an open list in Research's own layout (`ProjectCard.astro`): title, blurb and result, with the live thumbnail
+  at the end of the line. The rounded, outlined cards they replaced looked generic and left
+  the fifth alone on its row. No box, lift or shadow; on hover the title turns blue. On a phone the thumbnail comes first.
+- Each entry shows `LiveThumb.svelte`: a small live version of one of the project's own figures, from the same data
   (the planner's bounded search growing over the exhaustive tree; nlpkkt240's work and traffic per GPU, cyclic → 1D
   block → 1D graph; queries missed by the hand-built and learned fingerprints, one dot per 1%; the MRI slice segmented
   by models trained on 1 to 91 patients; every edit of the sycophancy Fig. 2 leaving Gemma today). Each rests on the
-  result, and plays (rewind, then forward) while the card is hovered or focused; on a touch screen once, when it comes
+  result, and plays (rewind, then forward) while the entry is hovered or focused; on a touch screen once, when it comes
   into view; never with reduced motion. `Thumb.astro`, the earlier drawn sketches, is now unused.
 
 ## Pages
 
+- The first screen's proportions (from 960 px wide): 600 px for the text, 40 between, 520 for Fig. 0, and the same shares on
+  a smaller laptop or a tablet, so the figure is never a small card beside an empty half. "Get in touch" is level with Fig. 0's buttons and
+  outlined, since the solid button is the figure's: two black pills side by side competed. Its circled arrow and shadow were
+  dropped as ornaments. The first screen of a laptop (1470 × 830) ends on the word "Research", so the page shows it goes on.
+  Fig. 0's photo grows with the card (128 to 176 px; 98 on a phone), and its caption stays at three lines there.
 - `/`: hero with Fig. 0, the contact pill (`ContactCta.svelte`) and live flights behind it, then
   Research and Projects lists. The intro has three layers only: the headline, the text (the lede and the
   availability line, in the same voice) and the contact. The topic tags above the headline ("Interpretability ·
   Vision-language models · AI safety") and the italic availability line were removed: on a phone they made five
   differently formatted layers. The role in the availability line ("a PhD position or a research engineer role") carries the
-  site's pale-yellow highlighter (`mark.keep`), drawn once left to right after the line appears: the phrase a committee
+  site's highlighter (`mark.keep`), drawn once left to right after the line appears: the phrase a committee
   scans for. It is the only highlight in the intro; rose and blue stay with the shortcut and the fix. On a phone the whole intro, Get in touch and the address included, fits
   the first screen down to an iPhone SE: type and gaps scale with `svh`, and in dev the console warns
   when a copy change breaks that.
-- Homepage motion: the surprise belongs to Fig. 0's lens and the lede's links to it, so the rest stays still. The one other effect:
+- Homepage motion: the surprise belongs to Fig. 0's lens, so the rest stays still. The one other effect:
   moving between a homepage entry and its write-up, the title travels with the browser's own view
   transitions (off with reduced motion). The script in `Base.astro`'s head names only the title in use
   (`data-vt` on the homepage, `data-vt-self` on the write-up), never every card, and only if it is on screen.
@@ -190,15 +205,19 @@ file records the decisions and preferences behind it, so new work stays consiste
   generic or forcing: scroll snapping (it pulled readers back from the footer and caught them mid-list),
   a sticky "01 — Research" label, the hero fading as it scrolls out, and list items rising into view.
 - The residual stream (homepage, from 900 px wide): a hairline down the left margin (34 px from the text, or halfway
-  to the window's edge when the margin is narrow) from the headline to the footer's name. Each research entry and each row of cards writes into it
+  to the window's edge when the margin is narrow) from the headline to the footer's name. Each research entry and each project writes into it
   through a ⊕ with a faint branch from its title; a ⊕, and the stream above it, darken once the entry has been read.
   Cool greys only, never undone by scrolling back.
-- The homepage ends on the mountain its colours come from (homepage only): the word, with its meaning and Ladin origin (De Mauro
-  dictionary) right under it, then the Catinaccio at sunset (`Enrosadira.astro`), its sky fading up into the page.
-  From the portrait down, everything hangs from three edges, one grid in `Footer.astro`: portrait and ©; name, story and
-  word; links and "Back to top". The word shares the name's type rule but isn't an `h2`: the margin line ends at `footer h2`.
+- A line across the homepage always opens a section (Research, Projects, who I am), and nothing else: entries are set apart by
+  space. With hairlines between entries too, Research and Projects ran into each other.
+- The homepage ends in two parts. First, who I am: portrait, name, story and links, with the name on the same edge as the
+  Research and Projects entries. Then the mountain its colours come from, the Catinaccio at sunset (`Enrosadira.astro`), its sky
+  fading up into the page. The photo is the last thing on the page, always: a caption below it was rejected. The word
+  *enrosadira* and its Ladin origin (De Mauro dictionary) are one small white sentence on the darkened foot of the mountain,
+  with ©, "Back to top" and the photo credit opposite. Above the photo, in the story's column, the definition merged with the
+  story; as a second large title it made three sections in little space. No effects here: the owner finds the site already
+  full enough. The margin line ends at `footer h2`.
   The photo is by Anna Marchenkova (Wikimedia Commons, CC BY-SA 4.0): keep the credit, its two links and "cropped".
-  The word stays in ink, since rose means the shortcut.
 - `/research/wefix/`: the flagship explorable (Figs. 1 to 5).
 - `/projects/*`: sycophancy, delivery agents, multi-GPU SpMV, audio search, brain MRI.
 - `/about/`: a road walked by scrolling (`AboutRoad.svelte`), deliberately unlike the lists:
