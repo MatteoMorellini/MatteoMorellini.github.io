@@ -12,7 +12,8 @@
   // the score of each
   // of the 4,096 components (data/wefix_components.js); "lake", "pond" and "swamp",
   // among the eight words closest to what component 59 of layer 21, head 11 reads, and the class it writes toward.
-  // 53% and 67%: mean worst-group accuracy over the 27 settings (Table 1). Faces: KL@500 of WεFix+ (Table 2).
+  // 53% and 67%: mean worst-group accuracy over the 27 settings (Table 1). Faces: KL@500 of WεFix+ (Table 2), in natural logarithms: with
+  // them it agrees with the table's other score, MaxSkew.
   // The photos are what CLIP sees of each image: the central square. The model has 24 layers and reads a photo as 16 x 16
   // tiles; the ribbons are as thick as the probabilities.
   // Illustrative: how the tiles fly (until What, also which ones), and the shape of the layers. The card says so.
@@ -24,9 +25,10 @@
 
   const BASE = import.meta.env.BASE_URL;
   const LAND = 0, WATER = 1, WHAT = 2, WHERE = 3, WHY = 4, FIX = 5, FACES = 6;
-  // the picture tells the first two steps alone; the others have one line under the title
+  // one line under the title; on water the question is still the one of the first step
   const STEPS = [
-    { name: 'Land', title: 'The model gets this bird right.', next: 'Put it on water' },
+    { name: 'Land', title: 'The model gets this bird right.', next: 'Put it on water',
+      text: 'We ask CLIP: a landbird or a waterbird?' },
     { name: 'Water', title: 'Same bird, different answer.', next: 'See what it read' },
     { name: 'What', title: 'It was reading the background.', next: 'Look inside CLIP',
       text: 'WεFix puts this shortcut into words: what CLIP ties to each answer. Nobody has to tell it what to look for.' },
@@ -35,14 +37,14 @@
     { name: 'Why', title: 'It reads the lake and says “waterbird”.', next: 'Edit the shortcut out',
       text: 'This part responds to words like lake, pond and swamp, not to the bird. Many small pushes like this add up.' },
     { name: 'Fix', title: 'Now it reads the bird.', next: 'Beyond birds',
-      text: 'WεFix holds these parts at their average, without retraining. On the hardest images, accuracy rises from 53% to 67%.' },
+      text: 'WεFix holds the parts that carry the shortcut at their average, without retraining.' },
     { name: 'Faces', title: 'It isn’t only about birds.', next: 'Read the report',
-      text: 'WεFix+, which also looks at unlabelled photos, made photo search less skewed by gender in all six tests.' },
+      text: 'Search faces with a stereotype and CLIP finds mostly one gender. After WεFix+, the mix was more even in all six tests.' },
   ];
   const NOTES = [
     'One real example from the Waterbirds benchmark, with CLIP ViT-L/14. We made the photo on land the same way. The flying tiles and the layers’ shape are illustrative.',
-    'The same example, after the edit. Simplified: part of the evidence stays in the sky. 53% and 67% are averages over 27 tests, on the images each version finds hardest.',
-    '25 searches about stereotypes, on three collections of photos and two versions of CLIP. The paper’s skew score, as its equivalent for a collection half women, half men.',
+    'The same example, after the edit. Simplified: part of the evidence stays in the sky. 53% and 67%: averages over 27 tests, on the images each version finds hardest.',
+    'The paper’s skew score over 25 searches, drawn as the mix that gives it in a collection half women, half men. WεFix+ learns from unlabelled photos.',
   ];
   const P_WATER = [0.003, 0.55, 0.55, 0.55, 0.55, 0.101, 0.101]; // probability of "waterbird" at each step
 
@@ -53,11 +55,11 @@
   // layers they go through, then the answer and the title that says it. What: the photo loses its colour, then the words.
   // Why: the part opens and its words arrive, then what it reads, then where it pushes. Fix: the model closes, its last
   // layers edited, the photo goes through it again and the
-  // colour moves from the background to the bird, then the answer.
-  // Faces: the old scene leaves, the dots land as they were before, then what the edit removes goes pale.
+  // colour moves from the background to the bird, then the answer (the old one stays behind it, pale), then the result over all tests.
+  // Faces: the old scene leaves, a hundred photos land as the search found them, a copy of them slides down, then the edit changes some.
   // Timers rather than CSS delays, which would outlive a quick click on another step
-  const BEATS = [[], [3200, 4200], [850], [], [750, 1250], [800, 1700], [420, 1750]];
-  let beat = $state(0), flip = $state(false), timers = [], since = 0;
+  const BEATS = [[], [3200, 4200], [850], [], [750, 1250], [800, 1700, 2900], [420, 1700, 2500]];
+  let beat = $state(0), flip = $state(false), played = $state(true), timers = [], since = 0; // played: the step has nothing more to show
   const held = $derived(flip ? 2 - beat : 0);
   let reach = $state(0); // the furthest step seen: its name stays dark
   const pos = new Tween(P_WATER[0], { duration: 900, easing: cubicInOut });
@@ -72,9 +74,10 @@
     timers.forEach(clearTimeout);
     flip = prev === LAND && i === WATER && !reduce;
     const beats = i === WATER && !flip ? [] : BEATS[i];
-    const last = P_WATER[i] !== P_WATER[prev] && (flip || i === FIX) && !reduce ? beats.length : 0; // the beat that moves the answer
+    const last = P_WATER[i] !== P_WATER[prev] && (flip || i === FIX) && !reduce ? 2 : 0; // the beat that moves the answer
     beat = reduce ? beats.length : 0;
-    timers = reduce ? [] : beats.map((ms, k) => setTimeout(() => { beat = k + 1; if (beat === last) pos.set(P_WATER[i]); }, ms));
+    played = reduce || !beats.length;
+    timers = reduce ? [] : beats.map((ms, k) => setTimeout(() => { beat = k + 1; played = beat === beats.length; if (beat === last) pos.set(P_WATER[i]); }, ms));
     if (!last) pos.set(P_WATER[i], reduce ? { duration: 0 } : undefined);
   }
   // the arrow keys, from anywhere in the teaser
@@ -83,11 +86,11 @@
     if (!d || e.metaKey || e.ctrlKey || e.altKey) return;
     e.preventDefault();
     go(step + d);
-    if (nav.contains(document.activeElement)) nav.querySelectorAll('button')[step].focus();
+    if (nav.contains(document.activeElement)) nav.querySelectorAll('button')[step].focus({ preventScroll: true });
   }
-  // the line under the current step glides to the next
-  let nav = $state(), line = $state(null);
-  $effect(() => { w; const b = nav?.querySelectorAll('button')[step]; if (b) line = [b.offsetLeft, b.offsetWidth]; });
+  // The steps are stops on one line, and the next stop is the button: it says what will happen there. Each stop is as wide as
+  // what it shows, and the line between them takes the rest
+  let nav = $state(), nameW = $state(Array(8).fill(0)), nextW = $state(Array(8).fill(0));
   function next() {
     if (step < STEPS.length - 1) go(step + 1);
     else document.getElementById('report')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
@@ -100,7 +103,7 @@
   const GAP = $derived(small ? w - 2 * P : Math.round(w * 0.12));
   const FX = $derived(P + GAP); // the model's left edge
   const AX = $derived(small ? 0 : FX + P + Math.round(w * 0.12)); // the answers
-  const H = $derived(small ? P + (step < WHAT ? 116 : phone ? 170 : 178) : P + 24); // the words come with What: no blank kept for them
+  const H = $derived(small ? P + (step < WHAT ? 116 : phone ? 186 : 178) : P + 24); // the words come with What: no blank kept for them
   const mid = $derived(FX + P / 2);
   const HEAD = $derived(phone ? 26 : 42); // the model's name
   const MY = $derived(HEAD + (P - HEAD) / 2 - (phone ? 2 : 6)); // the middle of what is under it
@@ -120,6 +123,10 @@
     const x0 = FX + P + 4, y0 = (yOf[0] + yOf[1]) / 2 + off, x1 = AX - 12, y1 = yOf[k], m = (x0 + x1) / 2;
     return `M${x0} ${y0 - h}C${m} ${y0 - h} ${m} ${y1 - h} ${x1 - c} ${y1 - h}q${c} 0 ${c} ${c}V${y1 + h - c}q0 ${c} ${-c} ${c}C${m} ${y1 + h} ${m} ${y0 + h} ${x0} ${y0 + h}Z`;
   }
+  // the result over all tests, under the answers: mean worst-group accuracy (Table 1), before and after
+  const HARD = [['before', 53.2], ['after', 66.7]];
+  const tight = $derived(!small && w - AX < 205); // no room for the longer words
+  const hardX = $derived(small ? Math.max(0, (w - 420) / 2) : AX), hardW = $derived(small ? Math.min(w, 420) : Math.min(w - AX, 260)), hardY = $derived(small ? P + (phone ? 138 : 136) : P - 15);
   // The words, each under the answer CLIP ties it to; "lake" then travels to the part that reads it. Their widths are measured
   const WORDS = [['hedge', 0], ['ivy', 0], ['trees', 0], ['shrubs', 0], ['swimming', 1], ['flooded', 1], ['sea', 1], ['lake', 1]];
   const NEAR = ['lake', 'pond', 'swamp'];
@@ -147,7 +154,7 @@
   const nearAt = (i) => (phone ? [mid, HEAD + 9 + i * 20] : [gapMid - 20, MY + (i - 1) * 36]);
 
   // ---- the parts: one dot each, by layer (four columns), head (2 × 8 blocks) and component (8 × 8)
-  const ROSE = [236, 132, 126], BLUE = [45, 78, 123], DIM = [104, 126, 150], SKY = [170, 200, 226], PALE = [246, 217, 215], FIRST = [139, 158, 180], OTHER = [221, 228, 236];
+  const ROSE = [236, 132, 126], DIM = [104, 126, 150], SKY = [170, 200, 226];
   const byScore = Array.from({ length: N }, (_, i) => i).sort((a, b) => score[b] - score[a]);
   // Each skew (KL@500) as what it would be in a collection half women, half men: of 100 photos found, how many show the same
   // gender. The share p that solves p ln 2p + (1 - p) ln 2(1 - p) = KL; 50 is even
@@ -160,12 +167,64 @@
     const kl = (name) => RETRIEVAL[b].find((m) => m.name === name).kl[k];
     return { b, pool, before: same(kl('Base')), after: same(kl('WεFix+')) };
   }));
-  const LAB = $derived(phone ? 0 : 200); // the tests' labels: beside the dots, or above them on a phone
-  const rowH = $derived((H - (phone ? 22 : 34)) / TESTS.length);
-  const dp = $derived(Math.min(rowH * 0.34, (w - LAB - (phone ? 2 : 112)) / 51)); // two rows of 50, with a gap at the even split
-  const dotX = (j) => LAB + ((j >> 1) + 0.5 + (j >= 50 ? 1 : 0)) * dp;
-  const evenX = $derived(LAB + 25.5 * dp);
-  const rowY = (t) => (phone ? 34 : 40) + t * rowH;
+  // The photos found, before and after, one block above the other: a hundred each, the gender found most often first, so that the
+  // two blocks compare like two bars. Neither gender is rose or blue, which would read as women and men: the paper’s score doesn't say which it is
+  let test = $state(2);
+  const ROWS = $derived(phone ? 5 : 4), COLS = $derived(100 / ROWS), LH = $derived(phone ? 24 : 32), LIST = $derived(small ? (phone ? 92 : 98) : 0);
+  const q = $derived(Math.min((small ? w : w - 330) / COLS, (H - LIST - 2 * LH - 14) / (2 * ROWS)));
+  const slack = $derived(Math.max(14, Math.min(40, H - LIST - 2 * LH - 2 * ROWS * q)));
+  const blockY = $derived([LH, 2 * LH + ROWS * q + slack]);
+  const listX = $derived(small ? 0 : COLS * q + 52);
+  const TOP = [58, 80, 104], REST = [225, 234, 242];
+  let crowdCv = $state(), crowd = null, drop = 0, crowdFrame = 0, crowdKey = ''; // of each photo: how much of it shows, and whether it is of the other gender
+  function people() {
+    const dpr = Math.min(3, devicePixelRatio || 1), W = Math.round(w * dpr), HH = Math.round((H + 8) * dpr), c = crowdCv.getContext('2d');
+    if (crowdCv.width !== W || crowdCv.height !== HH) { crowdCv.width = W; crowdCv.height = HH; }
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c.clearRect(0, 0, w, H + 8);
+    for (let i = 199; i >= 0; i--) { // the copy first: it leaves from behind the original
+      const show = crowd[i * 2], other = crowd[i * 2 + 1], j = i % 100;
+      if (show < 0.01) continue;
+      const y0 = i < 100 ? blockY[0] : blockY[0] + (blockY[1] - blockY[0]) * drop, a = q * 0.9;
+      c.save();
+      c.translate((Math.floor(j / ROWS) + 0.5) * q, y0 + ((j % ROWS) + 0.5) * q);
+      c.scale(show * Math.max(0.02, Math.abs(Math.cos(Math.PI * other))), show);
+      const it = other > 0.5;
+      c.fillStyle = `rgb(${it ? REST : TOP})`;
+      c.beginPath(); c.roundRect(-a / 2, -a / 2, a, a, q * 0.17); c.fill();
+      c.fillStyle = it ? '#7f97b0' : '#c9dbea';
+      c.beginPath(); c.arc(0, -a * 0.13, a * 0.175, 0, 6.2832); c.fill();
+      c.beginPath(); c.ellipse(0, a * 0.5, a * 0.33, a * 0.36, 0, Math.PI, 2 * Math.PI); c.fill();
+      c.restore();
+    }
+  }
+  function gather(s, b, t) {
+    const on = s === FACES, to = new Float32Array(400), key = w + ' ' + q;
+    for (let j = 0; j < 100; j++) {
+      to.set([+(on && b > 0), +(j >= t.before)], j * 2);
+      to.set([+(on && b > 1), +(j >= (b > 2 ? t.after : t.before))], 200 + j * 2);
+    }
+    cancelAnimationFrame(crowdFrame);
+    if (!crowd || reduce || crowdKey !== key) { crowd = to; drop = +(b > 1); crowdKey = key; people(); return; }
+    const from = crowd.slice(), drop0 = on && b < 2 ? 0 : drop, t0 = performance.now(), first = on && b === 1 && !from[0], copy = on && b === 2 && !from[200];
+    if (copy) for (let k = 200; k < 400; k += 2) from[k] = 1; // whole from the start: it is the same hundred photos
+    const tick = (now) => {
+      let busy = false;
+      const d = Math.min(1, (now - t0) / 700);
+      drop = !on ? drop0 : drop0 + (+(b > 1) - drop0) * cubicInOut(d);
+      if (d < 1) busy = true;
+      for (let i = 0; i < 200; i++) {
+        const col = Math.floor((i % 100) / ROWS) / COLS;
+        const u = Math.max(0, Math.min(1, (now - t0 - (first ? 420 + col * 420 : on ? (1 - col) * 520 : 0)) / (on ? 420 : 200))), e = cubicInOut(u);
+        if (u < 1) busy = true;
+        for (const k of [i * 2, i * 2 + 1]) crowd[k] = from[k] + (to[k] - from[k]) * e;
+      }
+      people();
+      if (busy) crowdFrame = requestAnimationFrame(tick);
+    };
+    crowdFrame = requestAnimationFrame(tick);
+  }
+  $effect(() => { const s = step, b = beat, t = TESTS[test]; q; H; if (ready && w && crowdCv) untrack(() => gather(s, b, t)); });
 
   // Closed, the model is a stack of 24 sheets seen from the side; the dots are the last four. Opened, those four turn to
   // face the reader, side by side. (u, v): across and down a sheet, from -0.5 to 0.5
@@ -212,14 +271,9 @@
       if (s === WHY && i === LAKE) { out.set([mid, CY, R, ...ROSE, 1], i * 7); continue; }
       out.set([x, y, r, ...col, s === FACES ? 0 : a], i * 7);
     }
-    if (s === FACES) {
-      let k = 0;
-      TESTS.forEach((t, row) => {
-        for (let j = 0; j < 100; j++) {
-          const col = j < 50 ? FIRST : j < (after ? t.after : t.before) ? ROSE : j < t.before ? PALE : OTHER;
-          out.set([dotX(j), rowY(row) + (j & 1) * dp, dp * 0.36, ...col, 1], byScore[k++] * 7);
-        }
-      });
+    if (s === FACES) { // a hundred of the dots become the photos
+      const t = TESTS[test];
+      for (let j = 0; j < 100; j++) out.set([(Math.floor(j / ROWS) + 0.5) * q, blockY[0] + ((j % ROWS) + 0.5) * q, q * 0.2, ...(j < t.before ? TOP : REST), after ? 0 : 1], byScore[j] * 7);
     }
     return out;
   }
@@ -417,7 +471,7 @@
     io.observe(stage);
     reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     ready = true;
-    return () => { removeEventListener('resize', size); io.disconnect(); cancelAnimationFrame(loop); cancelAnimationFrame(frame); cancelAnimationFrame(photoFrame); timers.forEach(clearTimeout); };
+    return () => { removeEventListener('resize', size); io.disconnect(); cancelAnimationFrame(loop); cancelAnimationFrame(frame); cancelAnimationFrame(photoFrame); cancelAnimationFrame(crowdFrame); timers.forEach(clearTimeout); };
   });
   $effect(() => { const after = step === FACES && beat > 1; P; H; if (ready && w && canvas) untrack(() => move(step, after)); });
 
@@ -425,26 +479,24 @@
 </script>
 
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-<section class="tz" aria-label="The paper in seven steps" onkeydown={keys}>
-  <nav aria-label="Steps" bind:this={nav} class:live={line}>
-    {#each STEPS as s, i}<button class:been={i <= reach} aria-current={step === i ? 'step' : undefined} onclick={() => go(i)}>{s.name}</button>{/each}
-    {#if line}<span class="line" style:transform="translateX({line[0]}px) scaleX({line[1] / 100})"></span>{/if}
-  </nav>
-  <div class="card">
+<section class="tz" aria-label="The paper in seven steps" tabindex="-1" onkeydown={keys}>
+  <div class="card" class:early={step < WHAT}>
   <!-- one title, one line under it. Every step's text holds its place, so the card never changes height -->
   <div class="titles" aria-live="polite">
-    <h3 class:on={step === WATER && held} class="alone" aria-hidden={!(step === WATER && held)}>Now the same bird, on water.</h3>
+    <h3 class:on={step === WATER && held} aria-hidden={!(step === WATER && held)}>Now the same bird, on water.</h3>
     {#each STEPS as s, i}
       {@const on = step === i && !(i === WATER && held)}
-      <h3 class:on class:alone={!s.text} aria-hidden={!on}>{s.title}</h3>
+      <h3 class:on aria-hidden={!on}>{s.title}</h3>
     {/each}
   </div>
-  <div class="lines" class:none={step < WHAT} aria-live="polite">
-    {#each STEPS as s, i}{#if s.text}<p class:on={step === i} aria-hidden={step !== i}>{s.text}</p>{/if}{/each}
+  <div class="lines" aria-live="polite">
+    {#each STEPS as s, i}{#if s.text}{@const on = step === i || (i === LAND && step === WATER)}<p class:on aria-hidden={!on}>{s.text}</p>{/if}{/each}
   </div>
 
-  <div class="stage" bind:this={stage} bind:clientWidth={w} style:height={w ? `${H}px` : undefined} role="img"
-    aria-label={step === FACES ? 'Skew by gender in six photo-search tests: smaller after the edit in all six.' : `The sparrow on ${step ? 'water' : 'land'}. CLIP says ${P_WATER[held ? LAND : step] > 0.5 ? 'waterbird' : 'landbird'}.`}>
+  <!-- the picture itself also moves on when clicked; the button and the keys are for everyone else -->
+  <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions, a11y_no_static_element_interactions -->
+  <div class="stage" bind:this={stage} bind:clientWidth={w} style:height={w ? `${H}px` : undefined} role={step === FACES ? 'group' : 'img'} class:tap={step < FACES} onclick={() => step < FACES && next()}
+    aria-label={step === FACES ? `Of 100 photos found, ${TESTS[test].before} showed the same gender before the edit and ${TESTS[test].after} after it.` : `The sparrow on ${step ? 'water' : 'land'}. CLIP says ${P_WATER[held ? LAND : step] > 0.5 ? 'waterbird' : 'landbird'}.`}>
     <div class="photo" class:gone={step === FACES} style:width={w ? `${P}px` : undefined}>
       <img src="{BASE}wefix/teaser-land.jpg" alt="" bind:this={land} onload={loaded} />
       <img src="{BASE}wefix/teaser-water.jpg" alt="" class="unseen" bind:this={sea} onload={loaded} />
@@ -465,6 +517,7 @@
       </div>
     {/if}
     <canvas bind:this={canvas} style:width="{w}px" style:height="{H + 8}px"></canvas>
+    <canvas bind:this={crowdCv} style:width="{w}px" style:height="{H + 8}px"></canvas>
     <canvas bind:this={tiles} style:width="{FX + P}px" style:height="{P}px"></canvas>
     {#if w}
       <svg width={w} height={H}>
@@ -477,6 +530,7 @@
         <g class="part" class:off={step === FACES}>
           <!-- the answer: how much of it goes to each word -->
           <g class="ribbons" class:dim={step === WHY && beat > 0}>
+            <path d={ribbon(1, P_WATER[WATER])} class="old" class:off={step !== FIX || beat < 2} />
             <path d={ribbon(0, pos.current)} fill="url(#tz-b)" />
             <path d={ribbon(1, pos.current)} fill="url(#tz-r)" />
           </g>
@@ -484,9 +538,20 @@
             {@const v = k ? pos.current : 1 - pos.current}
             <g class="ans" class:on={v > 0.5} class:bad={k === 1} transform={small ? `translate(${xOf[k]} ${P + 90})` : `translate(${AX} ${yOf[k]})`}>
               <text class="wd" text-anchor={small ? 'middle' : 'start'} y={small ? 0 : 3}>{word}</text>
-              <text class="pc" text-anchor={small ? 'middle' : 'start'} y={small ? 18 : 25}>{pct(v)}{#if !small && v > 0.5}<tspan class="is" dx="8">CLIP’s answer</tspan>{/if}</text>
+              <text class="pc" text-anchor={small ? 'middle' : 'start'} y={small ? 18 : 25}>{pct(v)}{#if !small && v > 0.5 && !(tight && step === FIX)}<tspan class="is" dx="8">CLIP’s answer</tspan>{/if}<tspan class="is was" class:off={step !== FIX || beat < 2} dx={step === FIX ? (small || tight || v < 0.5 ? 7 : 0) : 0}>{step === FIX ? `${!small && !tight && v > 0.5 ? ', ' : ''}was ${pct(k ? P_WATER[WATER] : 1 - P_WATER[WATER])}` : ''}</tspan></text>
             </g>
           {/each}
+
+          <g class="part hard" class:off={step !== FIX || beat < 3} class:on={step === FIX && beat > 2} transform="translate({hardX} {hardY})">
+            <text class="note">{tight ? 'Accuracy, hardest images' : 'Accuracy on the hardest images'}</text>
+            {#each HARD as [when, v], k}
+              {@const y = 19 + k * 18}
+              <text {y} class="note">{when}</text>
+              <rect x="50" y={y - 9} width={hardW - 92} height="8" rx="2" class="track" />
+              <rect x="50" y={y - 9} width={((hardW - 92) * v) / 100} height="8" rx="2" class="bar" class:aft={k} />
+              <text x={hardW} {y} text-anchor="end" class="pc">{Math.round(v)}%</text>
+            {/each}
+          </g>
 
           <!-- the dot about to open, or the one under the mouse -->
           {#if step === WHERE}{@const [x, y] = dotAt(LAKE)}<circle cx={x} cy={y} r={phone ? 4 : 6} class="ring next" />{/if}
@@ -505,16 +570,14 @@
           </g>
         </g>
 
-        <g class="part" class:off={step !== FACES || beat < 1}>
-          <text x="0" y={phone ? 10 : 12} class="note">{phone ? 'Of 100 photos, how many of one gender' : 'Of 100 photos found, how many show the same gender'}</text>
-          <text x={phone ? w : evenX} y={phone ? 10 : 12} text-anchor={phone ? 'end' : 'middle'} class="note">{phone ? 'line: even' : 'even'}</text>
-          <path d={phone ? TESTS.map((_, i) => `M${evenX} ${rowY(i) - 5}v${dp + 10}`).join('') : `M${evenX} 20V${rowY(5) + dp + 8}`} class="even" />
-          {#each TESTS as t, i}
-            {@const y = phone ? rowY(i) - 8 : rowY(i) + dp / 2 + 5}
-            <text x="0" {y} class="lab">{t.pool} <tspan class="bb">{t.b}</tspan></text>
-            <text x={w} {y} text-anchor="end" class="val">{t.before}<tspan class="now" class:off={beat < 2} dx="7">to <tspan class="aft">{t.after}</tspan></tspan></text>
-          {/each}
-        </g>
+        {#each ['before', 'after'] as when, k}
+          {@const n = TESTS[test][when]}
+          <!-- each count stands over its own photos: the first at the left end, the other at the right -->
+          <g class="part mix" class:aft={k} class:late={k && beat === 2} class:off={step !== FACES || beat < k + 1} transform="translate(0 {blockY[k] - (phone ? 8 : 11)})">
+            <text><tspan class="when">{k ? (phone ? 'After' : 'After WεFix+') : 'Before'}</tspan><tspan class:off={k && beat < 3} dx={phone ? 10 : 18}><tspan class="n">{n}</tspan> of one gender</tspan></text>
+            <text x={COLS * q} text-anchor="end" class:off={k && beat < 3}><tspan class="n rest">{100 - n}</tspan> of the other</text>
+          </g>
+        {/each}
       </svg>
       {#each WORDS as [word], i}
         {@const moved = i === 7 && step === WHY}
@@ -525,6 +588,12 @@
         {@const [x, y] = nearAt(i + 1)}
         <span class="word read near" class:on={step === WHY} style:transform="translate({x}px, {y}px) translate(-50%, -50%)" aria-hidden="true">{word}</span>
       {/each}
+      <div class="tests" class:gone={step !== FACES || beat < 3} inert={step !== FACES} style:left="{listX}px" style:top="{small ? blockY[1] + ROWS * q + 14 : 0}px" style:height="{small ? LIST - 14 : blockY[1] + ROWS * q}px" style:grid-template-rows={small ? undefined : `${LH}px repeat(6, minmax(0, 1fr))`} role="group" aria-label="The six tests">
+        {#if !small}<span class="note">All six tests</span>{/if}
+        {#each TESTS as t, i}
+          <button aria-pressed={test === i} onclick={() => (test = i)}><span>{t.pool} <small>{phone ? t.b.split(' ')[1] : t.b}</small></span><span class="val">{t.before} to {t.after}</span></button>
+        {/each}
+      </div>
       {#if step === WHERE}
         <!-- svelte-ignore a11y_no_static_element_interactions -->
         <div class="hit" style:left="{FX}px" style:top="{HEAD}px" style:width="{P}px" style:height="{P - HEAD}px" onpointermove={(e) => { if (e.pointerType === 'mouse' && P >= 250) point(e); }} onpointerleave={() => (pick = -1)}></div>
@@ -532,30 +601,54 @@
     {/if}
   </div>
 
-  <button class="go" onclick={next}>{STEPS[step].next}</button>
   <div class="src">
     {#each NOTES as note, k}{@const on = k === Math.max(0, step - WHY)}<p class:on aria-hidden={!on}>{note}</p>{/each}
   </div>
   </div>
+  <button class="go" onclick={next}>{STEPS[step].next}</button>
+  <nav aria-label="Steps" bind:this={nav}>
+    {#each [...STEPS, null] as s, i}
+      {@const on = i === step + 1}
+      {#if i}<span class="way" class:end={!s} class:shown={s || on} class:past={i <= step} class:lead={on && played}></span>{/if}
+      <button class="stop" class:end={!s} class:next={on} class:been={i <= reach} aria-current={step === i ? 'step' : undefined} inert={!s && !on} onclick={() => (on ? next() : go(i))} style:width={nameW[0] ? `${(on && nextW[i]) || nameW[i]}px` : undefined}>
+        <span class="name" class:hid={on} aria-hidden={on} bind:offsetWidth={nameW[i]}>{s?.name ?? ''}</span>
+        {#if i}<span class="act" class:hid={!on} aria-hidden={!on} bind:offsetWidth={nextW[i]}>{STEPS[i - 1].next}</span>{/if}
+      </button>
+    {/each}
+  </nav>
 </section>
 
 <style>
-  /* the steps stand outside, like the tabs of the card; inside, one title, one line, one button, then the picture */
-  nav { position: relative; display: flex; gap: 2px 18px; margin: 0 0 8px -2px; }
-  nav button { border: 0; background: none; padding: 6px 2px 8px; font-size: 16px; line-height: 1.3; color: var(--muted); transition: color 0.3s; }
-  nav button.been, nav button:hover { color: var(--ink-2); } nav button[aria-current] { color: var(--ink); }
-  nav:not(.live) button[aria-current] { text-decoration: underline; text-underline-offset: 6px; }
-  .line { position: absolute; left: 0; bottom: 4px; width: 100px; height: 1.5px; background: var(--ink); transform-origin: 0 50%; transition: transform 0.45s cubic-bezier(0.4, 0, 0.1, 1); }
-  .card { display: grid; grid-template: 'title go' auto 'line go' auto 'stage stage' auto 'src src' auto / minmax(0, 1fr) auto; column-gap: 32px;
+  /* the steps stand outside, under the card: stops on one line, dark as far as the reader has come. The next stop is the button */
+  nav { display: flex; align-items: center; margin: 12px 0 0; padding: 0 36px; }
+  .tz:focus { outline: none; } /* it takes the focus of a click on the picture, so that the arrow keys go on from there */
+  .stop { position: relative; flex: none; height: 40px; border-radius: 999px; padding: 0; border: 0; background: none; font-size: 16.5px; line-height: 1; color: var(--muted); white-space: nowrap; transition: width 0.5s cubic-bezier(0.4, 0, 0.1, 1), color 0.3s; }
+  .stop.been, .stop:hover { color: var(--ink-2); } .stop[aria-current] { color: var(--ink); font-weight: 500; }
+  .name, .act { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); transition: opacity 0.3s 0.12s, background-color 0.2s, color 0.2s; }
+  .stop:not([style]) .name { position: static; transform: none; } /* until measured */
+  .name { padding: 0 10px; } .stop:first-child .name { padding-left: 0; } .stop.end .name { padding: 0; }
+  .act { padding: 11px 18px 12px; border: 1px solid var(--ink); border-radius: 999px; background: var(--surface); color: var(--ink); }
+  .stop.end .act { left: auto; right: 0; transform: translateY(-50%); }
+  .hid { opacity: 0; pointer-events: none; transition: opacity 0.12s; }
+  .way { position: relative; flex: 1 1 0; height: 1px; background: #cad5df; transition: flex-grow 0.5s cubic-bezier(0.4, 0, 0.1, 1); }
+  .way.end { flex-grow: 0; } .way.end.shown { flex-grow: 1; }
+  .way::before { content: ''; position: absolute; inset: 0; background: var(--ink-2); transform: scaleX(0); transform-origin: 0 50%; transition: transform 0.5s cubic-bezier(0.4, 0, 0.1, 1); } .way.past::before { transform: none; }
+  /* once a step has played, a dot runs to the next stop a few times: your turn */
+  .way::after { content: ''; position: absolute; left: 0; top: -2.5px; width: 6px; height: 6px; border-radius: 50%; background: var(--ink); opacity: 0; }
+  .way.lead::after { animation: tz-lead 2.4s 0.9s 5 cubic-bezier(0.4, 0, 0.2, 1); }
+  @keyframes tz-lead { 0% { left: 0; opacity: 0; } 12% { opacity: 1; } 50% { left: calc(100% - 6px); opacity: 1; } 60%, 100% { left: calc(100% - 6px); opacity: 0; } }
+  @media (hover: hover) { .stop.next:hover .act, .card:has(.stage.tap:hover) ~ nav .next .act, .go:hover, .card:has(.stage.tap:hover) ~ .go { background: var(--ink); color: #ffffff; } }
+  .card { display: grid; grid-template: 'title' auto 'line' auto 'stage' auto 'src' auto / minmax(0, 1fr);
     padding: 24px 36px 18px; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; }
-  .titles { grid-area: title; display: grid; } .lines { grid-area: line; display: grid; } .stage { grid-area: stage; } .go { grid-area: go; } .src { grid-area: src; }
+  .titles { grid-area: title; display: grid; } .lines { grid-area: line; display: grid; } .stage { grid-area: stage; } .src { grid-area: src; }
   .titles h3 { grid-area: 1 / 1; font-family: var(--display); font-weight: 400; font-size: 34px; line-height: 1.12; letter-spacing: -0.018em; margin: 0; }
   .lines p { grid-area: 1 / 1; margin: 6px 0 0; font-size: 18px; line-height: 1.45; color: var(--ink-2); font-variant-numeric: lining-nums; text-wrap: wrap; }
   .titles h3, .lines p { opacity: 0; transition: opacity 0.14s; } .titles .on { opacity: 1; transition: opacity 0.35s 0.08s; } .lines .on { opacity: 1; transition: opacity 0.4s 0.2s; }
-  .go { align-self: center; min-width: 188px; border: 1px solid var(--ink); background: var(--ink); color: #ffffff; border-radius: 999px; padding: 11px 20px; min-height: 44px; font-size: 15.5px; line-height: 1.2; }
+  .go { display: none; }
   .src { display: grid; margin-top: 14px; font-size: 14px; line-height: 1.45; color: var(--muted); }
   .src p { grid-area: 1 / 1; margin: 0; opacity: 0; transition: opacity 0.35s; } .src p.on { opacity: 1; }
 
+  .tap { cursor: pointer; }
   .stage { position: relative; height: clamp(250px, 100svh - 478px, 334px); margin-top: 20px; }
   .stage > canvas, .stage > svg { position: absolute; left: 0; top: 0; max-width: none; overflow: visible; pointer-events: none; }
   .photo, .model { position: absolute; left: 0; top: 0; aspect-ratio: 1; border-radius: 14px; overflow: hidden; transition: opacity 0.4s; }
@@ -569,7 +662,7 @@
   .model b { position: absolute; left: 16px; top: 13px; font-weight: 400; font-size: 25px; line-height: 1; letter-spacing: -0.01em; }
   .model i { position: absolute; right: 16px; top: 19px; font-style: normal; font-size: 14px; line-height: 1.1; color: #b9cbdb; font-variant-numeric: lining-nums; transition: opacity 0.35s; }
   .model .now { transition: none; color: #ffffff; }
-  .hit { position: absolute; cursor: crosshair; }
+  .hit { position: absolute; }
   .ring { fill: none; stroke: #ffffff; stroke-width: 1.4; } .ring.next { animation: tz-ring 0.5s 1s backwards ease-out; } @keyframes tz-ring { from { opacity: 0; r: 16px; } }
   .sheets { position: absolute; inset: 0; transition: opacity 0.4s; }
   .sheets path { transition: fill 0.5s; fill: rgba(150, 181, 209, 0.1); stroke: rgba(185, 207, 226, 0.5); stroke-width: 0.8; } .sheets .last { fill: rgba(170, 200, 226, 0.16); stroke: rgba(218, 232, 241, 0.85); }
@@ -590,32 +683,41 @@
   .wd { font-size: 27px; letter-spacing: -0.01em; fill: var(--faint); transition: fill 0.3s; } .pc { font-family: var(--mono); font-size: 13px; fill: var(--muted); }
   .is { font-family: var(--serif); font-size: 15px; }
   .ans.on .wd { fill: var(--blue); } .ans.on.bad .wd { fill: var(--rose-ink); }
+  .old { fill: #f7dfdd; transition: opacity 0.35s; } .was { fill: var(--muted); transition: opacity 0.4s 0.5s; }
+  .track { fill: var(--line-soft); } .bar { fill: var(--rose); transform: scaleX(0); transform-origin: 50px 0; } .bar.aft { fill: var(--blue); } .hard.on .bar { transform: none; transition: transform 0.7s 0.15s cubic-bezier(0.4, 0, 0.1, 1); } .hard.on .bar.aft { transition-delay: 0.55s; }
   /* the shortcut, in words: the same pills as in Fig. 5 */
   .word { position: absolute; left: 0; top: 0; padding: 4px 10px 5px; border-radius: 999px; background: #fbe9e8; color: var(--rose-ink); font-size: 15.5px; line-height: 1; white-space: nowrap; pointer-events: none;
     opacity: 0; transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s; }
   .word.on { opacity: 1; transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.45s calc(var(--i, 0) * 0.09s); }
   .word.near.on { transition: opacity 0.4s 0.4s; }
   .note { font-size: 14.5px; fill: var(--muted); font-variant-numeric: lining-nums; }
-  .val { font-family: var(--mono); font-size: 14px; fill: var(--rose-ink); } .now { fill: var(--muted); transition: opacity 0.5s; } .aft { fill: var(--blue); }
-  .even { stroke: var(--faint); stroke-width: 1; }
-  .lab { font-size: 16px; fill: var(--ink-2); } .bb { font-family: var(--mono); font-size: 10.5px; fill: var(--muted); }
+  /* the photos found: how many of each gender, then the six tests to choose from */
+  .mix { font-size: 17px; fill: var(--ink-2); font-variant-numeric: lining-nums; } .mix text, .mix tspan { transition: opacity 0.4s; } .when { font-size: 27px; letter-spacing: -0.015em; fill: var(--rose-ink); } .late { transition-delay: 0.55s; }
+  .n { font-size: 25px; letter-spacing: -0.01em; fill: var(--rose-ink); } .aft .when, .aft .n { fill: var(--blue); } .mix .n.rest { fill: var(--ink-2); }
+  .tests { position: absolute; right: 0; display: grid; grid-auto-rows: minmax(0, 1fr); transition: opacity 0.4s; } .tests.gone { pointer-events: none; }
+  .tests .note { color: var(--muted); padding: 0 0 8px 12px; align-self: end; line-height: 1.2; }
+  .tests button { display: flex; justify-content: space-between; align-items: center; gap: 10px; border: 0; background: none; border-radius: 9px; padding: 0 12px; font-size: 16px; line-height: 1.1; text-align: left; color: var(--ink-2); transition: background-color 0.2s; }
+  .tests button:hover { background: var(--line-soft); } .tests button[aria-pressed='true'] { background: var(--line-soft); color: var(--ink); }
+  .tests small { font-family: var(--mono); font-size: 10.5px; color: var(--muted); margin-left: 3px; white-space: nowrap; } .val { font-family: var(--mono); font-size: 13px; white-space: nowrap; color: var(--muted); } [aria-pressed='true'] .val { color: var(--ink); }
 
   @media (max-width: 1120px) {
-    .card { grid-template: 'title go' auto 'line line' auto 'stage stage' auto 'src src' auto / minmax(0, 1fr) auto; padding: 22px 28px 18px; }
+    .card { padding: 22px 28px 18px; } nav { padding: 0 28px; }
   }
-  @media (max-width: 990px) { .stage { height: 346px; transition: height 0.5s; } .photo { width: 35%; } .lines.none { display: none; } }
-  @media (min-width: 1121px) { .alone { transform: translateY(15px); } } /* centred on the button when there is no line under it */
+  @media (max-width: 990px) { .tests { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 8px; } .stage { height: 346px; transition: height 0.5s; } .photo { width: 35%; } .early .lines p:not(.on) { display: none; } }
   @media (max-width: 640px) {
-    nav { gap: 0; justify-content: space-between; margin-bottom: 6px; } nav button { font-size: 15px; }
-    .card { grid-template: 'title' auto 'stage' auto 'line' auto 'go' auto 'src' auto / minmax(0, 1fr); padding: 18px 18px 16px; }
-    .titles h3 { font-size: 26px; } .lines p { font-size: 16.5px; }
-    .go { justify-self: start; margin-top: 14px; min-width: 0; }
+    nav { margin-top: 6px; padding: 0 2px; } .stop { font-size: 15px; } .name { padding: 0 5px; } .stop .name.hid { opacity: 1; } .act, .stop.end, .way.end { display: none; } .way { background: none; } .way::before, .way::after { display: none; }
+    .go { display: block; margin: 14px auto 0; min-height: 44px; padding: 10px 24px 11px; border: 1px solid var(--ink); border-radius: 999px; background: var(--surface); color: var(--ink); font-size: 16.5px; line-height: 1.2; }
+    .card { grid-template: 'title' auto 'stage' auto 'line' auto 'src' auto / minmax(0, 1fr); padding: 18px 18px 16px; }
+    .card.early { grid-template: 'title' auto 'line' auto 'stage' auto 'src' auto / minmax(0, 1fr); } /* the question before its answer */
+    .titles h3 { font-size: 23.5px; } .early .titles h3:not(.on) { display: none; } .lines p { font-size: 16.5px; }
     .stage { height: 250px; margin-top: 14px; } .photo { width: 44%; }
     .photo, .model { border-radius: 10px; }
     .model b { left: 8px; top: 8px; font-size: 16px; } .model i { right: 8px; top: 11px; font-size: 11px; }
     .tag { font-size: 12px; }
     .word { font-size: 13px; padding: 3px 6px 4px; } .word.read { font-size: 12px; padding: 2px 7px 3px; }
-    .wd { font-size: 20px; } .pc { font-size: 12px; } .note { font-size: 12.5px; } .lab { font-size: 13px; }
+    .wd { font-size: 20px; } .pc { font-size: 12px; } .is { font-size: 13px; } .note { font-size: 12.5px; } .mix { font-size: 13.5px; } .n { font-size: 18px; } .when { font-size: 19px; }
+    .tests { gap: 4px; } .tests button { flex-direction: column; justify-content: center; align-items: flex-start; gap: 3px; padding: 0 5px; font-size: 12.5px; white-space: nowrap; } .tests small { margin-left: 0; font-size: 9.5px; } .val { font-size: 11px; }
   }
-  @media (prefers-reduced-motion: reduce) { .flow, .flow.on { display: none; } .word, .word.on, .line, .push.on, .head.on { transition: none; } .ring.next { animation: none; } }
+  @media (max-width: 350px) { .stop { font-size: 13.5px; } .name { padding: 0 3px; } }
+  @media (prefers-reduced-motion: reduce) { .flow, .flow.on { display: none; } .word, .word.on, .stop, .way, .way::before, .hard.on .bar, .push.on, .head.on { transition: none; } .ring.next, .way.lead::after { animation: none; } }
 </style>

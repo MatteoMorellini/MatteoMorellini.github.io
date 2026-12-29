@@ -149,17 +149,20 @@ file records the decisions and preferences behind it, so new work stays consiste
   from the homepage to this page (`Base.astro` lets nothing travel to a title that is off the screen).
   It isn't a numbered figure. One sparrow and one word ("lake") go through the paper's title: Land, Water, What, Where, Why, Fix,
   then Faces. Clicks only (the one autoplay is Fig. 0's), and no "Skip to the report": the report is right below. It replaced the
-  numbered What/Where/Why/Fix list of the introduction: don't bring the list back. The step names stand outside the card and go to
-  any step; the button names what it does next. Inside, one title, at most one line under it, one button, then the picture as wide
-  as the card: title, paragraph and button at three heights had no hierarchy. Land and Water have no line, because the picture
-  tells them alone; don't explain in words what it shows.
+  numbered What/Where/Why/Fix list of the introduction: don't bring the list back. The step names are stops on one line under the
+  card, as wide as its content, dark as far as the reader has come; any of them can be clicked. The next stop is the button: it
+  opens into an outlined pill that says what will happen there ("Put it on water"), and once the step has played a dot runs to it
+  a few times. A click on the picture moves on too, and lights the pill. This replaced tabs above the card and a black button in
+  its corner, which said nothing of a path. On a phone the names have no line, and the pill stands above them, always in the same
+  place. Inside the card, one title, at most one line under it, then the picture as wide as the card. On Land and Water the line
+  is only CLIP's question ("a landbird or a waterbird?"), above the picture on a phone too; don't explain in words what it shows.
   Every step plays cause first, effect after (`BEATS`): on Water the photo, its tiles, the layers they go through, then the answer
   and the title that says it; in What the colour goes before the words come; in Why the part opens, then it reads, then it pushes;
-  in Fix the model closes with its last layers edited, the photo goes through again, then the answer moves; in Faces the dots land
-  as the skew was, then the edit evens them out. All at once, the ending gave itself away. What waits for a click, so the reader has time to look. The photo changes tile by tile, as CLIP
+  in Fix the model closes with its last layers edited, the photo goes through again, then the answer moves; in Faces a hundred
+  photos land as the search found them, a copy slides down, then the edit changes some of them. All at once, the ending gave itself away. What waits for a click, so the reader has time to look. The photo changes tile by tile, as CLIP
   reads it, and the bird never moves (a straight wipe looked like a slide). The stream of tiles keeps one speed on every step
   (speeding it up to suit the timing looked like a fault) and thins out after 7 s, for reading.
-  Step names seen stay dark and the line under them glides; the arrow keys work from anywhere in the teaser. A ring in Where
+  The arrow keys work from anywhere in the teaser. A ring in Where
   marks the dot that opens next, and with a mouse any dot of Where says its layer, head and rank in the model's corner label: a
   detail for colleagues, not mentioned (a white box beside the dot was rejected).
   What: the photo loses its colour except the tiles that count most in the answer, those above half of the strongest one (`swayBefore`, read tile by tile from the paper's
@@ -172,11 +175,18 @@ file records the decisions and preferences behind it, so new work stays consiste
   bird's share goes from 0.4% to 21% and holds the strongest point, but most of the total stays in the sky. So no percentages there,
   and keep the note. Tried and dropped, as too precise or hiding the bird: the few strongest tiles, outlines of the old ones, a ring
   on the head, only the water in grey.
+  The answer before the edit stays behind the new one, as a pale ribbon and "was 45%", and the result over all tests (53% to 67%) is
+  two bars under the answers, not a sentence. Say "the parts that carry the shortcut", never "these parts": after "one part in
+  twenty" it sounded as if only those were edited.
   Fix doesn't show or count the edited parts, at the owner's request: how many they are is a weakness of the method. The report
   says "hundreds to thousands of components"; keep that sentence, and never suggest in the teaser that they are few.
-  Faces turns the skew score (KL@500), which no newcomer can read, into its equivalent for a collection half women, half men: of 100
-  photos found, how many show the same gender (0.394 is 91). A hundred dots per test, a line at the even split, the excess in rose.
-  It is a conversion of the paper's averages, not a count, and the note says so; the scores themselves are in the report.
+  Faces turns the skew score (KL@500), which no newcomer can read, into people: of 100 photos found, how many show one gender and how
+  many the other, in a collection half women, half men (0.394 is 91 and 9). Two blocks of small portraits, for one test at
+  a time, under two large names, Before in rose and After WεFix+ in blue, with each count over its own end of the block; the list beside them holds all six and changes the test. It opens on CelebA with OpenAI's B/16, the example the
+  paper gives. It is a conversion of the paper's averages, not a count, and the note says so; the scores themselves are in the report.
+  The paper doesn't say which gender is found more, so never write "men" or "women" there, and never colour the two rose and blue,
+  which would read as women and men: they are a dark and a pale slate. It replaced six rows of dots with a line at the even split,
+  which looked like a border between two halves.
   CLIP is an object, a stack of 24 sheets on the page's one dark surface (the slate of the mountain in shadow), and "Look inside
   CLIP" turns the last four to face the reader as the dots: shown from the start and labelled "its last four layers", the dots
   weren't clear, and a grey tile with the word CLIP read as a wireframe. No thin arrows between the parts: tiles of the photo
