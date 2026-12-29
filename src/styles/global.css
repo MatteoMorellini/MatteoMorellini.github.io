@@ -228,13 +228,5 @@ html.vt-arrived .in { animation: none; }
 }
 .prose code { font-family: var(--mono); font-size: 0.8em; background: var(--wash); padding: 0.1em 0.35em; border-radius: 4px; }
 
-/* reading progress, only where scroll-driven animations exist */
-.prog { display: none; }
-@supports (animation-timeline: scroll()) {
-  .prog {
-    display: block; position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 30;
-    background: var(--rose); transform-origin: 0 50%;
-    animation: grow linear both; animation-timeline: scroll(root);
-  }
-}
-@keyframes grow { from { transform: scaleX(0); } }
+/* reading progress; a script sets its length (Article.astro), since a scroll-driven animation left it full in Safari */
+.prog { position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 30; background: var(--rose); transform: scaleX(0); transform-origin: 0 50%; }

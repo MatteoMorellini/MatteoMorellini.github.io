@@ -93,6 +93,17 @@ const { fm, back } = Astro.props;
   )}
 </Base>
 
+<script>
+  const bar = document.querySelector<HTMLElement>('.prog')!;
+  const read = () => {
+    const room = document.documentElement.scrollHeight - innerHeight;
+    bar.style.transform = `scaleX(${room > 0 ? Math.max(0, Math.min(1, scrollY / room)) : 0})`;
+  };
+  addEventListener('scroll', read, { passive: true });
+  addEventListener('resize', read);
+  read();
+</script>
+
 <style>
   .head { padding-top: 72px; padding-bottom: 40px; }
   .kicker { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.6em; margin: 0 0 20px; color: var(--ink-2); }

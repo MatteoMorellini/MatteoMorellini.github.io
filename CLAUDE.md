@@ -240,6 +240,8 @@ file records the decisions and preferences behind it, so new work stays consiste
   below are in mono, so the chart stays the largest thing. Phone layouts use container queries, so that the
   page is right before the figures load.
 - `ResultsExplorer.svelte` is unused, kept from an earlier version of Fig. 4.
+- The reading-progress line at the top of a write-up is sized by a script (`Article.astro`): as a scroll-driven CSS animation it stood
+  full at the top of the page in Safari.
 - No strip of three big numbers at the top of a write-up: it repeated the text and read as the usual AI-made look. The main
   result is a sentence in the introduction, and the other numbers sit where they are explained. A comparison is drawn in the
   margin (`MarginBars.astro`) only where seeing it teaches something the next figure doesn't show. `Stats.astro`, the old
