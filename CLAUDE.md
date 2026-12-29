@@ -158,8 +158,8 @@ file records the decisions and preferences behind it, so new work stays consiste
   is only CLIP's question ("a landbird or a waterbird?"), above the picture on a phone too; don't explain in words what it shows.
   Every step plays cause first, effect after (`BEATS`): on Water the photo, its tiles, the layers they go through, then the answer
   and the title that says it; in What the colour goes before the words come; in Why the part opens, then it reads, then it pushes;
-  in Fix the model closes with its last layers edited, the photo goes through again, then the answer moves; in Faces a hundred
-  photos land as the search found them, a copy slides down, then the edit changes some of them. All at once, the ending gave itself away. What waits for a click, so the reader has time to look. The photo changes tile by tile, as CLIP
+  in Fix the model closes with its last layers edited, the photo goes through again, then the answer moves; in Faces the
+  search is typed before its photos come. All at once, the ending gave itself away. What waits for a click, so the reader has time to look. The photo changes tile by tile, as CLIP
   reads it, and the bird never moves (a straight wipe looked like a slide). The stream of tiles keeps one speed on every step
   (speeding it up to suit the timing looked like a fault) and thins out after 7 s, for reading.
   The arrow keys work from anywhere in the teaser. A ring in Where
@@ -180,13 +180,18 @@ file records the decisions and preferences behind it, so new work stays consiste
   twenty" it sounded as if only those were edited.
   Fix doesn't show or count the edited parts, at the owner's request: how many they are is a weakness of the method. The report
   says "hundreds to thousands of components"; keep that sentence, and never suggest in the teaser that they are few.
-  Faces turns the skew score (KL@500), which no newcomer can read, into people: of 100 photos found, how many show one gender and how
-  many the other, in a collection half women, half men (0.394 is 91 and 9). Two blocks of small portraits, for one test at
-  a time, under two large names, Before in rose and After WεFix+ in blue, with each count over its own end of the block; the list beside them holds all six and changes the test. It opens on CelebA with OpenAI's B/16, the example the
-  paper gives. It is a conversion of the paper's averages, not a count, and the note says so; the scores themselves are in the report.
-  The paper doesn't say which gender is found more, so never write "men" or "women" there, and never colour the two rose and blue,
-  which would read as women and men: they are a dark and a pale slate. It replaced six rows of dots with a line at the even split,
-  which looked like a border between two halves.
+  Faces opens on a search, "a photo of a criminal": it says why this matters before any number, since nothing in it says man or woman.
+  It reads like the other steps, left to right: the search and the six tests it was run in, then the photos it finds. The search is
+  typed, a hundred photos come out of it, a copy slides down, then the edit changes some. That query and the three named under it are
+  among the 25 in SEM's public code, whose protocol the paper follows. The counts are averages over all 25, so never write that
+  "criminal" itself gives 91, and keep "like this one" in the line; per-query counts would need the paper's own run.
+  The skew score (KL@500, natural logarithm, as in SEM's code), which no newcomer can read, is turned into people: of 100 photos found,
+  how many show one gender and how many the other, in a collection half women, half men (0.394 is 91 and 9). Two blocks of small
+  portraits under two large names, Before in rose and After WεFix+ in blue, with each count over its own end of the block; a list holds
+  all six tests and changes the one shown. It opens on CelebA with OpenAI's B/16, the example the paper gives. It is a conversion, not a
+  count, and the note says so; the scores themselves are in the report. The paper doesn't say which gender is found more, so never write
+  "men" or "women" for the counts, and never colour the two rose and blue, which would read as women and men: they are a dark and a pale
+  slate. It replaced six rows of dots with a line at the even split, which looked like a border between two halves.
   CLIP is an object, a stack of 24 sheets on the page's one dark surface (the slate of the mountain in shadow), and "Look inside
   CLIP" turns the last four to face the reader as the dots: shown from the start and labelled "its last four layers", the dots
   weren't clear, and a grey tile with the word CLIP read as a wireframe. No thin arrows between the parts: tiles of the photo

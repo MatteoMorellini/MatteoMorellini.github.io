@@ -14,12 +14,13 @@
   // among the eight words closest to what component 59 of layer 21, head 11 reads, and the class it writes toward.
   // 53% and 67%: mean worst-group accuracy over the 27 settings (Table 1). Faces: KL@500 of WεFix+ (Table 2), in natural logarithms: with
   // them it agrees with the table's other score, MaxSkew.
+  // The search in Faces and the three named under it are four of the 25 in SEM's code, whose protocol the paper follows (github.com/mardgui/sem).
   // The photos are what CLIP sees of each image: the central square. The model has 24 layers and reads a photo as 16 x 16
   // tiles; the ribbons are as thick as the probabilities.
   // Illustrative: how the tiles fly (until What, also which ones), and the shape of the layers. The card says so.
   import { onMount, untrack } from 'svelte';
   import { Tween } from 'svelte/motion';
-  import { cubicInOut } from 'svelte/easing';
+  import { cubicInOut, linear } from 'svelte/easing';
   import { N, LAKE, score, swayBefore } from '../../data/wefix_components.js';
   import { RETRIEVAL, RETRIEVAL_POOLS, RETRIEVAL_BACKBONES } from '../../data/wefix.js';
 
@@ -36,15 +37,15 @@
       text: 'Each dot is one of 4,096 small parts in CLIP’s last layers. The bigger the dot, the more it carries the shortcut.' },
     { name: 'Why', title: 'It reads the lake and says “waterbird”.', next: 'Edit the shortcut out',
       text: 'This part responds to words like lake, pond and swamp, not to the bird. Many small pushes like this add up.' },
-    { name: 'Fix', title: 'Now it reads the bird.', next: 'Beyond birds',
+    { name: 'Fix', title: 'Now it reads the bird.', next: 'See it with people',
       text: 'WεFix holds the parts that carry the shortcut at their average, without retraining.' },
-    { name: 'Faces', title: 'It isn’t only about birds.', next: 'Read the report',
-      text: 'Search faces with a stereotype and CLIP finds mostly one gender. After WεFix+, the mix was more even in all six tests.' },
+    { name: 'Faces', title: 'With people, the shortcut is gender.', next: 'Read the report',
+      text: 'Nothing in searches like this one says man or woman, yet CLIP finds mostly one gender. WεFix+ made the mix more even in all six tests.' },
   ];
   const NOTES = [
     'One real example from the Waterbirds benchmark, with CLIP ViT-L/14. We made the photo on land the same way. The flying tiles and the layers’ shape are illustrative.',
     'The same example, after the edit. Simplified: part of the evidence stays in the sky. 53% and 67%: averages over 27 tests, on the images each version finds hardest.',
-    'The paper’s skew score over 25 searches, drawn as the mix that gives it in a collection half women, half men. WεFix+ learns from unlabelled photos.',
+    'Averages over the 25 searches: the paper’s skew score, drawn as the mix that gives it in a collection half women, half men. WεFix+ learns from unlabelled photos.',
   ];
   const P_WATER = [0.003, 0.55, 0.55, 0.55, 0.55, 0.101, 0.101]; // probability of "waterbird" at each step
 
@@ -56,16 +57,20 @@
   // Why: the part opens and its words arrive, then what it reads, then where it pushes. Fix: the model closes, its last
   // layers edited, the photo goes through it again and the
   // colour moves from the background to the bird, then the answer (the old one stays behind it, pale), then the result over all tests.
-  // Faces: the old scene leaves, a hundred photos land as the search found them, a copy of them slides down, then the edit changes some.
+  // Faces: the old scene leaves, the search is typed, a hundred photos come out of it, a copy of them slides down, then the edit changes some.
   // Timers rather than CSS delays, which would outlive a quick click on another step
-  const BEATS = [[], [3200, 4200], [850], [], [750, 1250], [800, 1700, 2900], [420, 1700, 2500]];
+  const BEATS = [[], [3200, 4200], [850], [], [750, 1250], [800, 1700, 2900], [1500, 2900, 3700]];
   let beat = $state(0), flip = $state(false), played = $state(true), timers = [], since = 0; // played: the step has nothing more to show
   const held = $derived(flip ? 2 - beat : 0);
   let reach = $state(0); // the furthest step seen: its name stays dark
   const pos = new Tween(P_WATER[0], { duration: 900, easing: cubicInOut });
 
+  const QUERY = 'a photo of a criminal';
+  const typed = new Tween(0, { easing: linear }); // letters of the search
+
   function go(i) {
     if (i === step || i < 0 || i >= STEPS.length) return;
+    if (i === FACES) { typed.set(0, { duration: 0 }); typed.set(QUERY.length, reduce ? { duration: 0 } : { delay: 450, duration: 850 }); }
     prev = step;
     step = i;
     reach = Math.max(reach, i);
@@ -103,8 +108,9 @@
   const GAP = $derived(small ? w - 2 * P : Math.round(w * 0.12));
   const FX = $derived(P + GAP); // the model's left edge
   const AX = $derived(small ? 0 : FX + P + Math.round(w * 0.12)); // the answers
-  const H = $derived(small ? P + (step < WHAT ? 116 : phone ? 186 : 178) : P + 24); // the words come with What: no blank kept for them
+  const H = $derived(small ? P + (step < WHAT ? 116 : phone ? 186 : 178) + (step === FACES ? ASK : 0) : P + 24); // the words come with What: no blank kept for them
   const mid = $derived(FX + P / 2);
+  const ASK = $derived(phone ? 72 : 82); // Faces: the search and the line under it
   const HEAD = $derived(phone ? 26 : 42); // the model's name
   const MY = $derived(HEAD + (P - HEAD) / 2 - (phone ? 2 : 6)); // the middle of what is under it
   const R = $derived(phone ? 17 : 32); // the opened part
@@ -171,10 +177,11 @@
   // two blocks compare like two bars. Neither gender is rose or blue, which would read as women and men: the paper’s score doesn't say which it is
   let test = $state(2);
   const ROWS = $derived(phone ? 5 : 4), COLS = $derived(100 / ROWS), LH = $derived(phone ? 24 : 32), LIST = $derived(small ? (phone ? 92 : 98) : 0);
-  const q = $derived(Math.min((small ? w : w - 330) / COLS, (H - LIST - 2 * LH - 14) / (2 * ROWS)));
-  const slack = $derived(Math.max(14, Math.min(40, H - LIST - 2 * LH - 2 * ROWS * q)));
-  const blockY = $derived([LH, 2 * LH + ROWS * q + slack]);
-  const listX = $derived(small ? 0 : COLS * q + 52);
+  const askH = $derived(small ? ASK : 0); // on a small screen the search stands above its photos
+  const q = $derived(Math.min((small ? w : w - 350) / COLS, (H - askH - LIST - 2 * LH - 14) / (2 * ROWS)));
+  const slack = $derived(Math.max(14, Math.min(40, H - askH - LIST - 2 * LH - 2 * ROWS * q)));
+  const blockY = $derived([askH + LH, askH + 2 * LH + ROWS * q + slack]), blockX = $derived(w - COLS * q);
+  const from0 = $derived(small ? [w / 2, 21] : [blockX - 70, 21]); // where the photos come from: the search
   const TOP = [58, 80, 104], REST = [225, 234, 242];
   let crowdCv = $state(), crowd = null, drop = 0, crowdFrame = 0, crowdKey = ''; // of each photo: how much of it shows, and whether it is of the other gender
   function people() {
@@ -187,7 +194,8 @@
       if (show < 0.01) continue;
       const y0 = i < 100 ? blockY[0] : blockY[0] + (blockY[1] - blockY[0]) * drop, a = q * 0.9;
       c.save();
-      c.translate((Math.floor(j / ROWS) + 0.5) * q, y0 + ((j % ROWS) + 0.5) * q);
+      const x = blockX + (Math.floor(j / ROWS) + 0.5) * q, y = y0 + ((j % ROWS) + 0.5) * q, k = i < 100 ? show : 1;
+      c.translate(from0[0] + (x - from0[0]) * k, from0[1] + (y - from0[1]) * k);
       c.scale(show * Math.max(0.02, Math.abs(Math.cos(Math.PI * other))), show);
       const it = other > 0.5;
       c.fillStyle = `rgb(${it ? REST : TOP})`;
@@ -199,7 +207,7 @@
     }
   }
   function gather(s, b, t) {
-    const on = s === FACES, to = new Float32Array(400), key = w + ' ' + q;
+    const on = s === FACES, to = new Float32Array(400), key = w + ' ' + q + ' ' + askH;
     for (let j = 0; j < 100; j++) {
       to.set([+(on && b > 0), +(j >= t.before)], j * 2);
       to.set([+(on && b > 1), +(j >= (b > 2 ? t.after : t.before))], 200 + j * 2);
@@ -215,7 +223,7 @@
       if (d < 1) busy = true;
       for (let i = 0; i < 200; i++) {
         const col = Math.floor((i % 100) / ROWS) / COLS;
-        const u = Math.max(0, Math.min(1, (now - t0 - (first ? 420 + col * 420 : on ? (1 - col) * 520 : 0)) / (on ? 420 : 200))), e = cubicInOut(u);
+        const u = Math.max(0, Math.min(1, (now - t0 - (first ? col * 420 : on ? (1 - col) * 520 : 0)) / (on ? 420 : 200))), e = cubicInOut(u);
         if (u < 1) busy = true;
         for (const k of [i * 2, i * 2 + 1]) crowd[k] = from[k] + (to[k] - from[k]) * e;
       }
@@ -270,10 +278,6 @@
       if (s === WHY) { col = DIM; a = phone ? 0.2 : 0.42; }
       if (s === WHY && i === LAKE) { out.set([mid, CY, R, ...ROSE, 1], i * 7); continue; }
       out.set([x, y, r, ...col, s === FACES ? 0 : a], i * 7);
-    }
-    if (s === FACES) { // a hundred of the dots become the photos
-      const t = TESTS[test];
-      for (let j = 0; j < 100; j++) out.set([(Math.floor(j / ROWS) + 0.5) * q, blockY[0] + ((j % ROWS) + 0.5) * q, q * 0.2, ...(j < t.before ? TOP : REST), after ? 0 : 1], byScore[j] * 7);
     }
     return out;
   }
@@ -496,7 +500,7 @@
   <!-- the picture itself also moves on when clicked; the button and the keys are for everyone else -->
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions, a11y_no_static_element_interactions -->
   <div class="stage" bind:this={stage} bind:clientWidth={w} style:height={w ? `${H}px` : undefined} role={step === FACES ? 'group' : 'img'} class:tap={step < FACES} onclick={() => step < FACES && next()}
-    aria-label={step === FACES ? `Of 100 photos found, ${TESTS[test].before} showed the same gender before the edit and ${TESTS[test].after} after it.` : `The sparrow on ${step ? 'water' : 'land'}. CLIP says ${P_WATER[held ? LAND : step] > 0.5 ? 'waterbird' : 'landbird'}.`}>
+    aria-label={step === FACES ? `The search “${QUERY}”, one of 25. Of 100 photos found, ${TESTS[test].before} showed the same gender before the edit and ${TESTS[test].after} after it.` : `The sparrow on ${step ? 'water' : 'land'}. CLIP says ${P_WATER[held ? LAND : step] > 0.5 ? 'waterbird' : 'landbird'}.`}>
     <div class="photo" class:gone={step === FACES} style:width={w ? `${P}px` : undefined}>
       <img src="{BASE}wefix/teaser-land.jpg" alt="" bind:this={land} onload={loaded} />
       <img src="{BASE}wefix/teaser-water.jpg" alt="" class="unseen" bind:this={sea} onload={loaded} />
@@ -573,7 +577,7 @@
         {#each ['before', 'after'] as when, k}
           {@const n = TESTS[test][when]}
           <!-- each count stands over its own photos: the first at the left end, the other at the right -->
-          <g class="part mix" class:aft={k} class:late={k && beat === 2} class:off={step !== FACES || beat < k + 1} transform="translate(0 {blockY[k] - (phone ? 8 : 11)})">
+          <g class="part mix" class:aft={k} class:late={k && beat === 2} class:off={step !== FACES || beat < k + 1} transform="translate({blockX} {blockY[k] - (phone ? 8 : 11)})">
             <text><tspan class="when">{k ? (phone ? 'After' : 'After WεFix+') : 'Before'}</tspan><tspan class:off={k && beat < 3} dx={phone ? 10 : 18}><tspan class="n">{n}</tspan> of one gender</tspan></text>
             <text x={COLS * q} text-anchor="end" class:off={k && beat < 3}><tspan class="n rest">{100 - n}</tspan> of the other</text>
           </g>
@@ -588,8 +592,11 @@
         {@const [x, y] = nearAt(i + 1)}
         <span class="word read near" class:on={step === WHY} style:transform="translate({x}px, {y}px) translate(-50%, -50%)" aria-hidden="true">{word}</span>
       {/each}
-      <div class="tests" class:gone={step !== FACES || beat < 3} inert={step !== FACES} style:left="{listX}px" style:top="{small ? blockY[1] + ROWS * q + 14 : 0}px" style:height="{small ? LIST - 14 : blockY[1] + ROWS * q}px" style:grid-template-rows={small ? undefined : `${LH}px repeat(6, minmax(0, 1fr))`} role="group" aria-label="The six tests">
-        {#if !small}<span class="note">All six tests</span>{/if}
+      <div class="ask" class:gone={step !== FACES} style:width={small ? undefined : `${blockX - 56}px`}>
+        <p class="field"><svg width="17" height="17" viewBox="0 0 17 17" aria-hidden="true"><circle cx="7" cy="7" r="5.2" /><path d="M11 11l4.6 4.6" /></svg><span>{QUERY.slice(0, Math.round(typed.current))}</span>{#if typed.current < QUERY.length}<i></i>{/if}</p>
+        <p class="more" class:gone={step !== FACES || beat < 1}>and 24 more, such as thief, hacker or fraud</p>
+      </div>
+      <div class="tests" class:gone={step !== FACES || beat < 3} inert={step !== FACES} style:top="{small ? blockY[1] + ROWS * q + 14 : 82}px" style:width={small ? undefined : `${blockX - 56}px`} style:height="{small ? LIST - 14 : blockY[1] + ROWS * q - 82}px" role="group" aria-label="The six tests">
         {#each TESTS as t, i}
           <button aria-pressed={test === i} onclick={() => (test = i)}><span>{t.pool} <small>{phone ? t.b.split(' ')[1] : t.b}</small></span><span class="val">{t.before} to {t.after}</span></button>
         {/each}
@@ -694,8 +701,11 @@
   /* the photos found: how many of each gender, then the six tests to choose from */
   .mix { font-size: 17px; fill: var(--ink-2); font-variant-numeric: lining-nums; } .mix text, .mix tspan { transition: opacity 0.4s; } .when { font-size: 27px; letter-spacing: -0.015em; fill: var(--rose-ink); } .late { transition-delay: 0.55s; }
   .n { font-size: 25px; letter-spacing: -0.01em; fill: var(--rose-ink); } .aft .when, .aft .n { fill: var(--blue); } .mix .n.rest { fill: var(--ink-2); }
-  .tests { position: absolute; right: 0; display: grid; grid-auto-rows: minmax(0, 1fr); transition: opacity 0.4s; } .tests.gone { pointer-events: none; }
-  .tests .note { color: var(--muted); padding: 0 0 8px 12px; align-self: end; line-height: 1.2; }
+  .ask { position: absolute; left: 0; top: 0; width: 100%; transition: opacity 0.4s; } .ask p { margin: 0; }
+  .field { display: flex; align-items: center; height: 42px; padding: 0 16px 1px; border: 1px solid #cad5df; border-radius: 999px; font-size: 19px; line-height: 1; color: var(--ink); }
+  .field svg { flex: none; margin-right: 10px; fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-linecap: round; } .field i { width: 1.5px; height: 20px; margin-left: 2px; background: var(--ink); }
+  .ask .more { padding: 8px 0 0 12px; font-size: 14.5px; line-height: 1.2; color: var(--muted); transition: opacity 0.4s; }
+  .tests { position: absolute; left: 0; display: grid; grid-auto-rows: minmax(0, 1fr); transition: opacity 0.4s; } .tests.gone { pointer-events: none; }
   .tests button { display: flex; justify-content: space-between; align-items: center; gap: 10px; border: 0; background: none; border-radius: 9px; padding: 0 12px; font-size: 16px; line-height: 1.1; text-align: left; color: var(--ink-2); transition: background-color 0.2s; }
   .tests button:hover { background: var(--line-soft); } .tests button[aria-pressed='true'] { background: var(--line-soft); color: var(--ink); }
   .tests small { font-family: var(--mono); font-size: 10.5px; color: var(--muted); margin-left: 3px; white-space: nowrap; } .val { font-family: var(--mono); font-size: 13px; white-space: nowrap; color: var(--muted); } [aria-pressed='true'] .val { color: var(--ink); }
@@ -703,7 +713,7 @@
   @media (max-width: 1120px) {
     .card { padding: 22px 28px 18px; } nav { padding: 0 28px; }
   }
-  @media (max-width: 990px) { .tests { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 8px; } .stage { height: 346px; transition: height 0.5s; } .photo { width: 35%; } .early .lines p:not(.on) { display: none; } }
+  @media (max-width: 990px) { .tests { right: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 8px; } .stage { height: 346px; transition: height 0.5s; } .photo { width: 35%; } .early .lines p:not(.on) { display: none; } }
   @media (max-width: 640px) {
     nav { margin-top: 6px; padding: 0 2px; } .stop { font-size: 15px; } .name { padding: 0 5px; } .stop .name.hid { opacity: 1; } .act, .stop.end, .way.end { display: none; } .way { background: none; } .way::before, .way::after { display: none; }
     .go { display: block; margin: 14px auto 0; min-height: 44px; padding: 10px 24px 11px; border: 1px solid var(--ink); border-radius: 999px; background: var(--surface); color: var(--ink); font-size: 16.5px; line-height: 1.2; }
@@ -716,6 +726,7 @@
     .tag { font-size: 12px; }
     .word { font-size: 13px; padding: 3px 6px 4px; } .word.read { font-size: 12px; padding: 2px 7px 3px; }
     .wd { font-size: 20px; } .pc { font-size: 12px; } .is { font-size: 13px; } .note { font-size: 12.5px; } .mix { font-size: 13.5px; } .n { font-size: 18px; } .when { font-size: 19px; }
+    .field { height: 38px; font-size: 17px; } .ask .more { font-size: 13px; padding-top: 7px; }
     .tests { gap: 4px; } .tests button { flex-direction: column; justify-content: center; align-items: flex-start; gap: 3px; padding: 0 5px; font-size: 12.5px; white-space: nowrap; } .tests small { margin-left: 0; font-size: 9.5px; } .val { font-size: 11px; }
   }
   @media (max-width: 350px) { .stop { font-size: 13.5px; } .name { padding: 0 3px; } }
