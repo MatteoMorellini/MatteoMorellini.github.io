@@ -143,18 +143,21 @@ file records the decisions and preferences behind it, so new work stays consiste
   Zero ablation is an alternative to choose ("WεFix doesn’t do this"), never a mark on the scale: a tick "without the component"
   made this discarded technique look like a step of the method.
 - The WεFix page opens with a teaser (`WefixTeaser.svelte`), for readers who have never heard of CLIP. It has the first screen to
-  itself, under one plain sentence (`hook` in the frontmatter), and the paper's title starts the report below it (`#report`).
+  itself, under one plain sentence (`hook` in the frontmatter: "Finding a model’s shortcuts, and editing them out."; it says what
+  the paper does, where "An AI model can be right for the wrong reason." and "Don’t judge a bird by its background." were slogans), and the paper's title starts the report below it (`#report`).
   With the title first, either the teaser was cut by the screen or the title block had to be squeezed, and the squeeze showed. On a
   laptop nothing is cut at the bottom of that screen, neither the teaser nor the title. The price: the title no longer travels
   from the homepage to this page (`Base.astro` lets nothing travel to a title that is off the screen).
+  Scrolling stays the reader's own: a soft glide that carried them on to the paper's title was tried and removed.
   It isn't a numbered figure. One sparrow and one word ("lake") go through the paper's title: Land, Water, What, Where, Why, Fix,
   then Faces. Clicks only (the one autoplay is Fig. 0's), and no "Skip to the report": the report is right below. It replaced the
   numbered What/Where/Why/Fix list of the introduction: don't bring the list back. The step names are stops on one line under the
   card, as wide as its content, dark as far as the reader has come; any of them can be clicked. The next stop is the button: it
-  opens into an outlined pill that says what will happen there ("Put it on water"), and once the step has played a dot runs to it
-  a few times. A click on the picture moves on too, and lights the pill. This replaced tabs above the card and a black button in
-  its corner, which said nothing of a path. On a phone the names have no line, and the pill stands above them, always in the same
-  place. Inside the card, one title, at most one line under it, then the picture as wide as the card. On Land and Water the line
+  opens into an outlined pill that says what will happen there ("Put it on water") and ends in an arrow in a dark disc (without it
+  the pill read as a label, not a button; at the end the arrow points down, to the report). Once the step has played a dot runs to it
+  a few times and the arrow moves on. A click on the picture moves on too, and lights the pill. This replaced tabs above the card and a black button in
+  its corner, which said nothing of a path. On a phone the names stand over a line with a dot each, dark as far as the reader has
+  come, and the pill hangs from the next dot by a short line (names without a line, under a centred pill, didn't read as steps). Inside the card, one title, at most one line under it, then the picture as wide as the card. On Land and Water the line
   is only CLIP's question ("a landbird or a waterbird?"), above the picture on a phone too; don't explain in words what it shows.
   Every step plays cause first, effect after (`BEATS`): on Water the photo, its tiles, the layers they go through, then the answer
   and the title that says it; in What the colour goes before the words come; in Why the part opens, then it reads, then it pushes;

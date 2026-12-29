@@ -96,6 +96,8 @@
   // The steps are stops on one line, and the next stop is the button: it says what will happen there. Each stop is as wide as
   // what it shows, and the line between them takes the rest
   let nav = $state(), nameW = $state(Array(8).fill(0)), nextW = $state(Array(8).fill(0));
+  let navW = $state(0), goW = $state(0);
+  const hang = $derived((Math.min(step + 1, FACES) + 0.5) / 7);
   function next() {
     if (step < STEPS.length - 1) go(step + 1);
     else document.getElementById('report')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
@@ -612,17 +614,22 @@
     {#each NOTES as note, k}{@const on = k === Math.max(0, step - WHY)}<p class:on aria-hidden={!on}>{note}</p>{/each}
   </div>
   </div>
-  <button class="go" onclick={next}>{STEPS[step].next}</button>
-  <nav aria-label="Steps" bind:this={nav}>
+  <!-- the arrow is what makes the next stop a button; at the end it points down, to the report -->
+  {#snippet label(text, down)}{text}<span class="ar" class:low={down}><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9.5M8.8 4.2 12.6 8l-3.8 3.8" /></svg></span>{/snippet}
+  <nav aria-label="Steps" bind:this={nav} bind:clientWidth={navW} style:--p={step / 6}>
     {#each [...STEPS, null] as s, i}
       {@const on = i === step + 1}
       {#if i}<span class="way" class:end={!s} class:shown={s || on} class:past={i <= step} class:lead={on && played}></span>{/if}
-      <button class="stop" class:end={!s} class:next={on} class:been={i <= reach} aria-current={step === i ? 'step' : undefined} inert={!s && !on} onclick={() => (on ? next() : go(i))} style:width={nameW[0] ? `${(on && nextW[i]) || nameW[i]}px` : undefined}>
+      <button class="stop" class:end={!s} class:next={on} class:ready={on && played} class:from={step === i && played && i < FACES} class:been={i <= reach} aria-current={step === i ? 'step' : undefined} inert={!s && !on} onclick={() => (on ? next() : go(i))} style:width={nameW[0] ? `${(on && nextW[i]) || nameW[i]}px` : undefined}>
         <span class="name" class:hid={on} aria-hidden={on} bind:offsetWidth={nameW[i]}>{s?.name ?? ''}</span>
-        {#if i}<span class="act" class:hid={!on} aria-hidden={!on} bind:offsetWidth={nextW[i]}>{STEPS[i - 1].next}</span>{/if}
+        {#if i}<span class="act" class:hid={!on} aria-hidden={!on} bind:offsetWidth={nextW[i]}>{@render label(STEPS[i - 1].next, !s)}</span>{/if}
       </button>
     {/each}
   </nav>
+  <!-- on a phone the button hangs from the next stop, as near to it as the screen allows -->
+  <div class="hang" class:ready={played} style:--x="{hang * 100}%" style:--at="{Math.max(0, Math.min(navW - goW, hang * navW - goW / 2))}px">
+    <button class="go" onclick={next} bind:offsetWidth={goW}>{@render label(STEPS[step].next, step === FACES)}</button>
+  </div>
 </section>
 
 <style>
@@ -634,24 +641,31 @@
   .name, .act { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); transition: opacity 0.3s 0.12s, background-color 0.2s, color 0.2s; }
   .stop:not([style]) .name { position: static; transform: none; } /* until measured */
   .name { padding: 0 10px; } .stop:first-child .name { padding-left: 0; } .stop.end .name { padding: 0; }
-  .act { padding: 11px 18px 12px; border: 1px solid var(--ink); border-radius: 999px; background: var(--surface); color: var(--ink); }
-  .stop.end .act { left: auto; right: 0; transform: translateY(-50%); }
+  .act, .go { display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 5px 0 18px; border: 1px solid var(--ink); border-radius: 999px; background: var(--surface); color: var(--ink); }
+  .ar { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--ink); transition: background-color 0.2s; } .ar.low { rotate: 90deg; }
+  .ar svg { fill: none; stroke: #ffffff; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: stroke 0.2s; }
+  .stop.end .act, .stop:nth-last-child(3) .act { left: auto; right: 0; transform: translateY(-50%); } /* the last two: hidden and centred, they would widen the page */
   .hid { opacity: 0; pointer-events: none; transition: opacity 0.12s; }
   .way { position: relative; flex: 1 1 0; height: 1px; background: #cad5df; transition: flex-grow 0.5s cubic-bezier(0.4, 0, 0.1, 1); }
   .way.end { flex-grow: 0; } .way.end.shown { flex-grow: 1; }
   .way::before { content: ''; position: absolute; inset: 0; background: var(--ink-2); transform: scaleX(0); transform-origin: 0 50%; transition: transform 0.5s cubic-bezier(0.4, 0, 0.1, 1); } .way.past::before { transform: none; }
-  /* once a step has played, a dot runs to the next stop a few times: your turn */
+  /* once a step has played, a dot runs to the next stop a few times and its arrow moves on: your turn */
   .way::after { content: ''; position: absolute; left: 0; top: -2.5px; width: 6px; height: 6px; border-radius: 50%; background: var(--ink); opacity: 0; }
   .way.lead::after { animation: tz-lead 2.4s 0.9s 5 cubic-bezier(0.4, 0, 0.2, 1); }
   @keyframes tz-lead { 0% { left: 0; opacity: 0; } 12% { opacity: 1; } 50% { left: calc(100% - 6px); opacity: 1; } 60%, 100% { left: calc(100% - 6px); opacity: 0; } }
-  @media (hover: hover) { .stop.next:hover .act, .card:has(.stage.tap:hover) ~ nav .next .act, .go:hover, .card:has(.stage.tap:hover) ~ .go { background: var(--ink); color: #ffffff; } }
+  .ready .ar svg { animation: tz-on 2.4s 0.9s 5; }
+  @keyframes tz-on { 0%, 46%, 80%, 100% { transform: none; } 60% { transform: translateX(3.5px); } }
+  @media (hover: hover) {
+    .stop.next:hover .act, .card:has(.stage.tap:hover) ~ nav .next .act, .go:hover { background: var(--ink); color: #ffffff; }
+    .stop.next:hover .ar, .card:has(.stage.tap:hover) ~ nav .next .ar, .go:hover .ar { background: #ffffff; } .stop.next:hover .ar svg, .card:has(.stage.tap:hover) ~ nav .next .ar svg, .go:hover .ar svg { stroke: var(--ink); }
+  }
   .card { display: grid; grid-template: 'title' auto 'line' auto 'stage' auto 'src' auto / minmax(0, 1fr);
     padding: 24px 36px 18px; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; }
   .titles { grid-area: title; display: grid; } .lines { grid-area: line; display: grid; } .stage { grid-area: stage; } .src { grid-area: src; }
   .titles h3 { grid-area: 1 / 1; font-family: var(--display); font-weight: 400; font-size: 34px; line-height: 1.12; letter-spacing: -0.018em; margin: 0; }
   .lines p { grid-area: 1 / 1; margin: 6px 0 0; font-size: 18px; line-height: 1.45; color: var(--ink-2); font-variant-numeric: lining-nums; text-wrap: wrap; }
   .titles h3, .lines p { opacity: 0; transition: opacity 0.14s; } .titles .on { opacity: 1; transition: opacity 0.35s 0.08s; } .lines .on { opacity: 1; transition: opacity 0.4s 0.2s; }
-  .go { display: none; }
+  .hang { display: none; }
   .src { display: grid; margin-top: 14px; font-size: 14px; line-height: 1.45; color: var(--muted); }
   .src p { grid-area: 1 / 1; margin: 0; opacity: 0; transition: opacity 0.35s; } .src p.on { opacity: 1; }
 
@@ -692,6 +706,7 @@
   .ans.on .wd { fill: var(--blue); } .ans.on.bad .wd { fill: var(--rose-ink); }
   .old { fill: #f7dfdd; transition: opacity 0.35s; } .was { fill: var(--muted); transition: opacity 0.4s 0.5s; }
   .track { fill: var(--line-soft); } .bar { fill: var(--rose); transform: scaleX(0); transform-origin: 50px 0; } .bar.aft { fill: var(--blue); } .hard.on .bar { transform: none; transition: transform 0.7s 0.15s cubic-bezier(0.4, 0, 0.1, 1); } .hard.on .bar.aft { transition-delay: 0.55s; }
+  @keyframes tz-step { 0% { left: 50%; opacity: 0; } 12% { opacity: 1; } 50% { left: 150%; opacity: 1; } 60%, 100% { left: 150%; opacity: 0; } }
   /* the shortcut, in words: the same pills as in Fig. 5 */
   .word { position: absolute; left: 0; top: 0; padding: 4px 10px 5px; border-radius: 999px; background: #fbe9e8; color: var(--rose-ink); font-size: 15.5px; line-height: 1; white-space: nowrap; pointer-events: none;
     opacity: 0; transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s; }
@@ -715,8 +730,15 @@
   }
   @media (max-width: 990px) { .tests { right: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 8px; } .stage { height: 346px; transition: height 0.5s; } .photo { width: 35%; } .early .lines p:not(.on) { display: none; } }
   @media (max-width: 640px) {
-    nav { margin-top: 6px; padding: 0 2px; } .stop { font-size: 15px; } .name { padding: 0 5px; } .stop .name.hid { opacity: 1; } .act, .stop.end, .way.end { display: none; } .way { background: none; } .way::before, .way::after { display: none; }
-    .go { display: block; margin: 14px auto 0; min-height: 44px; padding: 10px 24px 11px; border: 1px solid var(--ink); border-radius: 999px; background: var(--surface); color: var(--ink); font-size: 16.5px; line-height: 1.2; }
+    /* seven stops on one line, a dot under each name; the button hangs from the next one */
+    nav { position: relative; margin-top: 14px; padding: 0; } .way, .act, .stop.end { display: none; }
+    nav::before, nav::after { content: ''; position: absolute; left: 7.143%; right: 7.143%; top: 36px; height: 1.5px; background: #cad5df; } nav::after { background: var(--ink-2); transform: scaleX(var(--p)); transform-origin: 0 50%; transition: transform 0.5s cubic-bezier(0.4, 0, 0.1, 1); }
+    .stop { flex: 1 1 0; width: auto !important; height: 46px; border-radius: 8px; font-size: 15px; } .name, .stop:not([style]) .name { position: absolute; top: 14px; padding: 0; transform: translate(-50%, -50%); } .stop .name.hid { opacity: 1; } .stop.next { color: var(--ink); }
+    .stop::after { content: ''; position: absolute; z-index: 1; left: 50%; top: 36.75px; width: 9px; height: 9px; box-sizing: border-box; border: 1.5px solid #b4c2cf; border-radius: 50%; background: var(--surface); transform: translate(-50%, -50%); transition: background-color 0.3s 0.2s, border-color 0.3s 0.2s; }
+    .stop.been::after { border-color: var(--ink-2); background: var(--ink-2); } .stop.next::after { border-color: var(--ink); background: var(--surface); } .stop[aria-current]::after { width: 12px; height: 12px; border-color: var(--ink); background: var(--ink); }
+    .stop.from::before { content: ''; position: absolute; z-index: 2; left: 50%; top: 33.75px; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: var(--ink); opacity: 0; animation: tz-step 2.4s 0.9s 5 cubic-bezier(0.4, 0, 0.2, 1); }
+    .hang { display: block; position: relative; padding-top: 12px; } .hang::before { content: ''; position: absolute; left: var(--x); top: -5px; width: 1.5px; height: 18px; margin-left: -0.75px; background: var(--ink); transition: left 0.5s cubic-bezier(0.4, 0, 0.1, 1); }
+    .go { height: 46px; padding: 0 7px 1px 20px; font-size: 17px; line-height: 1; white-space: nowrap; transform: translateX(var(--at)); transition: transform 0.5s cubic-bezier(0.4, 0, 0.1, 1); } .go .ar { width: 31px; height: 31px; }
     .card { grid-template: 'title' auto 'stage' auto 'line' auto 'src' auto / minmax(0, 1fr); padding: 18px 18px 16px; }
     .card.early { grid-template: 'title' auto 'line' auto 'stage' auto 'src' auto / minmax(0, 1fr); } /* the question before its answer */
     .titles h3 { font-size: 23.5px; } .early .titles h3:not(.on) { display: none; } .lines p { font-size: 16.5px; }
@@ -729,6 +751,6 @@
     .field { height: 38px; font-size: 17px; } .ask .more { font-size: 13px; padding-top: 7px; }
     .tests { gap: 4px; } .tests button { flex-direction: column; justify-content: center; align-items: flex-start; gap: 3px; padding: 0 5px; font-size: 12.5px; white-space: nowrap; } .tests small { margin-left: 0; font-size: 9.5px; } .val { font-size: 11px; }
   }
-  @media (max-width: 350px) { .stop { font-size: 13.5px; } .name { padding: 0 3px; } }
-  @media (prefers-reduced-motion: reduce) { .flow, .flow.on { display: none; } .word, .word.on, .stop, .way, .way::before, .hard.on .bar, .push.on, .head.on { transition: none; } .ring.next, .way.lead::after { animation: none; } }
+  @media (max-width: 350px) { .stop { font-size: 12.5px; } .model i { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .flow, .flow.on { display: none; } .word, .word.on, .stop, .way, .way::before, .go, .hang::before, .hard.on .bar, .push.on, .head.on { transition: none; } .ring.next, .way.lead::after, .stop.from::before, .ready .ar svg { animation: none; } }
 </style>
