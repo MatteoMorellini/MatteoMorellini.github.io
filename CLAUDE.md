@@ -156,26 +156,31 @@ file records the decisions and preferences behind it, so new work stays consiste
   Every step plays cause first, effect after (`BEATS`): on Water the photo, its tiles, the layers they go through, then the answer
   and the title that says it; in What the colour goes before the words come; in Why the part opens, then it reads, then it pushes;
   in Fix the model closes with its last layers edited, the photo goes through again, then the answer moves; in Faces the dots land
-  as the skew was, then the edit drains them. All at once, the ending gave itself away. What waits for a click, so the reader has time to look. The photo changes tile by tile, as CLIP
+  as the skew was, then the edit evens them out. All at once, the ending gave itself away. What waits for a click, so the reader has time to look. The photo changes tile by tile, as CLIP
   reads it, and the bird never moves (a straight wipe looked like a slide). The stream of tiles keeps one speed on every step
   (speeding it up to suit the timing looked like a fault) and thins out after 7 s, for reading.
   Step names seen stay dark and the line under them glides; the arrow keys work from anywhere in the teaser. A ring in Where
   marks the dot that opens next, and with a mouse any dot of Where says its layer, head and rank in the model's corner label: a
   detail for colleagues, not mentioned (a white box beside the dot was rejected).
-  What: the photo loses its colour except the tiles that count most in the answer, those above half of the strongest one (`swayBefore`/`swayAfter`, read tile by tile from the paper's
-  gradient maps, whose grid is CLIP's 16 × 16), and each answer gets the words CLIP ties to it, as Fig. 5's pills. Before the edit
-  no such tile is inside the bird; after it, 4 are left, the strongest on the head. This replaced the orange map with four words
+  What: the photo loses its colour except the tiles that count most in the answer, those above half of the strongest one (`swayBefore`, read tile by tile from the paper's
+  gradient map, whose grid is CLIP's 16 × 16), and each answer gets the words CLIP ties to it, as Fig. 5's pills. Before the edit
+  no such tile is inside the bird. This replaced the orange map with four words
   floating in the gap, which belonged to nothing.
-  Fix is Water run again: same photo, the model closed with its last four layers lit, another answer. The photo has its colours back
-  but for the water (`teaser-sea-mask.png`), whose share of the pull falls from 50% to 5% on the paper's maps. The sky keeps its
-  colour because it still counts (50% to 73%; the bird 0.4% to 22%), so never say that the whole background is gone or that the bird
-  alone decides. Tried and dropped: the few strong tiles in colour, with or without outlines for the old ones (nobody saw the bird).
+  Fix is Water run again: same photo, the model closed with its last four layers lit, another answer. Now the bird is in colour on a
+  grey background (`teaser-background-mask.png`) and its tiles are the ones that fly: the mirror image of What, and what the paper
+  says ("moves the evidence from the background to the bird"). It is a simplification, and the note says so: on the paper's maps the
+  bird's share goes from 0.4% to 21% and holds the strongest point, but most of the total stays in the sky. So no percentages there,
+  and keep the note. Tried and dropped, as too precise or hiding the bird: the few strongest tiles, outlines of the old ones, a ring
+  on the head, only the water in grey.
   Fix doesn't show or count the edited parts, at the owner's request: how many they are is a weakness of the method. The report
   says "hundreds to thousands of components"; keep that sentence, and never suggest in the teaser that they are few.
+  Faces turns the skew score (KL@500), which no newcomer can read, into its equivalent for a collection half women, half men: of 100
+  photos found, how many show the same gender (0.394 is 91). A hundred dots per test, a line at the even split, the excess in rose.
+  It is a conversion of the paper's averages, not a count, and the note says so; the scores themselves are in the report.
   CLIP is an object, a stack of 24 sheets on the page's one dark surface (the slate of the mountain in shadow), and "Look inside
   CLIP" turns the last four to face the reader as the dots: shown from the start and labelled "its last four layers", the dots
   weren't clear, and a grey tile with the word CLIP read as a wireframe. No thin arrows between the parts: tiles of the photo
-  itself fly into the model (in What and Where, only those that count most; none after), and two ribbons as thick as the probabilities come out.
+  itself fly into the model (in What and Where, only those that count most; in Fix, the bird's), and two ribbons as thick as the probabilities come out.
   Everything in it is real (sources in its first comment), except how the tiles fly and the shape of the layers, which the note
   under the picture calls illustrative: the land photo was made for the page as Waterbirds makes its own, the dots are the 4,096
   scores of the paper's saved run. Claims to keep: the edit changes 2,458 parts of 4,096 in this case, so never "a few parts"; the

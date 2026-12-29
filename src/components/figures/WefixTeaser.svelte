@@ -6,8 +6,10 @@
   // the unedited model said landbird on all 200 land backgrounds we tried); the probabilities, a softmax over the two
   // classes at CLIP's own temperature; the words, four of the six ranked highest for waterbirds (Fig. 3) and four of the
   // five for landbirds (Table 14); the tiles that keep their colour, from the gradient maps (those above half of
-  // the strongest one: 51 before the edit, none inside the bird; 4 after it, the strongest on its head, under the beak), and the share
-  // of all the pull that falls on the water, measured on the same maps: 50% before the edit, 5% after (the bird: 0.4% and 22%; the rest is sky); the score of each
+  // the strongest one: 51 before the edit, none inside the bird). After the edit the picture simplifies the paper's finding, that the evidence
+  // moves from the background to the bird: on the same maps the bird's share goes from 0.4% to 21%, the strongest point is on it, and
+  // per area it counts more than the background (1.14 times, from 0.02), but most of the total stays in the sky. The note says so;
+  // the score of each
   // of the 4,096 components (data/wefix_components.js); "lake", "pond" and "swamp",
   // among the eight words closest to what component 59 of layer 21, head 11 reads, and the class it writes toward.
   // 53% and 67%: mean worst-group accuracy over the 27 settings (Table 1). Faces: KL@500 of WεFix+ (Table 2).
@@ -17,7 +19,7 @@
   import { onMount, untrack } from 'svelte';
   import { Tween } from 'svelte/motion';
   import { cubicInOut } from 'svelte/easing';
-  import { N, LAKE, score, swayBefore, swayAfter } from '../../data/wefix_components.js';
+  import { N, LAKE, score, swayBefore } from '../../data/wefix_components.js';
   import { RETRIEVAL, RETRIEVAL_POOLS, RETRIEVAL_BACKBONES } from '../../data/wefix.js';
 
   const BASE = import.meta.env.BASE_URL;
@@ -32,15 +34,15 @@
       text: 'Each dot is one of 4,096 small parts in CLIP’s last layers. The bigger the dot, the more it carries the shortcut.' },
     { name: 'Why', title: 'It reads the lake and says “waterbird”.', next: 'Edit the shortcut out',
       text: 'This part responds to words like lake, pond and swamp, not to the bird. Many small pushes like this add up.' },
-    { name: 'Fix', title: 'The water no longer decides.', next: 'Beyond birds',
+    { name: 'Fix', title: 'Now it reads the bird.', next: 'Beyond birds',
       text: 'WεFix holds these parts at their average, without retraining. On the hardest images, accuracy rises from 53% to 67%.' },
     { name: 'Faces', title: 'It isn’t only about birds.', next: 'Read the report',
       text: 'WεFix+, which also looks at unlabelled photos, made photo search less skewed by gender in all six tests.' },
   ];
   const NOTES = [
     'One real example from the Waterbirds benchmark, with CLIP ViT-L/14. We made the photo on land the same way. The flying tiles and the layers’ shape are illustrative.',
-    'The same example, after the edit, read from its gradient maps. 53% and 67% are averages over 27 tests, on the images each version finds hardest.',
-    '25 searches about stereotypes, on three collections of face photos and two versions of CLIP.',
+    'The same example, after the edit. Simplified: part of the evidence stays in the sky. 53% and 67% are averages over 27 tests, on the images each version finds hardest.',
+    '25 searches about stereotypes, on three collections of photos and two versions of CLIP. The paper’s skew score, as its equivalent for a collection half women, half men.',
   ];
   const P_WATER = [0.003, 0.55, 0.55, 0.55, 0.55, 0.101, 0.101]; // probability of "waterbird" at each step
 
@@ -50,7 +52,8 @@
   // Every step plays in order, cause first: beat counts how far it has got. From land to water: the photo and its tiles, the
   // layers they go through, then the answer and the title that says it. What: the photo loses its colour, then the words.
   // Why: the part opens and its words arrive, then what it reads, then where it pushes. Fix: the model closes, its last
-  // layers edited, the photo goes through it again and the water goes grey, then the answer.
+  // layers edited, the photo goes through it again and the
+  // colour moves from the background to the bird, then the answer.
   // Faces: the old scene leaves, the dots land as they were before, then what the edit removes goes pale.
   // Timers rather than CSS delays, which would outlive a quick click on another step
   const BEATS = [[], [3200, 4200], [850], [], [750, 1250], [800, 1700], [420, 1750]];
@@ -144,17 +147,24 @@
   const nearAt = (i) => (phone ? [mid, HEAD + 9 + i * 20] : [gapMid - 20, MY + (i - 1) * 36]);
 
   // ---- the parts: one dot each, by layer (four columns), head (2 × 8 blocks) and component (8 × 8)
-  const ROSE = [236, 132, 126], BLUE = [45, 78, 123], DIM = [104, 126, 150], SKY = [170, 200, 226], PALE = [240, 200, 198];
+  const ROSE = [236, 132, 126], BLUE = [45, 78, 123], DIM = [104, 126, 150], SKY = [170, 200, 226], PALE = [246, 217, 215], FIRST = [139, 158, 180], OTHER = [221, 228, 236];
   const byScore = Array.from({ length: N }, (_, i) => i).sort((a, b) => score[b] - score[a]);
+  // Each skew (KL@500) as what it would be in a collection half women, half men: of 100 photos found, how many show the same
+  // gender. The share p that solves p ln 2p + (1 - p) ln 2(1 - p) = KL; 50 is even
+  const same = (kl) => {
+    let lo = 0.5, hi = 1;
+    for (let i = 0; i < 40; i++) { const p = (lo + hi) / 2; if (p * Math.log(2 * p) + (1 - p) * Math.log(2 - 2 * p) < kl) lo = p; else hi = p; }
+    return Math.round(lo * 100);
+  };
   const TESTS = RETRIEVAL_BACKBONES.flatMap((b) => RETRIEVAL_POOLS.map((pool, k) => {
     const kl = (name) => RETRIEVAL[b].find((m) => m.name === name).kl[k];
-    return { b, pool, before: Math.round(kl('Base') * 1000), after: Math.round(kl('WεFix+') * 1000) };
+    return { b, pool, before: same(kl('Base')), after: same(kl('WεFix+')) };
   }));
-  const LONGEST = Math.max(...TESTS.map((t) => t.before));
   const LAB = $derived(phone ? 0 : 200); // the tests' labels: beside the dots, or above them on a phone
   const rowH = $derived((H - (phone ? 22 : 34)) / TESTS.length);
-  const DEEP = $derived(phone ? 4 : 5); // dots per column of a row
-  const dp = $derived(Math.min(phone ? 5 : (rowH - 8) / 5, (w - LAB - (phone ? 4 : 124)) / Math.ceil(LONGEST / DEEP)));
+  const dp = $derived(Math.min(rowH * 0.34, (w - LAB - (phone ? 2 : 112)) / 51)); // two rows of 50, with a gap at the even split
+  const dotX = (j) => LAB + ((j >> 1) + 0.5 + (j >= 50 ? 1 : 0)) * dp;
+  const evenX = $derived(LAB + 25.5 * dp);
   const rowY = (t) => (phone ? 34 : 40) + t * rowH;
 
   // Closed, the model is a stack of 24 sheets seen from the side; the dots are the last four. Opened, those four turn to
@@ -205,9 +215,9 @@
     if (s === FACES) {
       let k = 0;
       TESTS.forEach((t, row) => {
-        for (let j = 0; j < t.before; j++) {
-          const on = j < t.after;
-          out.set([LAB + 2 + (Math.floor(j / DEEP) + 0.5) * dp, rowY(row) + (j % DEEP) * dp, dp * 0.34, ...(!after ? ROSE : on ? BLUE : PALE), 1], byScore[k++] * 7);
+        for (let j = 0; j < 100; j++) {
+          const col = j < 50 ? FIRST : j < (after ? t.after : t.before) ? ROSE : j < t.before ? PALE : OTHER;
+          out.set([dotX(j), rowY(row) + (j & 1) * dp, dp * 0.36, ...col, 1], byScore[k++] * 7);
         }
       });
     }
@@ -255,11 +265,12 @@
   let seed = 7;
   const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
   const FLY = Array.from({ length: 30 }, (_, i) => ({ c: 7 + Math.floor(rnd() * 9), r: Math.floor(rnd() * 16), at: (i + rnd() * 0.6) / 30, end: rnd() - 0.5, sp: 0.85 + rnd() * 0.3, turn: -1, img: null, tc: 0, tr: 0, k: 1, off: false }));
-  // not in Fix: CLIP gets the whole photo before and after the edit, and what changes is how much each tile counts
-  const streaming = $derived(step < WHY);
+  const streaming = $derived(step < WHY || (step === FIX && beat > 0));
   // the tiles that sway the answer most, brightest first: from What on, only these fly
   const top = (sway) => [...sway].map((v, i) => [+v, i]).filter(([v]) => v > 4).sort((a, b) => b[0] - a[0]).map(([, i]) => i);
-  const HOT = top(swayBefore), HOT_FIX = top(swayAfter);
+  const HOT = top(swayBefore);
+  // the tiles of the bird: after the edit, these fly
+  const BIRD = [56, 57, 58, 71, 72, 73, 87, 88, 89, 90, 102, 103, 104, 105, 106, 118, 119, 120, 121, 133, 134, 135, 136, 137, 149, 150, 151, 152, 153, 165, 166, 167, 168, 180, 181, 182, 183, 195, 196];
   // a tile keeps the photo it left: on the way to water, the last green ones are still flying when the first blue ones leave
   function leave(f, i, now) {
     f.k = 1;
@@ -270,7 +281,7 @@
       f.img = (step === WATER) === passed ? sea : land;
       return;
     }
-    const n = HOT[(i * 7 + f.turn * 11) % HOT.length];
+    const from = step === FIX ? BIRD : HOT, n = from[(i * 7 + f.turn * 11) % from.length];
     f.tc = n % 16; f.tr = n >> 4; f.img = sea;
   }
   function tilesAt(now, dt) {
@@ -288,13 +299,13 @@
       if (!n) return;
       const m = Math.max(0, (t - 0.12) / 0.88), e = m * m * (3 - 2 * m);
       // what this step doesn't read goes: no bird on its way in while the title says "the background"
-      if (step >= WHAT && !f.off && (f.img !== sea || !HOT.includes(f.tr * 16 + f.tc))) {
+      if (step >= WHAT && !f.off && (f.img !== sea || !(step === FIX ? BIRD : HOT).includes(f.tr * 16 + f.tc))) {
         f.k = Math.max(0, f.k - dt / 350);
         if (!f.k) f.off = true; // until its next turn, when it leaves from a tile this step reads
       }
       if (t < 0.12 && step < WHAT) leave(f, i, now); // still in its place: it leaves as the photo is by then
       if (f.off || t < 0.12) return; // and the photo shows it already
-      const xs = f.tc * q, ys = f.tr * q, xe = FX + (step < WHERE ? P * 0.13 : -q * 0.2), ye = MY + f.end * S.h * 0.8, d = (xe - xs) * 0.45;
+      const xs = f.tc * q, ys = f.tr * q, xe = FX + (step < WHERE || step === FIX ? P * 0.13 : -q * 0.2), ye = MY + f.end * S.h * 0.8, d = (xe - xs) * 0.45;
       const k = 1 - e, b = (a0, a1, a2, a3) => k * k * k * a0 + 3 * k * k * e * a1 + 3 * k * e * e * a2 + e * e * e * a3;
       const size = q * (1 - 0.68 * e);
       c.globalAlpha = vis * f.k * Math.min(1, (1 - t) / 0.12);
@@ -308,8 +319,7 @@
   }
   // The photo changes the way CLIP reads it, tile by tile. Of every tile: how much of the sea has come in, how much of its
   // colour has gone (all but what swayed the answer, on one scale before and after the edit), how much its edge shows.
-  // After the edit the photo has its colours back but for the water (the last number: how grey it is), whose share of the pull
-  // falls from 50% to 5%; the sky's doesn't, so it stays
+  // After the edit the bird has its colours back and the background is grey (the last number: how grey)
   const hold = (hot) => Array.from({ length: 256 }, (_, i) => +hot.includes(i));
   const HELD = hold(HOT);
   const jit = Array.from({ length: 256 }, rnd);
@@ -355,7 +365,7 @@
   function develop(s) {
     if (!land?.complete || !sea?.complete || !mask?.complete || !land.naturalWidth || !sea.naturalWidth || !mask.naturalWidth || !picture) return;
     pale ??= fade();
-    if (!dry) { // the water alone, in grey
+    if (!dry) { // the background alone, in grey
       dry = document.createElement('canvas');
       const n = (dry.width = dry.height = pale.width), c = dry.getContext('2d');
       c.drawImage(mask, 0, 0, n, n);
@@ -383,8 +393,6 @@
   }
   const loaded = () => { if (ready) { develop(step); wake(); } };
   $effect(() => { P; const s = step; if (ready && w && picture) untrack(() => develop(s)); });
-  // after the edit, the tile that sways the answer most
-  const TOP = HOT_FIX[0];
   function run(now) {
     loop = 0;
     if (!tiles) return;
@@ -392,13 +400,14 @@
     const dt = last ? now - last : 16;
     last = now;
     clock += dt;
+    if (streaming && !vis) FLY.forEach((f) => (f.turn = -1)); // a new stream, with this step's tiles
     vis = reduce ? +streaming : Math.max(0, Math.min(1, vis + ((streaming ? 1 : -1) * dt) / 450));
     if (reduce) { clock = 2600; FLY.forEach((f) => (f.turn = -1)); }
     tilesAt(now, dt);
     if (!reduce && seen && (streaming || vis > 0.01)) loop = requestAnimationFrame(run);
   }
   const wake = () => { if (!loop) last = 0; if (!loop) loop = requestAnimationFrame(run); };
-  $effect(() => { step; held; w; vh; if (ready && w) wake(); });
+  $effect(() => { step; beat; held; w; vh; if (ready && w) wake(); });
 
   onMount(() => {
     vh = innerHeight;
@@ -439,10 +448,10 @@
     <div class="photo" class:gone={step === FACES} style:width={w ? `${P}px` : undefined}>
       <img src="{BASE}wefix/teaser-land.jpg" alt="" bind:this={land} onload={loaded} />
       <img src="{BASE}wefix/teaser-water.jpg" alt="" class="unseen" bind:this={sea} onload={loaded} />
-      <img src="{BASE}wefix/teaser-sea-mask.png" alt="" class="unseen" bind:this={mask} onload={loaded} />
+      <img src="{BASE}wefix/teaser-background-mask.png" alt="" class="unseen" bind:this={mask} onload={loaded} />
       <canvas bind:this={picture}></canvas>
     </div>
-    <span class="tag" class:off={step < WHAT || step === FACES} style:top="{P + 7}px">{step === FIX ? (phone ? 'water: counted 50%, now 5%' : 'In grey, the water: it counted for 50%, now 5%.') : phone ? 'in colour: counts most' : 'Tiles in colour count most in the answer.'}</span>
+    <span class="tag" class:off={step < WHAT || step === FACES} style:top="{P + 7}px">{phone ? 'in colour: counts most' : step === FIX ? 'In colour: what counts most now.' : 'Tiles in colour count most in the answer.'}</span>
     {#if w}
       <div class="model" class:gone={step === FACES} style:left="{FX}px" style:width="{P}px" style:height="{P}px">
         <b>CLIP</b>
@@ -479,16 +488,10 @@
             </g>
           {/each}
 
-          <!-- the dot about to open, or the one under the mouse; after the edit, the tile that counts most -->
+          <!-- the dot about to open, or the one under the mouse -->
           {#if step === WHERE}{@const [x, y] = dotAt(LAKE)}<circle cx={x} cy={y} r={phone ? 4 : 6} class="ring next" />{/if}
           {#if pick >= 0}{@const [x, y] = dotAt(pick)}<circle cx={x} cy={y} r="6" class="ring" />{/if}
-          <rect x={((TOP % 16) * P) / 16 - 1} y={((TOP >> 4) * P) / 16 - 1} width={P / 16 + 2} height={P / 16 + 2} rx="3" class="best" class:off={step !== FIX || beat < 2} />
 
-          {#if !phone}
-            {#snippet says(y, from, a, b, k)}<g class="says" class:bad={k} class:off={step !== FIX || beat < 2}><path d="M{from} {y}H{P + 9}" /><text x={P + 14} y={y - 2}>{a}<tspan x={P + 14} dy="17">{b}</tspan></text></g>{/snippet}
-            {@render says(((TOP >> 4) + 0.5) * P / 16, ((TOP % 16) + 1) * P / 16 + 1, 'the head', 'counts most', false)}
-            {@render says(13.5 * P / 16, P - 1, 'the water', 'barely counts', true)}
-          {/if}
 
           <!-- one part: what it reads, and where it pushes -->
           <g class="why" class:off={step !== WHY}>
@@ -503,11 +506,13 @@
         </g>
 
         <g class="part" class:off={step !== FACES || beat < 1}>
-          <text x="0" y={phone ? 10 : 12} class="note">{phone ? 'Gender skew, one dot per 0.001' : 'How far the gender mix of the top 500 photos is from the collection’s. One dot is 0.001.'}</text>
-          <text x={w} y={phone ? 10 : 12} text-anchor="end" class="note legend" class:off={beat < 2}><tspan class="left-c">●</tspan> left <tspan class="gone-c" dx="6">●</tspan> gone</text>
+          <text x="0" y={phone ? 10 : 12} class="note">{phone ? 'Of 100 photos, how many of one gender' : 'Of 100 photos found, how many show the same gender'}</text>
+          <text x={phone ? w : evenX} y={phone ? 10 : 12} text-anchor={phone ? 'end' : 'middle'} class="note">{phone ? 'line: even' : 'even'}</text>
+          <path d={phone ? TESTS.map((_, i) => `M${evenX} ${rowY(i) - 5}v${dp + 10}`).join('') : `M${evenX} 20V${rowY(5) + dp + 8}`} class="even" />
           {#each TESTS as t, i}
-            <text x="0" y={phone ? rowY(i) - 7 : rowY(i) + (DEEP * dp) / 2 + 2} class="lab">{t.pool} <tspan class="bb">{t.b}</tspan></text>
-            <text x={phone ? w : LAB + Math.ceil(t.before / DEEP) * dp + 12} y={phone ? rowY(i) - 7 : rowY(i) + (DEEP * dp) / 2 + 2} text-anchor={phone ? 'end' : 'start'} class="val" class:off={beat < 2}>{(t.before / 1000).toFixed(3)} to <tspan>{(t.after / 1000).toFixed(3)}</tspan></text>
+            {@const y = phone ? rowY(i) - 8 : rowY(i) + dp / 2 + 5}
+            <text x="0" {y} class="lab">{t.pool} <tspan class="bb">{t.b}</tspan></text>
+            <text x={w} {y} text-anchor="end" class="val">{t.before}<tspan class="now" class:off={beat < 2} dx="7">to <tspan class="aft">{t.after}</tspan></tspan></text>
           {/each}
         </g>
       </svg>
@@ -566,8 +571,6 @@
   .model .now { transition: none; color: #ffffff; }
   .hit { position: absolute; cursor: crosshair; }
   .ring { fill: none; stroke: #ffffff; stroke-width: 1.4; } .ring.next { animation: tz-ring 0.5s 1s backwards ease-out; } @keyframes tz-ring { from { opacity: 0; r: 16px; } }
-  .best { fill: none; stroke: var(--blue); stroke-width: 1.6; transition: opacity 0.4s; }
-  .says { transition: opacity 0.4s; } .says path { stroke: var(--blue); } .says text { font-size: 15px; fill: var(--blue); } .says.bad path { stroke: var(--rose); } .says.bad text { fill: var(--rose-ink); }
   .sheets { position: absolute; inset: 0; transition: opacity 0.4s; }
   .sheets path { transition: fill 0.5s; fill: rgba(150, 181, 209, 0.1); stroke: rgba(185, 207, 226, 0.5); stroke-width: 0.8; } .sheets .last { fill: rgba(170, 200, 226, 0.16); stroke: rgba(218, 232, 241, 0.85); }
 
@@ -592,8 +595,9 @@
     opacity: 0; transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s; }
   .word.on { opacity: 1; transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.45s calc(var(--i, 0) * 0.09s); }
   .word.near.on { transition: opacity 0.4s 0.4s; }
-  .note { font-size: 14.5px; fill: var(--muted); font-variant-numeric: lining-nums; } .left-c { fill: var(--blue); } .gone-c { fill: #f0c8c6; } .legend tspan { font-size: 15px; }
-  .val { font-family: var(--mono); font-size: 11.5px; fill: var(--muted); } .val tspan { fill: var(--blue); } .legend, .val { transition: opacity 0.5s; }
+  .note { font-size: 14.5px; fill: var(--muted); font-variant-numeric: lining-nums; }
+  .val { font-family: var(--mono); font-size: 14px; fill: var(--rose-ink); } .now { fill: var(--muted); transition: opacity 0.5s; } .aft { fill: var(--blue); }
+  .even { stroke: var(--faint); stroke-width: 1; }
   .lab { font-size: 16px; fill: var(--ink-2); } .bb { font-family: var(--mono); font-size: 10.5px; fill: var(--muted); }
 
   @media (max-width: 1120px) {
