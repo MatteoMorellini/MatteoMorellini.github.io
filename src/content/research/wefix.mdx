@@ -2,6 +2,7 @@
 title: "What, Where, Why: Explainable Weight‑Space Debiasing of Vision‑Language Models"
 description: "WεFix names the shortcuts CLIP relies on, traces them to read–write components inside its attention heads, and removes them with one closed-form weight edit, without being given the bias."
 kicker: 'WεFix · arXiv preprint'
+hook: "An AI model can be right for the wrong reason."
 dek: "We name the shortcuts CLIP uses, trace them to components inside its attention heads and remove them with one edit to its weights."
 authors:
   - { name: Matteo Morellini, me: true }
@@ -64,17 +65,12 @@ import PieceByPiece from '../../components/figures/PieceByPiece.svelte';
 <Sidenote label="Reading the colours">
   <p>In the figures, <span style="color: var(--rose-ink)">rose</span> marks the shortcut or a loss. <span style="color: var(--blue)">Blue</span> marks our method and what the model should rely on.</p>
 </Sidenote>
-<p>Put a landbird on water and CLIP<Cite n={1}>Radford et al. <i>Learning transferable visual models from natural language supervision.</i> ICML, 2021.</Cite> may call it a waterbird. Ask a hair-colour classifier about a blond man and it may say dark-haired: in celebrity photos, blond hair mostly comes with women. In both cases the model answers from something that usually comes with the class, the water or the gender, rather than from the class itself. We call this a <strong>shortcut</strong>. It works while the association holds and can fail when it breaks.</p>
+<p>The sparrow is one case of a wider problem. Ask a hair-colour classifier about a blond man and it may say dark-haired: in celebrity photos, blond hair mostly comes with women. In both cases CLIP<Cite n={1}>Radford et al. <i>Learning transferable visual models from natural language supervision.</i> ICML, 2021.</Cite> answers from something that usually comes with the class, the water or the gender, rather than from the class itself. We call this a <strong>shortcut</strong>. It is easy to miss, because it works while the association holds: over our 27 test settings, unedited CLIP is right 82.3% of the time on average, but only 53.2% in its worst group.</p>
 </div>
 
 Several methods reduce shortcuts after training, but each gives something up. Orth-Cali<Cite n={2}>Chuang et al. <i>Debiasing vision‑language models via biased prompts.</i> arXiv:2302.00070, 2023.</Cite> needs the bias in advance, so it can’t fix a shortcut nobody has spotted. B2T<Cite n={3}>Kim et al. <i>Discovering and mitigating visual biases through keyword explanation.</i> CVPR, 2024.</Cite> needs labelled examples of the model’s errors. RoboShot<Cite n={4}>Adila et al. <i>Zero‑shot robustification of zero‑shot models.</i> ICLR, 2024.</Cite> finds only the biases a language model already suspects. DIAL+<Cite n={5}>Yalavarthi et al. <i>Label‑free mitigation of spurious correlations in VLMs using sparse autoencoders.</i> ICLR, 2026.</Cite> suppresses features in CLIP’s representation, not the weights that compute them. In our comparison, TextSpan<Cite n={6}>Gandelsman et al. <i>Interpreting CLIP’s image representation via text‑based decomposition.</i> ICLR, 2024.</Cite> resets whole attention heads, and a single head can carry information about both the bird and its surroundings.
 
 <mark>So we first find out what the shortcut is and which parts of CLIP carry it, then edit only those parts.</mark> They are smaller than heads: each head splits into read–write components that do separate jobs, so we can remove the ones that carry the surroundings and keep the ones that carry the bird. That’s the idea behind WεFix, short for *What, Where, Why? Fix!* WεFix starts with class and subclass names, such as bird species. It can identify and rank candidate shortcuts without labelled groups or task images. We used general images to set reference values and validation data to choose how much to edit.
-
-1. **What?** We compare descriptions of the two classes and look for words that distinguish their surroundings.
-2. **Where?** We find the read–write components inside attention heads that respond to those words.
-3. **Why?** These components read the surroundings and push the prediction towards one class while carrying little about the class itself.
-4. **Fix.** We replace each one’s response with its average. The edit needs no retraining and adds no work at inference.
 
 <Sidenote label="Optional task images">
   <p><b>WεFix+</b> uses unlabelled task images in place of generated descriptions. The original classifier assigns each image a provisional class.</p>

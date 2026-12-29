@@ -17,6 +17,7 @@ interface Props {
     bibtex?: string;
     acknowledgments?: string; // verbatim from the paper
     references?: string[];
+    hook?: string; // the paper in one plain sentence; with it, the page opens on a teaser (slot), before the title
   };
   back: { href: string; label: string };
 }
@@ -24,12 +25,25 @@ const { fm, back } = Astro.props;
 ---
 <Base title={`${plain(fm.title)} — Matteo Morellini`} description={fm.description}>
   <div class="prog" aria-hidden="true"></div>
-  <header class="head wrap">
-    <p class="label kicker">
-      <a class="u back" href={back.href}>{back.label}</a>
-      <span aria-hidden="true">·</span>
-      <span set:html={fm.kicker} />
-    </p>
+  {fm.hook && (
+    <section class="open wrap">
+      <p class="label kicker">
+        <a class="u back" href={back.href}>{back.label}</a>
+        <span aria-hidden="true">·</span>
+        <span set:html={fm.kicker} />
+      </p>
+      <h2 class="hook">{fm.hook}</h2>
+      <slot name="teaser" />
+    </section>
+  )}
+  <header class="head wrap" id="report">
+    {!fm.hook && (
+      <p class="label kicker">
+        <a class="u back" href={back.href}>{back.label}</a>
+        <span aria-hidden="true">·</span>
+        <span set:html={fm.kicker} />
+      </p>
+    )}
     <h1 data-vt-self set:html={keepHyphens(fm.title)} />
     <p class="dek">{fm.dek}</p>
   </header>
@@ -82,6 +96,12 @@ const { fm, back } = Astro.props;
 <style>
   .head { padding-top: 72px; padding-bottom: 40px; }
   .kicker { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.6em; margin: 0 0 20px; color: var(--ink-2); }
+  /* a first screen of its own: the plain sentence and the whole teaser, on a laptop with nothing cut; the gaps give way first */
+  .open { padding-top: clamp(14px, 4.4svh, 44px); padding-bottom: 24px; }
+  .open .kicker { margin-bottom: clamp(10px, 2svh, 18px); }
+  /* on a laptop the title waits below the screen, rather than show half of its first line; a taller screen shows it whole */
+  @media (min-width: 1001px) and (max-height: 960px) { .open { min-height: calc(100svh - 84px); } }
+  .hook { font-family: var(--display); font-weight: 400; font-size: clamp(36px, 4.4vw, 52px); line-height: 1.08; letter-spacing: -0.022em; margin: 0 0 clamp(8px, 2svh, 20px); }
   h1 { font-family: var(--display); font-weight: 400; font-size: clamp(36px, 4.4vw, 52px); line-height: 1.08; letter-spacing: -0.022em; margin: 0; max-width: 1000px; }
   .dek { font-size: 24px; line-height: 1.45; font-style: italic; color: var(--ink-2); margin: 28px 0 0; max-width: 760px; }
   .byline { display: flex; flex-wrap: wrap; gap: 24px 48px; padding-top: 20px; padding-bottom: 20px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font-size: 16px; line-height: 1.5; margin-bottom: 56px; }

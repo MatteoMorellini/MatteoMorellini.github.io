@@ -106,7 +106,8 @@ file records the decisions and preferences behind it, so new work stays consiste
   figure, highlights there): they read as glossary links and made the intro busier, and Fig. 0's own demo tells the same story.
 - Svelte 5 runes. Don't name a variable `state` (it clashes with `$state`). Segmented controls
   (`.seg`) mark the selected option with `aria-pressed`. In SVG, write subscripts as `tspan`s.
-- Data: `src/data/wefix.js` (Tables 1, 2, 3, 14 of the paper, transcribed and checked),
+- Data: `src/data/wefix.js` (Tables 1, 2, 3, 14 of the paper, transcribed and checked), `src/data/wefix_components.js`
+  (the score of each component and which ones the edit changes, for Waterbirds with LAION-2B ViT-L/14, exported from the paper's run),
   `src/data/delivery_bb.js` (the delivery-agents planner's own search trees, exported through its
   validation harness on a map made for the page, since the test map put parcels on delivery cells; the
   exporter reproduces the test's trees exactly), `missions.js` (the evaluation suite's 25 missions, plus
@@ -141,6 +142,45 @@ file records the decisions and preferences behind it, so new work stays consiste
   slides out to its place). The rose line, "moved by the water", is the gap between the same kind of bird on land and on water.
   Zero ablation is an alternative to choose ("WεFix doesn’t do this"), never a mark on the scale: a tick "without the component"
   made this discarded technique look like a step of the method.
+- The WεFix page opens with a teaser (`WefixTeaser.svelte`), for readers who have never heard of CLIP. It has the first screen to
+  itself, under one plain sentence (`hook` in the frontmatter), and the paper's title starts the report below it (`#report`).
+  With the title first, either the teaser was cut by the screen or the title block had to be squeezed, and the squeeze showed. On a
+  laptop nothing is cut at the bottom of that screen, neither the teaser nor the title. The price: the title no longer travels
+  from the homepage to this page (`Base.astro` lets nothing travel to a title that is off the screen).
+  It isn't a numbered figure. One sparrow and one word ("lake") go through the paper's title: Land, Water, What, Where, Why, Fix,
+  then Faces. Clicks only (the one autoplay is Fig. 0's), and no "Skip to the report": the report is right below. It replaced the
+  numbered What/Where/Why/Fix list of the introduction: don't bring the list back. The step names stand outside the card and go to
+  any step; the button names what it does next. Inside, one title, at most one line under it, one button, then the picture as wide
+  as the card: title, paragraph and button at three heights had no hierarchy. Land and Water have no line, because the picture
+  tells them alone; don't explain in words what it shows.
+  Every step plays cause first, effect after (`BEATS`): on Water the photo, its tiles, the layers they go through, then the answer
+  and the title that says it; in What the colour goes before the words come; in Why the part opens, then it reads, then it pushes;
+  in Fix the model closes with its last layers edited, the photo goes through again, then the answer moves; in Faces the dots land
+  as the skew was, then the edit drains them. All at once, the ending gave itself away. What waits for a click, so the reader has time to look. The photo changes tile by tile, as CLIP
+  reads it, and the bird never moves (a straight wipe looked like a slide). The stream of tiles keeps one speed on every step
+  (speeding it up to suit the timing looked like a fault) and thins out after 7 s, for reading.
+  Step names seen stay dark and the line under them glides; the arrow keys work from anywhere in the teaser. A ring in Where
+  marks the dot that opens next, and with a mouse any dot of Where says its layer, head and rank in the model's corner label: a
+  detail for colleagues, not mentioned (a white box beside the dot was rejected).
+  What: the photo loses its colour except the tiles that count most in the answer, those above half of the strongest one (`swayBefore`/`swayAfter`, read tile by tile from the paper's
+  gradient maps, whose grid is CLIP's 16 × 16), and each answer gets the words CLIP ties to it, as Fig. 5's pills. Before the edit
+  no such tile is inside the bird; after it, 4 are left, the strongest on the head. This replaced the orange map with four words
+  floating in the gap, which belonged to nothing.
+  Fix is Water run again: same photo, the model closed with its last four layers lit, another answer. The photo has its colours back
+  but for the water (`teaser-sea-mask.png`), whose share of the pull falls from 50% to 5% on the paper's maps. The sky keeps its
+  colour because it still counts (50% to 73%; the bird 0.4% to 22%), so never say that the whole background is gone or that the bird
+  alone decides. Tried and dropped: the few strong tiles in colour, with or without outlines for the old ones (nobody saw the bird).
+  Fix doesn't show or count the edited parts, at the owner's request: how many they are is a weakness of the method. The report
+  says "hundreds to thousands of components"; keep that sentence, and never suggest in the teaser that they are few.
+  CLIP is an object, a stack of 24 sheets on the page's one dark surface (the slate of the mountain in shadow), and "Look inside
+  CLIP" turns the last four to face the reader as the dots: shown from the start and labelled "its last four layers", the dots
+  weren't clear, and a grey tile with the word CLIP read as a wireframe. No thin arrows between the parts: tiles of the photo
+  itself fly into the model (in What and Where, only those that count most; none after), and two ribbons as thick as the probabilities come out.
+  Everything in it is real (sources in its first comment), except how the tiles fly and the shape of the layers, which the note
+  under the picture calls illustrative: the land photo was made for the page as Waterbirds makes its own, the dots are the 4,096
+  scores of the paper's saved run. Claims to keep: the edit changes 2,458 parts of 4,096 in this case, so never "a few parts"; the
+  "lake" part ranks 892nd, so it is an example, not the main one; the wrong answer is 55% to 45%, so never "CLIP is sure"; the
+  gender result is WεFix+'s. Delays inside a step are timers that the next click cancels, not CSS delays.
 - Figures of the WεFix page share one shape, set by Figs. 1 and 2: a single calm stage, a serif title with one sentence,
   labels on the marks rather than beside them, one italic line of takeaway, and objects that travel between views.
   Captions share one pattern, in at most four short sentences: what to do, how to read what the figure doesn't label, and last
@@ -234,7 +274,7 @@ file records the decisions and preferences behind it, so new work stays consiste
   story; as a second large title it made three sections in little space. No effects here: the owner finds the site already
   full enough. The margin line ends at `footer h2`.
   The photo is by Anna Marchenkova (Wikimedia Commons, CC BY-SA 4.0): keep the credit, its two links and "cropped".
-- `/research/wefix/`: the flagship explorable (Figs. 1 to 5), and the paper's project page. The paper links to `/WeFix/`, which
+- `/research/wefix/`: the flagship explorable (a teaser, then Figs. 1 to 5), and the paper's project page. The paper links to `/WeFix/`, which
   the WeFix repository serves (`docs/index.html`) as a redirect here: keep that page, and update it if this address changes.
 - `/projects/*`: sycophancy, delivery agents, multi-GPU SpMV, audio search, brain MRI.
 - `/about/`: a road walked by scrolling (`AboutRoad.svelte`), deliberately unlike the lists:

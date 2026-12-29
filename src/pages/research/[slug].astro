@@ -1,5 +1,6 @@
 ---
 import Article from '../../layouts/Article.astro';
+import WefixTeaser from '../../components/figures/WefixTeaser.svelte';
 
 export async function getStaticPaths() {
   const mods = import.meta.glob('../../content/research/*.mdx', { eager: true });
@@ -9,8 +10,10 @@ export async function getStaticPaths() {
   }));
 }
 const { mod } = Astro.props as any;
+const { slug } = Astro.params;
 const { Content, frontmatter } = mod;
 ---
 <Article fm={frontmatter} back={{ href: `${import.meta.env.BASE_URL}#research`, label: "All research" }}>
+  {slug === 'wefix' && <WefixTeaser slot="teaser" client:load />}
   <Content />
 </Article>

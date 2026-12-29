@@ -64,7 +64,8 @@ const home = Astro.url.pathname === base;
           const old = JSON.parse(sessionStorage.getItem('vt-title') || 'null');
           sessionStorage.removeItem('vt-title');
           const el = old && other && match(other);
-          if (!el) return;
+          // a write-up that opens on a teaser has its title further down: nothing travels there
+          if (!el || el.getBoundingClientRect().top > innerHeight) return;
           name(vt, el);
           vt.ready.then(() => {
             const r = el.getBoundingClientRect(), s = old.fs / parseFloat(getComputedStyle(el).fontSize);
