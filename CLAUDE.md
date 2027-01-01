@@ -148,6 +148,13 @@ file records the decisions and preferences behind it, so new work stays consiste
   With the title first, either the teaser was cut by the screen or the title block had to be squeezed, and the squeeze showed. On a
   laptop nothing is cut at the bottom of that screen, neither the teaser nor the title. The price: the title no longer travels
   from the homepage to this page (`Base.astro` lets nothing travel to a title that is off the screen).
+  The picture takes the width of the card: the answers are the largest words in it, in a column as wide as Fix's two bars, and the gaps
+  absorb what a short screen takes from the photo. On Land and Water the answers stand level with the middle of the model; from What
+  on they rise to make room for their words. With small answers set high, the lower right of the card looked empty.
+  Nothing stands under the picture inside the card. One grey note there ("One real example…") stayed for five steps and distracted
+  from the story. Only Fix and Faces have a note, under the line of steps, since there the picture simplifies or converts a result.
+  The spare space of that screen goes under the headline and under the steps, not above them, and the CLIP block gets lighter towards
+  its foot: with the gap at the top and a block that darkened downwards, the whole picture seemed to sink.
   Scrolling stays the reader's own: a soft glide that carried them on to the paper's title was tried and removed.
   It isn't a numbered figure. One sparrow and one word ("lake") go through the paper's title: Land, Water, What, Where, Why, Fix,
   then Faces. Clicks only (the one autoplay is Fig. 0's), and no "Skip to the report": the report is right below. It replaced the
@@ -199,8 +206,8 @@ file records the decisions and preferences behind it, so new work stays consiste
   CLIP" turns the last four to face the reader as the dots: shown from the start and labelled "its last four layers", the dots
   weren't clear, and a grey tile with the word CLIP read as a wireframe. No thin arrows between the parts: tiles of the photo
   itself fly into the model (in What and Where, only those that count most; in Fix, the bird's), and two ribbons as thick as the probabilities come out.
-  Everything in it is real (sources in its first comment), except how the tiles fly and the shape of the layers, which the note
-  under the picture calls illustrative: the land photo was made for the page as Waterbirds makes its own, the dots are the 4,096
+  Everything in it is real (sources in its first comment), except how the tiles fly and the shape of the layers, which the
+  report’s first side note ("The sparrow above") calls illustrative, and it says the land photo is ours; keep that note: the land photo was made for the page as Waterbirds makes its own, the dots are the 4,096
   scores of the paper's saved run. Claims to keep: the edit changes 2,458 parts of 4,096 in this case, so never "a few parts"; the
   "lake" part ranks 892nd, so it is an example, not the main one; the wrong answer is 55% to 45%, so never "CLIP is sure"; the
   gender result is WεFix+'s. Delays inside a step are timers that the next click cancels, not CSS delays.

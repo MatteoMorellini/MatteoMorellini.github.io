@@ -17,7 +17,7 @@
   // The search in Faces and the three named under it are four of the 25 in SEM's code, whose protocol the paper follows (github.com/mardgui/sem).
   // The photos are what CLIP sees of each image: the central square. The model has 24 layers and reads a photo as 16 x 16
   // tiles; the ribbons are as thick as the probabilities.
-  // Illustrative: how the tiles fly (until What, also which ones), and the shape of the layers. The card says so.
+  // Illustrative: how the tiles fly (until What, also which ones), and the shape of the layers. The report's first side note says so.
   import { onMount, untrack } from 'svelte';
   import { Tween } from 'svelte/motion';
   import { cubicInOut, linear } from 'svelte/easing';
@@ -42,8 +42,9 @@
     { name: 'Faces', title: 'With people, the shortcut is gender.', next: 'Read the report',
       text: 'Nothing in searches like this one says man or woman, yet CLIP finds mostly one gender. WεFix+ made the mix more even in all six tests.' },
   ];
+  // under the steps, only where the picture says more than it can carry by itself. That the photo on land is ours and the tiles are
+  // illustrative is said once, beside the report's first paragraph: under the picture it was the same line for five steps
   const NOTES = [
-    'One real example from the Waterbirds benchmark, with CLIP ViT-L/14. We made the photo on land the same way. The flying tiles and the layers’ shape are illustrative.',
     'The same example, after the edit. Simplified: part of the evidence stays in the sky. 53% and 67%: averages over 27 tests, on the images each version finds hardest.',
     'Averages over the 25 searches: the paper’s skew score, drawn as the mix that gives it in a collection half women, half men. WεFix+ learns from unlabelled photos.',
   ];
@@ -76,6 +77,7 @@
     reach = Math.max(reach, i);
     since = performance.now();
     pick = -1;
+    low.set(+(i < WHAT), reduce ? { duration: 0 } : undefined);
     timers.forEach(clearTimeout);
     flip = prev === LAND && i === WATER && !reduce;
     const beats = i === WATER && !flip ? [] : BEATS[i];
@@ -106,10 +108,11 @@
   // ---- geometry, in CSS pixels: photo, tiles, model, ribbons, answers. Up to a tablet the ribbons go down instead
   let vh = $state(800);
   const small = $derived(w < 860), phone = $derived(w < 520);
-  const P = $derived(small ? Math.min(230, Math.floor((w - 34) / 2)) : Math.round(Math.min(w * 0.285, Math.max(226, Math.min(330, vh - 502))))); // the photo, and the model
-  const GAP = $derived(small ? w - 2 * P : Math.round(w * 0.12));
+  const P = $derived(small ? Math.min(230, Math.floor((w - 34) / 2)) : Math.round(Math.min(w * 0.285, Math.max(226, Math.min(330, vh - (w < 1015 ? 522 : 502)))))); // the photo, and the model; on a narrow window the note below takes two lines
+  const COL = $derived(Math.max(w * 0.19, Math.min(206, w * 0.2))); // the answers, as wide as what stands under them in Fix
+  const GAP = $derived(small ? w - 2 * P : Math.round(Math.min(w * 0.16, (w - 2 * P - COL) / 2))); // the rest: on a short screen the photo shrinks and the gaps grow, so the row still fills the card
   const FX = $derived(P + GAP); // the model's left edge
-  const AX = $derived(small ? 0 : FX + P + Math.round(w * 0.12)); // the answers
+  const AX = $derived(small ? 0 : FX + P + GAP); // the answers
   const H = $derived(small ? P + (step < WHAT ? 116 : phone ? 186 : 178) + (step === FACES ? ASK : 0) : P + 24); // the words come with What: no blank kept for them
   const mid = $derived(FX + P / 2);
   const ASK = $derived(phone ? 72 : 82); // Faces: the search and the line under it
@@ -119,7 +122,9 @@
   const CY = $derived(phone ? P * 0.8 : MY);
   // the two ribbons: together always as thick, shared out by the probabilities
   const THICK = $derived(small ? 40 : P * 0.27);
-  const yOf = $derived([P * 0.18, P * 0.66]), xOf = $derived([w * 0.25, w * 0.75]);
+  // on Land and Water the answers stand level with the middle of the model; from What on they rise, to make room for their words
+  const low = new Tween(1, { duration: 700, easing: cubicInOut });
+  const rest = $derived([P * 0.18, P * 0.66]), yOf = $derived(rest.map((y) => y + Math.max(0, MY - P * 0.42) * low.current)), xOf = $derived([w * 0.25, w * 0.75]);
   function ribbon(k, p) {
     const share = k ? p : 1 - p, h = Math.max(1.6, THICK * share) / 2;
     const off = k ? THICK / 2 - (THICK * p) / 2 : -THICK / 2 + (THICK * (1 - p)) / 2; // stacked where they leave the model
@@ -152,7 +157,7 @@
       });
       rows.forEach((row, n) => {
         const [last, lx] = row.at(-1), left = small ? xOf[k] - (lx + wide[last]) / 2 : AX;
-        const y = (small ? P + (phone ? 125 : 130) : yOf[k] + 50) + n * rowsH;
+        const y = (small ? P + (phone ? 125 : 130) : rest[k] + 50) + n * rowsH;
         for (const [i, dx] of row) out[i] = [left + dx + wide[i] / 2, y];
       });
     }
@@ -543,8 +548,8 @@
           {#each ['landbird', 'waterbird'] as word, k}
             {@const v = k ? pos.current : 1 - pos.current}
             <g class="ans" class:on={v > 0.5} class:bad={k === 1} transform={small ? `translate(${xOf[k]} ${P + 90})` : `translate(${AX} ${yOf[k]})`}>
-              <text class="wd" text-anchor={small ? 'middle' : 'start'} y={small ? 0 : 3}>{word}</text>
-              <text class="pc" text-anchor={small ? 'middle' : 'start'} y={small ? 18 : 25}>{pct(v)}{#if !small && v > 0.5 && !(tight && step === FIX)}<tspan class="is" dx="8">CLIP’s answer</tspan>{/if}<tspan class="is was" class:off={step !== FIX || beat < 2} dx={step === FIX ? (small || tight || v < 0.5 ? 7 : 0) : 0}>{step === FIX ? `${!small && !tight && v > 0.5 ? ', ' : ''}was ${pct(k ? P_WATER[WATER] : 1 - P_WATER[WATER])}` : ''}</tspan></text>
+              <text class="wd" class:big={!small} text-anchor={small ? 'middle' : 'start'} y={small ? 0 : 3}>{word}</text>
+              <text class="pc" text-anchor={small ? 'middle' : 'start'} y={small ? 18 : 27}>{pct(v)}{#if !small && v > 0.5 && !(tight && step === FIX)}<tspan class="is" dx="8">CLIP’s answer</tspan>{/if}<tspan class="is was" class:off={step !== FIX || beat < 2} dx={step === FIX ? (small || tight || v < 0.5 ? 7 : 0) : 0}>{step === FIX ? `${!small && !tight && v > 0.5 ? ', ' : ''}was ${pct(k ? P_WATER[WATER] : 1 - P_WATER[WATER])}` : ''}</tspan></text>
             </g>
           {/each}
 
@@ -609,10 +614,6 @@
       {/if}
     {/if}
   </div>
-
-  <div class="src">
-    {#each NOTES as note, k}{@const on = k === Math.max(0, step - WHY)}<p class:on aria-hidden={!on}>{note}</p>{/each}
-  </div>
   </div>
   <!-- the arrow is what makes the next stop a button; at the end it points down, to the report -->
   {#snippet label(text, down)}{text}<span class="ar" class:low={down}><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9.5M8.8 4.2 12.6 8l-3.8 3.8" /></svg></span>{/snippet}
@@ -630,11 +631,14 @@
   <div class="hang" class:ready={played} style:--x="{hang * 100}%" style:--at="{Math.max(0, Math.min(navW - goW, hang * navW - goW / 2))}px">
     <button class="go" onclick={next} bind:offsetWidth={goW}>{@render label(STEPS[step].next, step === FACES)}</button>
   </div>
+  <div class="src">
+    {#each NOTES as note, k}{@const on = k === step - FIX}<p class:on aria-hidden={!on}>{note}</p>{/each}
+  </div>
 </section>
 
 <style>
   /* the steps stand outside, under the card: stops on one line, dark as far as the reader has come. The next stop is the button */
-  nav { display: flex; align-items: center; margin: 12px 0 0; padding: 0 36px; }
+  nav { display: flex; align-items: center; margin: 16px 0 0; padding: 0 36px; }
   .tz:focus { outline: none; } /* it takes the focus of a click on the picture, so that the arrow keys go on from there */
   .stop { position: relative; flex: none; height: 40px; border-radius: 999px; padding: 0; border: 0; background: none; font-size: 16.5px; line-height: 1; color: var(--muted); white-space: nowrap; transition: width 0.5s cubic-bezier(0.4, 0, 0.1, 1), color 0.3s; }
   .stop.been, .stop:hover { color: var(--ink-2); } .stop[aria-current] { color: var(--ink); font-weight: 500; }
@@ -659,14 +663,15 @@
     .stop.next:hover .act, .card:has(.stage.tap:hover) ~ nav .next .act, .go:hover { background: var(--ink); color: #ffffff; }
     .stop.next:hover .ar, .card:has(.stage.tap:hover) ~ nav .next .ar, .go:hover .ar { background: #ffffff; } .stop.next:hover .ar svg, .card:has(.stage.tap:hover) ~ nav .next .ar svg, .go:hover .ar svg { stroke: var(--ink); }
   }
-  .card { display: grid; grid-template: 'title' auto 'line' auto 'stage' auto 'src' auto / minmax(0, 1fr);
-    padding: 24px 36px 18px; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; }
-  .titles { grid-area: title; display: grid; } .lines { grid-area: line; display: grid; } .stage { grid-area: stage; } .src { grid-area: src; }
-  .titles h3 { grid-area: 1 / 1; font-family: var(--display); font-weight: 400; font-size: 34px; line-height: 1.12; letter-spacing: -0.018em; margin: 0; }
+  .card { display: grid; grid-template: 'title' auto 'line' auto 'stage' auto / minmax(0, 1fr);
+    padding: 30px 36px 22px; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; }
+  .titles { grid-area: title; display: grid; } .lines { grid-area: line; display: grid; } .stage { grid-area: stage; }
+  .titles h3 { grid-area: 1 / 1; font-family: var(--display); font-weight: 400; font-size: 30px; line-height: 1.12; letter-spacing: -0.018em; margin: 0; }
   .lines p { grid-area: 1 / 1; margin: 6px 0 0; font-size: 18px; line-height: 1.45; color: var(--ink-2); font-variant-numeric: lining-nums; text-wrap: wrap; }
   .titles h3, .lines p { opacity: 0; transition: opacity 0.14s; } .titles .on { opacity: 1; transition: opacity 0.35s 0.08s; } .lines .on { opacity: 1; transition: opacity 0.4s 0.2s; }
   .hang { display: none; }
-  .src { display: grid; margin-top: 14px; font-size: 14px; line-height: 1.45; color: var(--muted); }
+  /* on a laptop its line is always kept, so nothing below moves */
+  .src { display: grid; margin-top: 10px; padding: 0 36px; font-size: 14px; line-height: 1.45; color: var(--muted); }
   .src p { grid-area: 1 / 1; margin: 0; opacity: 0; transition: opacity 0.35s; } .src p.on { opacity: 1; }
 
   .tap { cursor: pointer; }
@@ -679,7 +684,8 @@
   .photo canvas { position: absolute; inset: 0; width: 100%; height: 100%; } .unseen { visibility: hidden; }
   .tag { position: absolute; left: 0; font-size: 14px; line-height: 1.2; color: var(--muted); white-space: nowrap; transition: opacity 0.35s; }
   /* the model: the one dark object, the slate of the mountain in shadow, so that what lights up in it shows */
-  .model { background: linear-gradient(160deg, #2c3e52, #18222d); color: #ffffff; }
+  /* lighter towards its foot: darker there, it weighed the whole card down */
+  .model { background: linear-gradient(180deg, #22303f, #3a5067); color: #ffffff; }
   .model b { position: absolute; left: 16px; top: 13px; font-weight: 400; font-size: 25px; line-height: 1; letter-spacing: -0.01em; }
   .model i { position: absolute; right: 16px; top: 19px; font-style: normal; font-size: 14px; line-height: 1.1; color: #b9cbdb; font-variant-numeric: lining-nums; transition: opacity 0.35s; }
   .model .now { transition: none; color: #ffffff; }
@@ -702,6 +708,7 @@
   .flow { fill: none; stroke: var(--rose); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 0.1 22; animation: tz-flow 1.6s linear infinite; }
   @keyframes tz-flow { to { stroke-dashoffset: -22.1; } }
   .wd { font-size: 27px; letter-spacing: -0.01em; fill: var(--faint); transition: fill 0.3s; } .pc { font-family: var(--mono); font-size: 13px; fill: var(--muted); }
+  .wd.big { font-size: 34px; letter-spacing: -0.015em; }
   .is { font-family: var(--serif); font-size: 15px; }
   .ans.on .wd { fill: var(--blue); } .ans.on.bad .wd { fill: var(--rose-ink); }
   .old { fill: #f7dfdd; transition: opacity 0.35s; } .was { fill: var(--muted); transition: opacity 0.4s 0.5s; }
@@ -726,9 +733,9 @@
   .tests small { font-family: var(--mono); font-size: 10.5px; color: var(--muted); margin-left: 3px; white-space: nowrap; } .val { font-family: var(--mono); font-size: 13px; white-space: nowrap; color: var(--muted); } [aria-pressed='true'] .val { color: var(--ink); }
 
   @media (max-width: 1120px) {
-    .card { padding: 22px 28px 18px; } nav { padding: 0 28px; }
+    .card { padding: 22px 28px 20px; } nav, .src { padding: 0 28px; } .stage { height: clamp(250px, 100svh - 498px, 334px); }
   }
-  @media (max-width: 990px) { .tests { right: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 8px; } .stage { height: 346px; transition: height 0.5s; } .photo { width: 35%; } .early .lines p:not(.on) { display: none; } }
+  @media (max-width: 990px) { .src p:not(.on) { display: none; } .tests { right: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 8px; } .stage { height: 346px; transition: height 0.5s; } .photo { width: 35%; } .early .lines p:not(.on) { display: none; } }
   @media (max-width: 640px) {
     /* seven stops on one line, a dot under each name; the button hangs from the next one */
     nav { position: relative; margin-top: 14px; padding: 0; } .way, .act, .stop.end { display: none; }
@@ -739,8 +746,9 @@
     .stop.from::before { content: ''; position: absolute; z-index: 2; left: 50%; top: 33.75px; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: var(--ink); opacity: 0; animation: tz-step 2.4s 0.9s 5 cubic-bezier(0.4, 0, 0.2, 1); }
     .hang { display: block; position: relative; padding-top: 12px; } .hang::before { content: ''; position: absolute; left: var(--x); top: -5px; width: 1.5px; height: 18px; margin-left: -0.75px; background: var(--ink); transition: left 0.5s cubic-bezier(0.4, 0, 0.1, 1); }
     .go { height: 46px; padding: 0 7px 1px 20px; font-size: 17px; line-height: 1; white-space: nowrap; transform: translateX(var(--at)); transition: transform 0.5s cubic-bezier(0.4, 0, 0.1, 1); } .go .ar { width: 31px; height: 31px; }
-    .card { grid-template: 'title' auto 'stage' auto 'line' auto 'src' auto / minmax(0, 1fr); padding: 18px 18px 16px; }
-    .card.early { grid-template: 'title' auto 'line' auto 'stage' auto 'src' auto / minmax(0, 1fr); } /* the question before its answer */
+    .src { margin-top: 16px; padding: 0 18px; }
+    .card { grid-template: 'title' auto 'stage' auto 'line' auto / minmax(0, 1fr); padding: 18px 18px 16px; }
+    .card.early { grid-template: 'title' auto 'line' auto 'stage' auto / minmax(0, 1fr); } /* the question before its answer */
     .titles h3 { font-size: 23.5px; } .early .titles h3:not(.on) { display: none; } .lines p { font-size: 16.5px; }
     .stage { height: 250px; margin-top: 14px; } .photo { width: 44%; }
     .photo, .model { border-radius: 10px; }
